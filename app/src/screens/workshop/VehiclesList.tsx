@@ -17,6 +17,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { VehicleStatusBadge } from '@/screens/registry/badges'
 import { VehicleFormModal } from '@/screens/registry/VehicleForm'
+import { OwnerName } from '@/screens/registry/vehicles-parts'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { VehicleDriverDocumentsPanel } from './VehicleDriverDocumentsPanel'
 
@@ -108,7 +109,7 @@ export function VehiclesList() {
   const columns: Column<Vehicle>[] = [
     { header: 'Plate', cell: (r) => <PlateCell plate={r.plate} /> },
     { header: 'Make / Model', cell: (r) => <span className="font-semibold text-heading">{derived(r.make)}</span> },
-    { header: 'Owner', cell: (r) => derived(r.owner) },
+    { header: 'Owner', cell: (r) => <OwnerName vehicle={r} /> },
     { header: 'Year', cell: (r) => derived(r.year), code: true },
     { header: 'Mileage', cell: (r) => derived(r.mileage), code: true },
     { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : UNKNOWN), kind: 'date' },
@@ -184,7 +185,7 @@ export function VehiclesList() {
           <MobileCardRow label={t('Plate')}>
             <PlateCell plate={r.plate} />
           </MobileCardRow>
-          <MobileCardRow label={t('Owner')}>{derived(r.owner)}</MobileCardRow>
+          <MobileCardRow label={t('Owner')}><OwnerName vehicle={r} /></MobileCardRow>
           {r._id ? (
             <Button
               variant="secondary"

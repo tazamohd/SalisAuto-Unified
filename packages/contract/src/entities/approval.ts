@@ -13,7 +13,7 @@
  *  originating IP and user-agent alongside the artifact.
  */
 import { z } from 'zod'
-import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
+import { halalas, isoDateTime, nonEmpty, ulid, version } from '../primitives'
 import { declinedJobReasonCategory } from './declined-job'
 
 /** `approve` · `reject` · `request_changes`. Distinct actions because they are
@@ -97,10 +97,16 @@ export type ApprovalLinkSign = z.infer<typeof approvalLinkSign>
  *  the `approval` challenge that `verify-approval-otp` has just verified for
  *  this estimate; the server refuses a sign whose challenge was never
  *  verified, has passed its expiry, or has already signed this estimate. A
- *  verified code on its own signs nothing. */
+ *  verified code on its own signs nothing.
+ *
+ *  `version` and `totalHalalas` are the revision and total the customer was
+ *  shown, as for the PIN and the passkey: either differing on the estimate is
+ *  a 409, so a signature never lands on a price they did not see. */
 export const estimateCustomerSign = z
   .object({
     challengeId: ulid,
+    version,
+    totalHalalas: halalas,
     signatureShape: signatureShape,
     signatureSvgPath: signatureSvgPath.optional(),
     fullName: nonEmpty.max(200).optional(),
@@ -130,10 +136,15 @@ export type EstimateCustomerSignResult = z.infer<typeof estimateCustomerSignResu
  *  again — the database only stores its hash. */
 export const approvalLinkIssued = z.object({
   id: z.string(),
-  token: z.string().min(32),
+  /** 22 letters and digits: the registered SMS text takes no longer a value. */
+  token: z.string().min(22),
   url: z.string().url(),
   expiresAt: isoDateTime,
   estimateVersion: z.number().int().min(0),
+  /** Whether the one-time code the link asks for can be texted. False means
+   *  the customer can read the estimate but cannot sign it there, so staff
+   *  must take the answer another way. */
+  codeAvailable: z.boolean(),
 })
 
 export type ApprovalLinkIssued = z.infer<typeof approvalLinkIssued>
@@ -157,9 +168,10 @@ export const publicEstimate = z.object({
     notes: z.string().nullable(),
     validUntil: isoDateTime.nullable(),
   }),
+  /** The name only. Whoever holds the link can read this response, so the
+   *  phone stays out of it; `publicOtpRequested` carries it masked. */
   customer: z.object({
     name: z.string(),
-    phone: z.string().nullable(),
   }),
   vehicle: z.object({
     label: z.string(),
@@ -215,11 +227,15 @@ export const publicOtpVerified = z.object({
  *  A customer `approve` is the customer's acceptance, not the shop's approval:
  *  `estimateStatus` stays what it was (normally `sent`) until staff approve
  *  through `POST /estimates/:id/approve`. `totalHalalas` is the estimate total
- *  after the sign — on a partial acceptance, the total of the accepted lines. */
+ *  after the sign — on a partial acceptance, the total of the accepted lines.
+ *
+ *  The same answer sent again within a couple of minutes gets only `action` and
+ *  `evidenceId` back: the other two describe the estimate at signing, and the
+ *  shop may have changed it since. */
 export const publicSignResult = z.object({
   action: approvalLinkAction,
-  estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']),
-  totalHalalas: halalas,
+  estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']).optional(),
+  totalHalalas: halalas.optional(),
   evidenceId: z.string(),
 })
 
@@ -246,7 +262,14 @@ export type ApprovalLinkIssue = z.infer<typeof approvalLinkIssue>
 export const approvalLinkDeliveryOutcome = z.enum([
   'accepted',
   'sent_mock',
+  /** No provider is connected, so no channel works. */
   'unavailable',
+  /** A provider is connected but does not carry this channel (WhatsApp on an
+   *  SMS-only provider); the other channel can still be used. */
+  'channel_unavailable',
+  /** A test environment held the message back: the number is not on its list
+   *  of approved test numbers. */
+  'test_blocked',
   'opted_out',
   'no_phone',
   'failed',
@@ -258,6 +281,11 @@ export type ApprovalLinkDeliveryOutcome = z.infer<typeof approvalLinkDeliveryOut
  *  signature uses, so the page never sums money itself. */
 export const approvalLinkQuote = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500) }).strict()
 export type ApprovalLinkQuote = z.infer<typeof approvalLinkQuote>
+
+/** `POST /public/estimates/:token/request-otp`. The lines the customer is about
+ *  to sign for, so the text names that total; omitted means the whole estimate. */
+export const approvalLinkOtpRequest = z.object({ acceptedLineIds: z.array(ulid).min(1).max(500).optional() }).strict()
+export type ApprovalLinkOtpRequest = z.infer<typeof approvalLinkOtpRequest>
 
 export const approvalLinkQuoteResult = z.object({
   subtotalHalalas: halalas,

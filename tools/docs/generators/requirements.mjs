@@ -26,7 +26,7 @@ const SOURCES = [
   'server/src/registry.ts + server/src/routes/*.ts (functional behaviour)',
   'packages/contract/src/rules/*.ts (business rules)',
   'packages/contract/src/rbac.ts (security requirements)',
-  'server/src/db/schema.ts (data requirements)',
+  'server/src/db/schema/ (data requirements)',
   'server/drizzle/*.sql (isolation requirements)',
   'project-control/MASTER_REGISTRY.json (interface requirements)',
 ]
@@ -94,7 +94,7 @@ export function buildRequirements(model) {
     derivation: 'IMPLEMENTATION_DERIVED',
     statement: `\`${entity.table}\` holds ${entity.columns.length} columns${entity.tenantScoped ? ', is tenant-scoped on `org_id`' : ', is not tenant-scoped'}${entity.rlsEnabled ? ' and is protected by row-level security' : ' and has **no row-level-security policy**'}.`,
     entity: entity.id,
-    evidence: 'server/src/db/schema.ts',
+    evidence: 'server/src/db/schema/',
   }))
 
   const security = [

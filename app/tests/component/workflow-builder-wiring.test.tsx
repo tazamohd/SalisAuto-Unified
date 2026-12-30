@@ -5,7 +5,7 @@ import { WorkflowBuilder, approverRolesFor, stepKeys } from '@/screens/admin/Wor
 import { renderScreen } from '../helpers/render'
 
 /** The Workflow Builder authors through the tenant's `/workflow-builder`
- *  collection (`server/src/registry.ts`, contract `workflow.ts`): a new
+ *  collection (`server/src/registry/`, contract `workflow.ts`): a new
  *  definition is created as a draft, an edit goes back under the row's
  *  version, and a status change is an edit like any other. The server's side
  *  of that contract is pinned in `server/tests/workflow-builder.test.ts`; this

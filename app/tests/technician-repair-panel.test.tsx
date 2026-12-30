@@ -40,7 +40,7 @@ const line = (lineId: string, description: string, done: boolean) => ({
   qty: 1,
   done,
   doneAt: null,
-  doneBy: null,
+  doneBy: null, doneByName: null,
   note: null,
 })
 const noTimer = { serverNow: '2026-10-30T08:00:00Z', linked: true, technician: null, entry: null, activePause: null, settings: { requireOpenShift: false, configured: true } }

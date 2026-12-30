@@ -10,7 +10,7 @@ const AR_OVERRIDES = await loadArOverrides()
 /** The server's `EVENT_TITLES`, read from source rather than imported: the app
  *  does not build against server code. */
 function serverTitles(): string[] {
-  const source = readFileSync(resolve(__dirname, '../../../server/src/notify/events.ts'), 'utf8')
+  const source = readFileSync(resolve(__dirname, '../../../server/src/notifications/events.ts'), 'utf8')
   const block = source.slice(source.indexOf('export const EVENT_TITLES'), source.indexOf('} as const'))
   return [...block.matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]!)
 }

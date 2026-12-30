@@ -38,11 +38,8 @@ export function NotAvailable({
   )
 }
 
-/** The panel itself, for content that is already rendered: `title` and
- *  `reason` pass through untouched. Only `ui/NotAvailableYet`, which keeps
- *  its older already-translated props, should need this; new code uses
- *  `NotAvailable`. */
-export function NotAvailableRegion({
+/** The panel itself, drawing already-translated `title` and `reason`. */
+function NotAvailableRegion({
   title,
   label,
   reason,

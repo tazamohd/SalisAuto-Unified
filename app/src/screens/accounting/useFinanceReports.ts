@@ -10,6 +10,7 @@ import {
   type TaxReturn,
   type TrialBalance,
 } from '@/data/repository'
+import { queryKeys } from '@/data/useCollection'
 import type {
   AgingQuery,
   AgingReport,
@@ -32,10 +33,14 @@ import type {
  */
 
 /** `GET /invoices/summary` for a period and optional status. Feeds SalesReports'
- *  revenue / paid / outstanding / VAT totals. */
+ *  revenue / paid / outstanding / VAT totals.
+ *
+ *  Kept under the invoices collection's own key, so whatever refreshes the
+ *  invoice list (a payment, an issue, a cancellation) refreshes these figures
+ *  with it. */
 export function useInvoicesSummary(range: ReportRange & { status?: string }) {
   return useQuery<InvoiceSummary>({
-    queryKey: ['finance-report', 'invoices-summary', range],
+    queryKey: [...queryKeys.all('invoices'), 'summary', range],
     queryFn: () => financeReports!.invoicesSummary(range),
     enabled: financeReports !== null,
   })

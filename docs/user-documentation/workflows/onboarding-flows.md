@@ -21,7 +21,7 @@ This document describes the three onboarding paths in SALIS AUTO: how a new gara
 
 This is the path for an existing automotive workshop that wants to use SALIS AUTO as their management platform.
 
-> **Not live yet.** `server/src/db/schema.ts` defines a `garage_applications` table for exactly this queue, but no route reads or writes it — there is no `POST /public/garage-applications`, no applications queue in the Super Admin console, and no automatic organization-creation-on-approval. The only way an organization exists today is `POST /auth/register` (`app/src/screens/auth/Register.tsx`): a person fills in their own name, email and password and gets a brand-new organization with themselves as its `owner`, immediately — no application, no review, no separate credential email. Steps 1-2 below describe the intended review flow. Whatever the Onboarding Wizard (steps 4-5) actually does today is outside what this pass verified — treat it as unconfirmed until someone checks it against the code.
+> **Not live yet.** `server/src/db/schema.ts` defines a `garage_applications` table for exactly this queue, but no route reads or writes it — there is no `POST /public/garage-applications`, no applications queue in the Super Admin console, and no automatic organization-creation-on-approval. The only way an organization exists today is `POST /auth/register` (`app/src/screens/auth/Register.tsx`): a person fills in their own name, email and password and gets a brand-new organization with themselves as its `owner`, immediately — no application, no review, no separate credential email. Steps 1-2 below describe the intended review flow. Step 5 describes the setup wizard as it works today.
 
 ### Step 1: Submit Application
 
@@ -88,53 +88,20 @@ When the Super Admin approves:
 
 **Screen**: Onboarding (`/onboarding`)
 
-The wizard walks the owner through essential configuration:
+> 🟢 **Live** (checked 2026-12-27, FIX-013). It opens by itself after a workshop registers. The other kinds of business go to their own first screen instead.
 
-#### Add Branches
+The wizard has four steps. Each one saves when the owner presses **Continue**, no field is required, and the owner can stop and come back. If a step cannot be saved, it says why, and pressing **Continue** again finishes what is missing.
 
-1. Enter branch details: name (EN/AR), address, phone, operating hours.
-2. Set the number of service bays and their types.
-3. Add additional branches if the business has multiple locations.
+| Step | What it asks for | Where it is stored |
+|---|---|---|
+| Business details | Trade name (Arabic and English), commercial registration, VAT number, city, logo | The organization; the city goes to the main branch |
+| Branch and bays | Main branch name, number of service bays, working days, opening and closing time | The main branch, the service bays and the workshop settings. A new workshop starts with five bays; the wizard adds more and never removes one. With more than one branch, bays are added from Service Bays instead |
+| Team | Name, email and role for each person | An email invitation for each person. This step can be skipped |
+| Ready | Nothing | Shows what was saved and what was not |
 
-#### Create Users
+#### This is not the business registration
 
-1. Add staff members with their roles:
-   - Branch Manager(s)
-   - Service Advisors
-   - Technicians
-   - Receptionists
-   - Accountant
-   - Storekeeper
-   - Others as needed
-
-2. For each user, enter:
-   - Full name
-   - Email (login credential)
-   - Phone
-   - Role (selected from the 14 available roles)
-   - Assigned branch
-
-3. Users receive their login credentials by email.
-
-#### Import Sample Data
-
-Optionally import sample data to explore the platform:
-
-- Sample customers and vehicles
-- Sample job cards at various stages
-- Sample inventory items
-- Sample invoices
-
-This helps the owner and staff understand how the system works before entering real data.
-
-#### Configure Settings
-
-Quick access to essential settings:
-
-- Organization logo and branding
-- Working hours and holidays
-- VAT configuration (seller VAT number)
-- Default service types and pricing
+The wizard does not submit the legal registration: the legal form, national address, licences and authorized representative. The last step says whether it was submitted and links to **Settings**, where the owner fills it in. The platform team reviews it.
 
 ### Step 6: Operational
 

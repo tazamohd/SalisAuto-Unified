@@ -3,11 +3,12 @@
  *  The rollup is only an optimisation if it is never wrong, so every test here
  *  checks it two independent ways:
  *
- *   - **against the live aggregate through the API.** A request with a date
- *     range that covers everything (`from=1970-01-01`) still takes the old
- *     path — the grouped scan of `invoices` under the caller's RLS — so for
- *     the same principal the unranged (rollup) answer and the ranged (live)
- *     answer must be identical, figure for figure, status row for status row.
+ *   - **against the live aggregate.** `summaryFromInvoices` with no dates is the
+ *     old path — the grouped scan of `invoices` under the caller's RLS — so for
+ *     the same principal the API's unranged (rollup) answer and the live answer
+ *     must be identical, figure for figure, status row for status row. (A
+ *     ranged request takes that path too, but it leaves out invoices with no
+ *     issue date, drafts among them, so it cannot stand for everything.)
  *   - **against the table it summarises, as the owner.** `rollupMatchesTruth`
  *     recomputes every (org, branch, status) row from `invoices` with RLS out
  *     of the way and compares it with what the triggers left behind.
@@ -17,10 +18,13 @@
  *  write to `invoices`, not just the ones today's routes make.
  */
 import { sql } from 'drizzle-orm'
+import { decodeJwt } from 'jose'
 import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { INVOICE_NON_SALE_STATUSES, scopeOf, type RoleId } from '@salis/contract'
 import { createDb, type DbHandle } from '../src/db/client'
 import { withTenant, type Principal, type Tx } from '../src/db/tenant'
+import { summaryFromInvoices } from '../src/modules/finance/finance-reports.repository'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -59,19 +63,57 @@ async function summary(token: string, query = ''): Promise<Summary> {
   return res.json() as Summary
 }
 
-/** The rollup answer and the live answer for one principal, minus the echoed
- *  range (which differs by construction). */
+/** The principal the server makes of a harness token. */
+function principalOf(token: string): Principal {
+  const claims = decodeJwt(token) as { sub: string; role: RoleId; org_id: string; branch_id: string | null; name: string }
+  return {
+    userId: claims.sub,
+    orgId: claims.org_id,
+    branchId: claims.branch_id,
+    role: claims.role,
+    scope: scopeOf(claims.role),
+    name: claims.name,
+  }
+}
+
+/** The summary's figures aggregated from `invoices` as `token` sees them. */
+async function liveSummary(token: string, status?: string): Promise<Omit<Summary, 'range'>> {
+  const rows = await withTenant(harness.handle.db, principalOf(token), (tx: Tx) =>
+    summaryFromInvoices(tx, { from: null, to: null }, status ?? null, 'Asia/Riyadh'),
+  )
+  const billed = rows.filter((row) => status || !(INVOICE_NON_SALE_STATUSES as readonly string[]).includes(row.status))
+  const total = (field: keyof (typeof rows)[number]) => billed.reduce((sum, row) => sum + Number(row[field]), 0)
+  return {
+    count: total('count'),
+    invoicedHalalas: total('invoiced'),
+    subtotalHalalas: total('subtotal'),
+    vatHalalas: total('vat'),
+    discountHalalas: total('discount'),
+    paidHalalas: total('paid'),
+    creditedHalalas: total('credited'),
+    outstandingHalalas: total('outstanding'),
+    byStatus: rows.map((row) => ({
+      status: row.status,
+      count: Number(row.count),
+      invoicedHalalas: Number(row.invoiced),
+      outstandingHalalas: Number(row.outstanding),
+    })),
+  }
+}
+
+/** The rollup answer and the live answer for one principal. */
 async function bothPaths(token: string, status?: string) {
   const filter = status ? `filter[status]=${status}` : ''
-  const { range: _r1, ...rollup } = await summary(token, filter ? `?${filter}` : '')
-  const { range: _r2, ...live } = await summary(token, `?from=1970-01-01${filter ? `&${filter}` : ''}`)
-  return { rollup, live }
+  const rollup = await summary(token, filter ? `?${filter}` : '')
+  return { rollup, live: await liveSummary(token, status) }
 }
 
 async function expectPathsAgree(token: string, status?: string): Promise<Omit<Summary, 'range'>> {
   const { rollup, live } = await bothPaths(token, status)
-  expect(rollup).toEqual(live)
-  return rollup
+  /* Every figure the live side works out, against the API's own. */
+  expect(Object.fromEntries(Object.keys(live).map((key) => [key, rollup[key as keyof Summary]]))).toEqual(live)
+  const { range: _range, ...figures } = rollup
+  return figures
 }
 
 /** Every rollup row with a non-zero count must equal the aggregate of the
@@ -440,7 +482,7 @@ describe('invoice_summary_rebuild()', () => {
     await expect(rollupMatchesTruth()).rejects.toThrow()
     /* While it is stale the two paths disagree by exactly the bypassed row —
      * which is also the proof that an unranged request reads the rollup and
-     * a ranged one reads `invoices`, so the agreement asserted everywhere
+     * the live side reads `invoices`, so the agreement asserted everywhere
      * else compares two different computations. */
     const token = await harness.token('owner')
     const stale = await bothPaths(token)

@@ -23,6 +23,7 @@ export type ExpiryDocumentKind =
   | 'periodic_inspection'
   | 'driving_licence'
   | 'iqama'
+  | 'certificate'
 
 /** How loudly an alert speaks. A statement about time and nothing else: the
  *  closer the date, the more urgent. What an expired document *permits* is a
@@ -38,7 +39,7 @@ export interface ExpiryAlertRow {
   _updatedAt: string
   /** The vehicle's id or the driver's id. */
   subjectId: string
-  subjectKind: 'vehicle' | 'driver'
+  subjectKind: 'vehicle' | 'driver' | 'certificate'
   kind: ExpiryDocumentKind
   /** A plate for a vehicle, the holder's name for a driver. */
   subjectLabel: string
@@ -79,6 +80,11 @@ export interface VehicleExpiryDocumentRow {
   daysLeft: number
   severity: ExpirySeverity
   expired: boolean
+  /** When the owner was last texted about this date, null if never. */
+  lastRemindedAt: string | null
+  /** The message in both languages, composed by the server, so the text and
+   *  the WhatsApp message say the same thing. */
+  reminderText: string
 }
 
 export interface ExpiryApi {
@@ -103,6 +109,9 @@ export interface ExpiryApi {
     expiresOn: string
     notes?: string | null
   }): Promise<{ _id: string; vehicleId: string; kind: string; expiresOn: string }>
+  /** Texts the owner about one paper. `mock` means no message left the
+   *  building: this deployment only simulates texts. */
+  remindOwner(documentId: string): Promise<{ _id: string; mock: boolean; lastRemindedAt: string | null }>
 }
 
 export function createExpiryApi(baseUrl: string): ExpiryApi {
@@ -143,6 +152,12 @@ export function createExpiryApi(baseUrl: string): ExpiryApi {
       return request<{ _id: string; vehicleId: string; kind: string; expiresOn: string }>(
         `${root}/vehicle-documents`,
         { method: 'POST', body: JSON.stringify(input) },
+      )
+    },
+    async remindOwner(documentId) {
+      return request<{ _id: string; mock: boolean; lastRemindedAt: string | null }>(
+        `${root}/vehicle-documents/${encodeURIComponent(documentId)}/remind`,
+        { method: 'POST' },
       )
     },
   }

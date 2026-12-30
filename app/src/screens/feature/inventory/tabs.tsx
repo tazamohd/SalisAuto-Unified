@@ -1,11 +1,13 @@
 import { SearchField, Section } from '@/components/shell/FeatureScreen'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Money } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money } from '@/components/ui/Money'
 import { EmptyState, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { type Part, priceHalalasOf, costHalalasOf } from './part-row'
-import { Unknown } from './bits'
+import { sellsBelowCost } from '@contract/rules/inventory'
+import { type Part, VALUE_LABEL, priceHalalasOf, costHalalasOf, stockValueOf, valueBasisOf } from './part-row'
+import { BelowCostWarning, Unknown } from './bits'
 
 /* ─────────────────────────────────────────────────────────────────── pricing */
 
@@ -16,6 +18,7 @@ export function PricingTab({
   hideCost,
   query,
   onQuery,
+  onSetCost,
 }: {
   parts: readonly Part[]
   loading: boolean
@@ -23,6 +26,8 @@ export function PricingTab({
   hideCost: boolean
   query: string
   onQuery: (next: string) => void
+  /** Present when the caller may edit the catalogue and may see cost. */
+  onSetCost?: (part: Part) => void
 }) {
   const { t } = usePreferences()
 
@@ -37,6 +42,15 @@ export function PricingTab({
   }
 
   const knownCost = parts.some((part) => costHalalasOf(part) !== null)
+  const unpriced = hideCost ? 0 : parts.filter((part) => costHalalasOf(part) === null).length
+  const canSetCost = !hideCost && onSetCost !== undefined
+  const basis = valueBasisOf(hidePrice, hideCost)
+  const valueLabel = VALUE_LABEL[basis === 'cost' ? 'cost' : 'retail']
+  const valueCell = (part: Part) => {
+    const value = stockValueOf(part, basis)
+    return value === null ? <Unknown /> : <Money sar={value / 100} />
+  }
+  const belowCost = (part: Part) => !hideCost && !hidePrice && sellsBelowCost(priceHalalasOf(part), costHalalasOf(part))
 
   const columns: Column<Part>[] = [
     { header: 'Part Name', cell: (part) => part.name },
@@ -46,7 +60,12 @@ export function PricingTab({
       : [
           {
             header: 'Sell Price',
-            cell: (part: Part) => <Money sar={priceHalalasOf(part) / 100} />,
+            cell: (part: Part) => (
+              <div className="flex flex-col gap-0.5">
+                <MaybeHiddenMoney halalas={priceHalalasOf(part)} />
+                {belowCost(part) ? <BelowCostWarning /> : null}
+              </div>
+            ),
           },
         ]),
     ...(hideCost || !knownCost
@@ -63,9 +82,9 @@ export function PricingTab({
             header: 'Margin',
             cell: (part: Part) => {
               const cost = costHalalasOf(part)
-              if (cost === null) return <Unknown />
-              const margin = priceHalalasOf(part) - cost
-              return <Money sar={margin / 100} className="font-semibold text-heading" />
+              const price = priceHalalasOf(part)
+              if (cost === null || price === null) return <Unknown />
+              return <Money sar={(price - cost) / 100} className="font-semibold text-heading" />
             },
           },
           {
@@ -73,7 +92,7 @@ export function PricingTab({
             cell: (part: Part) => {
               const cost = costHalalasOf(part)
               const price = priceHalalasOf(part)
-              if (cost === null || price === 0) return <Unknown />
+              if (cost === null || price === null || price === 0) return <Unknown />
               return (
                 <span className="font-mono text-[13px]" dir="ltr">
                   {Math.round(((price - cost) / price) * 100)}%
@@ -82,9 +101,27 @@ export function PricingTab({
             },
           },
         ]),
+    ...(canSetCost
+      ? [
+          {
+            header: 'Action',
+            cell: (part: Part) =>
+              costHalalasOf(part) === null ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`${t('Set cost')} ${part.name}`}
+                  onClick={() => onSetCost!(part)}
+                >
+                  {t('Set cost')}
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
     {
-      header: 'Stock Value',
-      cell: (part) => <Money sar={(priceHalalasOf(part) * part.stock) / 100} />,
+      header: valueLabel,
+      cell: valueCell,
     },
   ]
 
@@ -110,9 +147,22 @@ export function PricingTab({
         />
       ) : knownCost ? null : (
         <ReadOnlyNotice
-          message={t('This dataset carries no cost figures, so margin cannot be worked out. Sell price and stock value are shown.')}
+          message={t('This dataset carries no cost figures, so margin and stock value cannot be worked out. Sell price is shown.')}
         />
       )}
+      {canSetCost && unpriced > 0 ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded border border-border bg-chip px-3 py-2 text-[13px] text-body"
+        >
+          <span>
+            {t('Parts with no cost on record')}:{' '}
+            <span dir="ltr" className="font-mono">
+              {unpriced}
+            </span>
+          </span>
+        </div>
+      ) : null}
       <DataTable
         caption="Part pricing and margin"
         className="border-0 shadow-none"
@@ -127,7 +177,7 @@ export function PricingTab({
               <MobileCardHeader
                 title={part.name}
                 trailing={
-                  hidePrice ? undefined : <Money sar={priceHalalasOf(part) / 100} />
+                  hidePrice ? undefined : <MaybeHiddenMoney halalas={priceHalalasOf(part)} />
                 }
               />
               <MobileCardRow label={t('SKU')}>
@@ -135,14 +185,26 @@ export function PricingTab({
                   {part.sku}
                 </span>
               </MobileCardRow>
-              {hideCost || !knownCost ? null : (
+              {hideCost || (!knownCost && !(canSetCost && cost === null)) ? null : (
                 <MobileCardRow label={t('Cost')}>
-                  {cost === null ? <Unknown /> : <Money sar={cost / 100} />}
+                  {cost !== null ? (
+                    <Money sar={cost / 100} />
+                  ) : canSetCost ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`${t('Set cost')} ${part.name}`}
+                      onClick={() => onSetCost!(part)}
+                    >
+                      {t('Set cost')}
+                    </Button>
+                  ) : (
+                    <Unknown />
+                  )}
                 </MobileCardRow>
               )}
-              <MobileCardRow label={t('Stock Value')}>
-                <Money sar={(priceHalalasOf(part) * part.stock) / 100} />
-              </MobileCardRow>
+              <MobileCardRow label={t(valueLabel)}>{valueCell(part)}</MobileCardRow>
+              {belowCost(part) ? <BelowCostWarning /> : null}
             </>
           )
         }}

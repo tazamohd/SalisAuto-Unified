@@ -12,7 +12,7 @@ import { renderWithProviders } from '../helpers/render'
  *  `7/22` — and computed a failure count it never showed. The board reports
  *  three numbers, and the difference matters to the screen after it: a brake
  *  pad worth watching and a brake pad worth replacing are both "fail" to the
- *  verdict buttons, but only one of them is a line on the estimate. */
+ *  old verdict buttons, but only one of them is a line on the estimate. */
 /** Findings are arranged through the test-only `seedFixtureRows` side door —
  *  the fixture collections refuse every write. */
 function seedFinding(patch: Record<string, unknown>) {
@@ -33,13 +33,11 @@ function seedFinding(patch: Record<string, unknown>) {
   )
 }
 
-/** One system's header row — its title, its chip and its fraction. `Panel`
- *  puts the title in an `h2` beside the icon, and the action in the row above
- *  both, which is the row these assertions are about. */
+/** One system's header row — its title, its chip and its fraction. */
 function headerOf(system: string): HTMLElement {
-  const heading = screen.getByText(new RegExp(system))
-  const row = heading.closest('div')?.parentElement
-  if (!row) throw new Error(`no header row for ${system}`)
+  const heading = screen.getByRole('heading', { level: 2, name: new RegExp(system) })
+  const row = heading.closest('[data-testid="inspection-category"]')
+  if (!(row instanceof HTMLElement)) throw new Error(`no header row for ${system}`)
   return row
 }
 
@@ -66,7 +64,7 @@ describe('the inspection result counts', () => {
 
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
     const result = await screen.findByRole('group', { name: /Result/ })
-    const counts = () => [...result.querySelectorAll('span.font-mono')].map((n) => n.textContent)
+    const counts = () => [...result.querySelectorAll('span.font-mono.block')].map((n) => n.textContent)
 
     // The strip is drawn before the saved findings arrive, and reads 0/0/0
     // until they do — these are the counts once the read has answered. One of
@@ -89,11 +87,10 @@ describe('the inspection result counts', () => {
     })
 
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
-    await screen.findByRole('heading', { name: /Vehicle Inspection/ })
+    await screen.findByRole('heading', { name: /Multi-point inspection/ })
 
     // Scoped to that one system's header, because all three words also appear
-    // in the result strip above and `Monitor` again in the severity ladder
-    // below. One pad to replace and one disc to watch reads as the repair: the
+    // in the legend and the result panel. One pad to replace and one disc to watch reads as the repair: the
     // chip answers "what did I find" rather than "how much is left", and the
     // repair outranks the monitor.
     const header = headerOf('Brakes & Suspension')

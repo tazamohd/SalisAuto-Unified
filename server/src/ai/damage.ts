@@ -23,6 +23,7 @@ import type {
   DamageObservation,
   DamageZone,
 } from '@salis/contract'
+import { fieldHidden } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { damageAssessments, jobCards, parts, vehicles } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
@@ -146,13 +147,17 @@ export async function draftFromObservations(
 
 type Row = typeof damageAssessments.$inferSelect
 
-export function presentAssessment(row: Row): DamageAssessment {
+export function presentAssessment(row: Row, principal: Principal): DamageAssessment {
+  const draft = row.draft as DamageAssessment['draft']
+  const pricesHidden = fieldHidden('Estimate prices', principal.role)
   return {
     id: row.id,
     jobCardId: row.jobCardId,
     vehicleId: row.vehicleId,
     observations: row.observations as DamageObservation[],
-    draft: row.draft as DamageAssessment['draft'],
+    draft: pricesHidden
+      ? { ...draft, lines: draft.lines.map((line) => ({ ...line, unitPriceHalalas: null })) }
+      : draft,
     labourMinutes: row.labourMinutes,
     status: row.status as DamageAssessment['status'],
     createdAt: row.createdAt.toISOString(),
@@ -205,23 +210,23 @@ export async function createAssessment(
     after: row,
     ...meta,
   })
-  return presentAssessment(row as Row)
+  return presentAssessment(row as Row, principal)
 }
 
-export async function listAssessments(tx: Tx, orgId: string, jobCardId?: string): Promise<DamageAssessment[]> {
+export async function listAssessments(tx: Tx, principal: Principal, jobCardId?: string): Promise<DamageAssessment[]> {
   const rows = await tx
     .select()
     .from(damageAssessments)
     .where(
       and(
-        eq(damageAssessments.orgId, orgId),
+        eq(damageAssessments.orgId, principal.orgId),
         isNull(damageAssessments.deletedAt),
         jobCardId ? eq(damageAssessments.jobCardId, jobCardId) : undefined,
       ),
     )
     .orderBy(desc(damageAssessments.createdAt))
     .limit(50)
-  return rows.map(presentAssessment)
+  return rows.map((row) => presentAssessment(row, principal))
 }
 
 export async function discardAssessment(
@@ -251,5 +256,5 @@ export async function discardAssessment(
     after: { status: 'discarded' },
     ...meta,
   })
-  return presentAssessment(after as Row)
+  return presentAssessment(after as Row, principal)
 }

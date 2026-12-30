@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { apptDate, apptKey, rangeLabel } from '@/screens/workshop/CalendarGrid'
 import { isoDay, overlaps, SLOT_MINUTES } from '@/screens/workshop/BookingSlots'
-import { arrivalLines } from '@/screens/workshop-ops/ReceptionQueue'
+import { arrivalLines, openFirst } from '@/screens/workshop-ops/arrivals-parts'
 import type { Appointment } from '@/screens/workshop/schedule'
 import type { ExpectedArrival, ReceptionQueueEntry } from '@/data/repository'
 
@@ -85,7 +85,7 @@ describe('arrivals list order', () => {
     plate: null,
     reason: null,
     status: 'waiting',
-    arrivedAt: new Date(2026, 10, 12, 11, 15).toISOString(),
+    arrivedAt: '2026-11-12T08:15:00Z',
     calledAt: null,
     servedAt: null,
     leftAt: null,
@@ -102,18 +102,37 @@ describe('arrivals list order', () => {
     plate: 'RUH 9035',
     serviceLabel: 'Inspection',
     status: 'confirmed',
+    customerId: null,
+    phone: null,
+    state: 'expected',
+    lateMinutes: null,
+    jobCardId: null,
     ...over,
   })
 
   it('puts a booked arrival at its booking time, a walk-in at its arrival, and an expected booking at its time', () => {
     const lines = arrivalLines(
       [
-        ticket({ id: 'walk', arrivedAt: new Date(2026, 10, 12, 11, 15).toISOString() }),
-        ticket({ id: 'booked', source: 'appointment', appointmentTime: '9:00 AM', arrivedAt: new Date(2026, 10, 12, 8, 55).toISOString() }),
+        ticket({ id: 'walk', arrivedAt: '2026-11-12T08:15:00Z' }),
+        ticket({ id: 'booked', source: 'appointment', appointmentTime: '9:00 AM', arrivedAt: '2026-11-12T05:55:00Z' }),
       ],
       [expected({ appointmentId: 'later', timeLabel: '3:00 PM' }), expected({ appointmentId: 'noon', timeLabel: '12:30 PM' })],
     )
     expect(lines.map((line) => line.key)).toEqual(['booked', 'walk', 'noon', 'later'])
-    expect(lines.map((line) => line.kind)).toEqual(['ticket', 'ticket', 'expected', 'expected'])
+    expect(lines.map((line) => line.kind)).toEqual(['ticket', 'ticket', 'booking', 'booking'])
+    /* 08:15 UTC is a quarter past eleven at the counter, wherever it is read. */
+    expect(lines[1]!.minute).toBe(11 * 60 + 15)
+  })
+
+  it('puts what is settled after what still needs the desk, for the phone', () => {
+    const lines = arrivalLines(
+      [ticket({ id: 'served', status: 'served', arrivedAt: '2026-11-12T05:00:00Z' })],
+      [
+        expected({ appointmentId: 'gone', timeLabel: '9:00 AM', state: 'no_show' }),
+        expected({ appointmentId: 'late', timeLabel: '10:00 AM', state: 'late', lateMinutes: 5 }),
+        expected({ appointmentId: 'due', timeLabel: '3:00 PM' }),
+      ],
+    )
+    expect(openFirst(lines).map((line) => line.key)).toEqual(['late', 'due', 'served', 'gone'])
   })
 })

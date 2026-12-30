@@ -54,9 +54,9 @@ The `onRequest` hook extracts the Bearer token from the `Authorization` header a
 
 ## 4. Collection Engine
 
-### 4.1 CollectionDef Registry (`registry.ts`)
+### 4.1 CollectionDef Registry (`registry/`)
 
-Every data collection is described by a `CollectionDef` in the `COLLECTIONS` array. Each definition specifies:
+Every data collection is described by a `CollectionDef` in the `COLLECTIONS` array. The registry is a folder, `server/src/registry/`: `types.ts` holds `CollectionDef` and `define`, `domains/*.ts` hold the definitions one file per business area, and `collections.ts` spreads them into `COLLECTIONS` in a fixed order. Each definition specifies:
 
 | Field         | Purpose                                    |
 |---------------|--------------------------------------------|

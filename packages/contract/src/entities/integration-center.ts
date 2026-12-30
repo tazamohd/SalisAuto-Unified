@@ -206,11 +206,12 @@ const ZATCA_CREDENTIAL_KEYS = [
    * the screen say so instead of showing a deployment-wide "connected". */
   'zatca_egs_onboarding',
 ] as const
-const PAYMENT_CREDENTIAL_KEYS = [
+/** What a workshop's own Moyasar account issues, and the secret its owner sets
+ *  on the webhook there. */
+export const CARD_GATEWAY_CREDENTIAL_KEYS = [
   'MOYASAR_SECRET_KEY',
   'MOYASAR_PUBLISHABLE_KEY',
   'MOYASAR_WEBHOOK_SECRET',
-  'PAYMENT_CALLBACK_URL',
 ] as const
 const MESSAGING_CREDENTIAL_KEYS = [
   'MESSAGING_PROVIDER_URL',
@@ -379,8 +380,10 @@ export const INTEGRATION_CATALOG: readonly IntegrationCatalogEntry[] = [
     nameAr: 'بوابة الدفع بالبطاقات',
     category: 'payments',
     icon: 'CreditCard',
-    scope: 'deployment',
-    credentialKeys: PAYMENT_CREDENTIAL_KEYS,
+    /* Each workshop's own account: the money goes to its bank, never through
+     * the platform. Only the workshop's owner writes it. */
+    scope: 'tenant',
+    credentialKeys: CARD_GATEWAY_CREDENTIAL_KEYS,
     hasAdapter: true,
   },
   {

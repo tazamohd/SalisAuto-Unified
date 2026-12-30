@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout'
 import { Icon } from '@/components/ui/Icon'
-import { Money, parseSar } from '@/components/ui/Money'
-import { Loading, EmptyState } from '@/components/ui/States'
+import { MaybeHiddenMoney, Money } from '@/components/ui/Money'
+import { Loading, EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { formatDualDate } from '@/lib/format'
+import { isLive } from '@/data/repository'
 import { useRecord, type RowOf } from '@/data/useCollection'
 import {
   fetchEstimateLines,
@@ -15,10 +16,6 @@ import {
 
 type Estimate = RowOf<'estimates'> & {
   _id?: string
-  totalHalalas?: number
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
   custPhone?: string | null
   custVat?: string | null
   plate?: string | null
@@ -39,8 +36,9 @@ export function EstimatePrint() {
   /* Fetched by the id the link carries (the server resolves `EST-…` codes
    * and ULIDs), not found in `useCollection('estimates')` — page 1 of 25,
    * where an estimate past row 25 was "not found" after a reload (DEF-002).
-   * No id shows the first estimate, as the design does. */
-  const estimates = useRecord('estimates', id)
+   * With no id only the demo build shows the first estimate: against the
+   * server that would be a stranger's quotation, ready to print. */
+  const estimates = useRecord('estimates', id, { orFirst: !isLive })
   const estimate = estimates.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
 
@@ -51,23 +49,36 @@ export function EstimatePrint() {
     retry: false,
   })
 
-  const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
-  }, [estimate])
-
   if (estimates.isLoading) return <Loading label={t('Loading estimate...')} />
+  /* A failed read is not a missing estimate, and a quotation whose lines
+   * failed to load is not printed as though it had none. */
+  if (estimates.isError || lines.isError) {
+    return (
+      <ErrorState
+        title={t("Couldn't load this")}
+        description={(estimates.error ?? lines.error)?.message}
+        onRetry={() => {
+          void estimates.refetch()
+          void lines.refetch()
+        }}
+      />
+    )
+  }
+  if (lines.isLoading) return <Loading label={t('Loading estimate...')} />
   if (!estimate) {
     return (
       <EmptyState
         icon="FileQuestion"
-        title={t('Estimate not found')}
-        description={t('It may have been deleted, or the link is out of date.')}
+        title={t(id ? 'Estimate not found' : 'No estimate chosen')}
+        description={t(
+          id ? 'It may have been deleted, or the link is out of date.' : 'Open one from the list of estimates.',
+        )}
       />
     )
   }
 
   const lineRows = lines.data?.rows ?? []
+  const validUntilPair = estimate.validUntil ? formatDualDate(estimate.validUntil) : null
 
   return (
     <PrintLayout
@@ -75,17 +86,23 @@ export function EstimatePrint() {
       documentNumber={estimate.id}
       date={new Date().toISOString().slice(0, 10)}
       headerExtra={
-        estimate.validUntil ? (
+        /* FIX-010: the date the estimate carries, as a day in Riyadh with its
+         * Hijri reading — not the raw instant, and never a period the shop did
+         * not set. This sheet goes to the customer; "30 days from date of
+         * issue" printed here was a term no one had agreed. */
+        validUntilPair ? (
           <p className="text-sm text-body">
             <span className="font-semibold text-heading">{t('Valid Until')}:</span>{' '}
-            <span dir="ltr" className="font-mono">{estimate.validUntil}</span>
+            <span dir="ltr" lang="en">{validUntilPair.gregorian}</span>
+            <span aria-hidden="true"> · </span>
+            <span lang="ar" dir="rtl">{validUntilPair.hijri}</span>
           </p>
-        ) : (
+        ) : estimate.validUntil === null ? (
           <p className="text-sm text-body">
             <span className="font-semibold text-heading">{t('Valid Until')}:</span>{' '}
-            {t('30 days from date of issue')}
+            {t('Not set')}
           </p>
-        )
+        ) : null
       }
       customerInfo={
         <>
@@ -116,8 +133,10 @@ export function EstimatePrint() {
             <h4 className="mb-1.5 text-xs font-bold uppercase text-heading">
               {t('Terms & Conditions')}
             </h4>
+            {/* No validity term here: the header states the estimate's own
+             *  date, or that none was set. A fixed "valid for 30 days" beside
+             *  it would contradict any other date (FIX-010). */}
             <ul className="list-inside list-disc space-y-0.5 text-xs text-body">
-              <li>{t('This estimate is valid for 30 days from the date of issue.')}</li>
               <li>{t('Actual costs may vary if additional work is required.')}</li>
               <li>{t('Customer approval is required before work commences.')}</li>
               <li>{t('All parts carry manufacturer warranty.')}</li>
@@ -129,7 +148,7 @@ export function EstimatePrint() {
             <p className="mb-3 text-xs text-body">
               {t('I authorize the work described above and accept the total amount.')}
             </p>
-            <div className="flex items-end justify-between gap-8">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
               <SignatureLine label={t('Customer Signature')} />
               <div className="text-end">
                 <p className="text-xs text-muted">{t('Date')}: _______________</p>
@@ -161,7 +180,7 @@ export function EstimatePrint() {
               </tr>
             ) : (
               lineRows.map((line, index) => {
-                const lineTotal = line.qty * line.unitPriceHalalas
+                const lineTotal = line.unitPriceHalalas === null ? null : line.qty * line.unitPriceHalalas
                 return (
                   <tr key={line.id} className="border-b border-border">
                     <td className="px-3 py-2.5 text-xs text-muted">{index + 1}</td>
@@ -180,10 +199,10 @@ export function EstimatePrint() {
                       <span dir="ltr" className="font-mono">{line.qty}</span>
                     </td>
                     <td className="px-3 py-2.5 text-end">
-                      <Money sar={line.unitPriceHalalas / 100} className="text-body" />
+                      <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-body" />
                     </td>
                     <td className="px-3 py-2.5 text-end">
-                      <Money sar={lineTotal / 100} className="font-semibold text-heading" />
+                      <MaybeHiddenMoney halalas={lineTotal} className="font-semibold text-heading" />
                     </td>
                   </tr>
                 )
@@ -207,7 +226,7 @@ export function EstimatePrint() {
           ) : null}
           <div className="flex justify-between border-t-2 border-salis-navy pt-2 text-base font-bold text-salis-navy">
             <span>{t('Estimated Total')}</span>
-            <Money sar={amount} className="font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="font-bold" />
           </div>
           <p className="text-xs text-muted">
             {t('VAT is included and computed server-side at the ZATCA rate.')}

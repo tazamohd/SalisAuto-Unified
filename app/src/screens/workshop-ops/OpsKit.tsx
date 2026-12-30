@@ -1,5 +1,6 @@
 /** Layout pieces shared by the nine pack-AC screens (BLK-013 wave 2), so each
  *  screen states what is real and what is absent the same way. */
+import { localeFor } from '@/lib/formatDate'
 import { useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
@@ -14,7 +15,8 @@ import { useCollection } from '@/data/useCollection'
 import { refusalText } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import type { JobRow } from '@/screens/workshop/stages'
+import type { JobRow, JobStage } from '@/screens/workshop/stages'
+import { useJobsAtStages } from '@/screens/workshop/useJobsAtStages'
 
 export interface OpsKpi {
   label: string
@@ -177,7 +179,7 @@ export function when(value: string | null | undefined, language: string): string
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA' : 'en-GB', {
+  return new Intl.DateTimeFormat(localeFor(language === 'ar' ? 'ar' : 'en'), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -203,10 +205,10 @@ export function VehicleSelect({ value, onChange }: { value: string; onChange: (i
   )
 }
 
-const FLOOR_STAGES = new Set(['checkin', 'inspection', 'estimate', 'repair', 'qc'])
+const FLOOR_STAGES: readonly JobStage[] = ['checkin', 'inspection', 'estimate', 'repair', 'qc']
 
 /** A job card from the real `jobs` collection, by id — optionally only the
- *  ones still on the workshop floor. */
+ *  ones still on the workshop floor, all of them. */
 export function JobSelect({
   value,
   onChange,
@@ -217,10 +219,9 @@ export function JobSelect({
   onFloorOnly?: boolean
 }) {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const rows = ((jobs.data ?? []) as readonly JobRow[]).filter(
-    (job) => !onFloorOnly || FLOOR_STAGES.has(job.stage ?? 'checkin'),
-  )
+  const jobs = useCollection('jobs', undefined, { enabled: !onFloorOnly })
+  const floorJobs = useJobsAtStages(FLOOR_STAGES, onFloorOnly === true)
+  const rows = onFloorOnly ? floorJobs.data ?? [] : ((jobs.data ?? []) as readonly JobRow[])
   return (
     <Select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('Job Card')}>
       <option value="">{t('Choose a job card')}</option>

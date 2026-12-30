@@ -10,6 +10,7 @@ import {
   type RepairCaseRow,
   type RepairCaseStage,
 } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 import { claimActionFailureMessage } from './api'
 
 /** Shared vocabulary and helpers of the repair-authorization workspace tab —
@@ -71,7 +72,7 @@ export function api() {
 
 /** One toast-wrapped action runner the stage cards share. */
 export function useAction(onChanged: () => void) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   async function run(work: () => Promise<unknown>, doneTitle: string) {
@@ -83,7 +84,7 @@ export function useAction(onChanged: () => void) {
     } catch (cause) {
       toast.show({
         title: t('The action was refused'),
-        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: bilingualReason(cause, rtl) ?? claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {

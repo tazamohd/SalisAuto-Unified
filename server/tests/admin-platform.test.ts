@@ -5,6 +5,7 @@
  */
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { withAuthPlane } from '../src/auth/context'
 import { withTenant } from '../src/db/tenant'
 import { startHarness, SEED, type Harness } from './harness'
 
@@ -56,6 +57,8 @@ describe('org settings editor support', () => {
     expect(zone).toMatchObject({ input: { kind: 'text', format: 'timeZone' } })
     const waste = rows.find((r) => r.key === 'environment.monthlyWasteLimits')
     expect(waste).toMatchObject({ input: { kind: 'json' } })
+    const gatePass = rows.find((r) => r.key === 'workshop.gatePassRequiresPayment')
+    expect(gatePass).toMatchObject({ input: { kind: 'boolean' } })
   })
 
   it('returns a key to "not configured" on DELETE, audited, and only with the module’s edit grant', async () => {
@@ -95,6 +98,21 @@ describe('PATCH /organization', () => {
     expect(res.json()).toMatchObject({ vatNumber: '300000000000003', crNumber: '1010101010' })
     const read = (await call('GET', '/organization', owner)).json() as Json
     expect(read).toMatchObject({ vatNumber: '300000000000003', crNumber: '1010101010' })
+  })
+
+  it('stores ASCII digits when the numbers were typed in Arabic ones', async () => {
+    const owner = await h.token('owner')
+    const res = await call('PATCH', '/organization', owner, { vatNumber: ' ٣٠٠٠٠٠١١١٠٠٠٠٠٣ ', crNumber: '۴۰۳۰۰۰۰۰۰۱' })
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ vatNumber: '300000111000003', crNumber: '4030000001' })
+    const stored = await withAuthPlane(h.handle.db, (tx) =>
+      tx.execute(sql`select vat_number, cr_number from organizations where id = ${SEED.orgId}`),
+    )
+    expect([...stored]).toEqual([{ vat_number: '300000111000003', cr_number: '4030000001' }])
+
+    /* Another digit script does not loosen the format. */
+    const bad = await call('PATCH', '/organization', owner, { vatNumber: '٢٠٠٠٠٠١١١٠٠٠٠٠٣' })
+    expect(bad.statusCode).toBe(400)
   })
 
   it('refuses a malformed VAT number rather than stamping it on invoices', async () => {

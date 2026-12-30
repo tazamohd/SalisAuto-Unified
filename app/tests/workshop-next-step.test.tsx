@@ -3,6 +3,8 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router'
 import { renderWithProviders } from './helpers/render'
+import { canScreen } from '@/data/rbac'
+import { StageRail } from '@/screens/workshop/StageFrame'
 import { JOB_STAGES, STAGE_SCREEN, stageScreenFor } from '@/screens/workshop/stages'
 
 /** The job card names its next step (Phase 1 of the workshop flow).
@@ -25,7 +27,7 @@ describe('stageScreenFor', () => {
     expect(stageScreenFor({ id: 'JC-1', stage: 'estimate' })?.href).toBe('/workshop-estimate?id=JC-1')
     expect(stageScreenFor({ id: 'JC-1', stage: 'repair' })?.href).toBe('/workshop-qc?id=JC-1')
     expect(stageScreenFor({ id: 'JC-1', stage: 'qc' })?.href).toBe('/workshop-qc?id=JC-1')
-    expect(stageScreenFor({ id: 'JC-1', stage: 'delivery' })?.href).toBe('/workshop-signature?id=JC-1')
+    expect(stageScreenFor({ id: 'JC-1', stage: 'delivery' })?.href).toBe('/workshop-delivery?id=JC-1')
   })
 
   it('has no stage screen past delivery, and reads a card with no stage as check-in', () => {
@@ -33,6 +35,24 @@ describe('stageScreenFor', () => {
     expect(stageScreenFor({ id: 'JC-1', stage: 'closed' })).toBeNull()
     expect(stageScreenFor({ id: 'JC-1' })?.href).toBe('/workshop-check-in?id=JC-1')
     expect(Object.keys(STAGE_SCREEN).sort()).toEqual([...JOB_STAGES].sort())
+  })
+})
+
+describe('a stage the role may not open', () => {
+  it('has no stage screen for that role', () => {
+    const qc = (name: string) => canScreen(name, 'qc')
+    expect(stageScreenFor({ id: 'JC-1', stage: 'estimate' }, qc)).toBeNull()
+    expect(stageScreenFor({ id: 'JC-1', stage: 'qc' }, qc)?.href).toBe('/workshop-qc?id=JC-1')
+  })
+
+  it('draws a passed stage as a link only for a role that may open it', () => {
+    const job = { id: 'JC-1', stage: 'qc' } as never
+    const { unmount } = renderWithProviders(<StageRail job={job} current="Quality Check" />, { role: 'qc' })
+    expect(screen.queryByRole('link', { name: /Estimate/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /Repair/ })).toBeInTheDocument()
+    unmount()
+    renderWithProviders(<StageRail job={job} current="Quality Check" />, { role: 'manager' })
+    expect(screen.getByRole('link', { name: /Estimate/ })).toHaveAttribute('href', '/workshop-estimate?id=JC-1')
   })
 })
 

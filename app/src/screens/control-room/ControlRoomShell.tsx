@@ -26,6 +26,7 @@ import {
   type CrDestination,
   type CrKey,
 } from './nav'
+import { SkipLink } from '@/components/shell/SkipLink'
 
 /* The header's live status (incident chip, on-call, open requests) reads the
  * Control Room's data module. Loaded with the area's chunk rather than
@@ -76,14 +77,7 @@ export function ControlRoomShell({ children }: { children: ReactNode }) {
       />
     )
 
-  const skip = (
-    <a
-      href="#main-content"
-      className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-md bg-salis-blue px-5 py-2.5 text-sm font-semibold text-white focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-salis-bright"
-    >
-      {t('Skip to main content')}
-    </a>
-  )
+  const skip = <SkipLink />
 
   if (isMobile) {
     return (

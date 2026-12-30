@@ -178,7 +178,7 @@ Click a vehicle to view its full history, inspection records, and current status
 
 ## Inventory Oversight
 
-Navigate to **Inventory > Inventory Management** (`/inventory-management`).
+Navigate to **Inventory** (`/inventory`).
 
 As Branch Manager, you have full access to inventory at your branch:
 
@@ -253,7 +253,7 @@ A recommended daily routine:
 | Approve an estimate | Workshop > Approval Inbox |
 | Schedule an appointment | Workshop > Appointments > New |
 | View a customer's history | CRM > Customers > select customer |
-| Check inventory levels | Inventory > Inventory Management |
+| Check inventory levels | Inventory |
 | Review technician performance | HR > Technician Performance |
 | Run branch reports | Reports (any report section) |
 | Manage staff schedules | HR > Staff Scheduling |

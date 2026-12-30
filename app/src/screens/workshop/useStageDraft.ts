@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useDebounce } from '@/lib/useDebounce'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { clearStored, readStored, writeStored } from '@/lib/storage'
 
 /** Keeps a stage form's half-typed state per job card.
@@ -54,13 +54,28 @@ export function useStageDraft<T extends object>(screen: string, jobId: string | 
    * keystrokes under B's key: the timer fired after the key had changed but
    * before A's values had left the debounce. */
   const owned = useMemo(() => ({ key: draftFor, draft }), [draftFor, draft])
-  const settled = useDebounce(owned, 400)
+  const settled = useDebouncedValue(owned, 400)
   useEffect(() => {
     if (!key || settled.key !== key || loadedFor.current !== key) return
     if (settled.draft === initial) return
-    writeStored(key, JSON.stringify(settled.draft))
-    setSaved(true)
+    setSaved(writeStored(key, JSON.stringify(settled.draft)))
   }, [settled, key, initial])
+
+  /** Writes the draft now rather than a beat after the last keystroke, and
+   *  says whether this device kept it. With `change`, applies it first: what a
+   *  finished request altered must be on disk before the page can be left. */
+  const latest = useRef(draft)
+  latest.current = draft
+  const save = useCallback((change?: (current: T) => T): boolean => {
+    if (!key || draftFor !== key) return false
+    if (change) {
+      latest.current = change(latest.current)
+      setDraft(latest.current)
+    }
+    const kept = writeStored(key, JSON.stringify(latest.current))
+    setSaved(kept)
+    return kept
+  }, [key, draftFor])
 
   const clear = useCallback(() => {
     if (key) clearStored(key)
@@ -68,5 +83,5 @@ export function useStageDraft<T extends object>(screen: string, jobId: string | 
     setSaved(false)
   }, [key, initial])
 
-  return { draft, setDraft, saved, clear }
+  return { draft, setDraft, saved, save, clear }
 }

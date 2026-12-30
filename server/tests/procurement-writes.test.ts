@@ -243,6 +243,7 @@ describe('POST /procurement/purchase-orders/:id/receive into stock', () => {
       name: `Receivable ${sku}`,
       sku,
       priceHalalas: 5_000,
+      costHalalas: 3_000,
       openingStock,
     })
     return expectStatus(created, 201) as { _id: string; stock: number }

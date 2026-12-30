@@ -1,4 +1,4 @@
-/** Reverse-engineers the data model out of `server/src/db/schema.ts`.
+/** Reverse-engineers the data model out of `server/src/db/schema/`.
  *
  *  The schema file is the only place the physical model exists — the Drizzle
  *  table definitions are what `drizzle-kit` emits migrations from — so the
@@ -13,8 +13,7 @@
  *  Anything it cannot parse is reported rather than silently dropped, so the
  *  failure mode is a visible gap and not a quietly incomplete catalogue.
  */
-import { readFileSync } from 'node:fs'
-import { P } from './paths.mjs'
+import { readSchemaSource, SCHEMA_SOURCE } from './schema-source.mjs'
 
 /** Replaces every comment with spaces of the same length.
  *
@@ -172,7 +171,18 @@ function parseColumn(segment, aliases = new Map()) {
   const column = colMatch ? colMatch[1] : property
   const lengthMatch = segment.match(/length:\s*(\w+)/)
   const defaultMatch = segment.match(/\.default\(([^)]*)\)/)
-  const refMatch = segment.match(/\.references\(\s*\(\)\s*=>\s*(\w+)\.(\w+)/)
+  /* The arrow may carry a return-type annotation — `(): AnyPgColumn => x.id`,
+   * which a self-referencing or forward-referencing column needs — and the
+   * options object may follow, with or without a trailing comma. Reading only
+   * `() => x.y` missed the annotated ones, so real `restrict` constraints were
+   * reported as INFERRED: the same fault as ADR-009 follow-up 3 below, for
+   * single-column keys. The `onDelete` is captured here because the catalogue
+   * states each relationship's delete behaviour, and a key with no options
+   * really does fall back to Postgres's default. */
+  const refMatch = segment.match(
+    /\.references\(\s*\(\s*\)\s*(?::\s*[\w.<>[\]]+\s*)?=>\s*(\w+)\.(\w+)\s*(?:,\s*\{([^}]*)\})?\s*,?\s*\)/,
+  )
+  const refOnDelete = refMatch?.[3]?.match(/onDelete:\s*'([\w ]+)'/)?.[1] ?? null
   return {
     property,
     column,
@@ -184,7 +194,7 @@ function parseColumn(segment, aliases = new Map()) {
     unique: segment.includes('.unique()'),
     hasDefault: segment.includes('.default'),
     default: defaultMatch ? defaultMatch[1].trim() || 'now()' : segment.includes('.defaultNow()') ? 'now()' : null,
-    references: refMatch ? { table: refMatch[1], column: refMatch[2] } : null,
+    references: refMatch ? { table: refMatch[1], column: refMatch[2], onDelete: refOnDelete } : null,
     money: /_halalas$/.test(column),
     presentational: /_label$/.test(column),
   }
@@ -222,7 +232,7 @@ function parseSpreads(source, aliases) {
 }
 
 export function extractEntities() {
-  const original = readFileSync(P.schema, 'utf8')
+  const original = readSchemaSource()
   const source = blankComments(original)
   const aliases = builderAliases(source)
   const spreads = parseSpreads(source, aliases)
@@ -313,7 +323,12 @@ export function extractEntities() {
       primaryKey: columns.filter((c) => c.primaryKey).map((c) => c.column),
       foreignKeys: columns
         .filter((c) => c.references)
-        .map((c) => ({ column: c.column, referencesProperty: c.references.table, referencesColumn: c.references.column })),
+        .map((c) => ({
+          column: c.column,
+          referencesProperty: c.references.table,
+          referencesColumn: c.references.column,
+          onDelete: c.references.onDelete,
+        })),
       compositeForeignKeys,
       tenantScoped: columnNames.has('org_id'),
       branchScoped: columnNames.has('branch_id'),
@@ -345,5 +360,5 @@ export function extractEntities() {
     }
   }
 
-  return { entities, unparsed, source: 'server/src/db/schema.ts' }
+  return { entities, unparsed, source: SCHEMA_SOURCE }
 }

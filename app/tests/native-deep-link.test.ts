@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { samePathFor } from '@/providers/NativeProvider'
+import { PAYMENT_RETURN_PATH, samePathFor } from '@/providers/NativeProvider'
 
 /** Which `appUrlOpen` payloads become a navigation.
  *
@@ -21,6 +21,12 @@ describe('samePathFor', () => {
   it('keeps the query and hash a deep link carries', () => {
     expect(samePathFor(`${origin}/invoices?status=overdue#total`)).toBe(
       '/invoices?status=overdue#total'
+    )
+  })
+
+  it('brings a hosted payment page back to the customer app with its query', () => {
+    expect(samePathFor('com.salisauto.app://customer-app/orders?card-return=1&id=pay_1&status=paid')).toBe(
+      `${PAYMENT_RETURN_PATH}&id=pay_1&status=paid`
     )
   })
 

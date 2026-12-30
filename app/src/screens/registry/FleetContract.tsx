@@ -16,6 +16,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { FleetContractBadge, VehicleStatusBadge } from './badges'
 import { rowId } from './writes'
+import { FleetChooser } from './RecordChooser'
 import { FleetRenewModal } from './FleetRenewModal'
 import { FleetRevisionModal } from './FleetRevisionModal'
 import { FleetDecisionModal } from './FleetDecisionModal'
@@ -63,7 +64,7 @@ import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
  *    fleet's customers (`joinFleetVehicles`).
  *
  *  Not drawn because nothing holds them (design gaps, see the port report):
- *  the auto-approve limit (no column anywhere in `schema.ts`), the fleet's
+ *  the auto-approve limit (no column anywhere in `server/src/db/schema/`), the fleet's
  *  monthly budget, its VAT number, the per-city split, the vehicles' "awaiting
  *  your approval" wording (the list shows the vehicle's own status), "Send
  *  statement" (no outbound statement exists), the contract PDF and the client
@@ -136,7 +137,9 @@ export function FleetContract() {
   const [proposing, setProposing] = useState(false)
   const [deciding, setDeciding] = useState<{ id: string; versionNo: number } | null>(null)
 
-  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name })
+  /* Against the server a link that names no fleet reads none: renewing or
+   * revising the first contract on file would be nobody's choice (API-043). */
+  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name, orFirst: !isLive })
   const fleet = fleets.data as Fleet | undefined
   const fleetId = fleet ? rowId(fleet) : undefined
 
@@ -200,6 +203,9 @@ export function FleetContract() {
       </Card>,
     )
   }
+
+  /* The Contracts tab and the contract register open this page bare. */
+  if (isLive && !ref) return frame(<FleetChooser />)
 
   if (!fleet) {
     return frame(

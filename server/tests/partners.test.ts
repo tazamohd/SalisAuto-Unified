@@ -224,6 +224,19 @@ describe('the partners collection', () => {
     })
   })
 
+  it('stores a VAT and a CR number typed in Arabic digits as ASCII', async () => {
+    const { partnerId } = await aCustomerPartner()
+    const saved = await call('PATCH', `/partners/${partnerId}`, await harness.token('owner'), {
+      vatNumber: '٣٠٠٠٠٠٢٢٢٠٠٠٠٠٣',
+      crNumber: ' ۱۰۱۰۰۰۰۰۰۲ ',
+    })
+    expect(saved.statusCode, saved.body).toBe(200)
+    const stored = await rows<{ vat_number: string; cr_number: string }>(
+      sql`select vat_number, cr_number from partners where id = ${partnerId}`,
+    )
+    expect(stored).toEqual([{ vat_number: '300000222000003', cr_number: '1010000002' }])
+  })
+
   it('refuses an override account of the wrong type and an edit of a mirrored field', async () => {
     const { partnerId } = await aCustomerPartner()
     const owner = await harness.token('owner')
@@ -277,7 +290,7 @@ describe('journal entries name their partner', () => {
       payload: {
         customerId: customer._id,
         customerName: 'Ledger Partner Customer',
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
       },
     })

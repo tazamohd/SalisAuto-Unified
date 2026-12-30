@@ -15,6 +15,7 @@ import { ulid } from 'ulid'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import type { MessagingDispatch, MessagingTransport } from '../src/integrations/messaging'
 import { startHarness, type Harness } from './harness'
+import { testPlate } from './plates'
 
 const sent: MessagingDispatch[] = []
 const transport: MessagingTransport = {
@@ -58,7 +59,7 @@ async function estimateOnCard(customerId: string | null): Promise<{ estimateId: 
   const job = await send('POST', '/jobs', {
     ...(customerId ? { customerId } : {}),
     customerName: 'Link customer',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'repair',
   })
   expect(job.statusCode, job.body).toBe(201)
@@ -132,7 +133,7 @@ describe('sending the approval link', () => {
      * `vehicles.customer_id` and writes no party row, so a card opened for the
      * car with no customer named got none, and the link had no phone. */
     const ownerId = await customer('+966500000191')
-    const vehicle = await send('POST', '/vehicles', { plate: `OWN ${ulid().slice(-6)}`, makeModel: 'Toyota Camry 2022', customerId: ownerId })
+    const vehicle = await send('POST', '/vehicles', { plate: `OWN ${ulid().slice(-6)}`, plateOther: true, makeModel: 'Toyota Camry 2022', customerId: ownerId })
     expect(vehicle.statusCode, vehicle.body).toBe(201)
     const vehicleId = (vehicle.json() as { _id: string })._id
 

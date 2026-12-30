@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { z } from 'zod'
 import { Alert } from '@/components/ui/Alert'
 import { BackLink } from '@/components/ui/BackLink'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ReadField } from '@/components/ui/FieldGrid'
@@ -180,7 +180,7 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
   return (
     <div className="flex flex-col gap-4">
       {canScreen('Accounts-Payable') ? <AccountingMenu active="vendors" /> : null}
-      <BreadcrumbNav items={[{ label: 'Suppliers', to: listHref }, { label: displayName }]} />
+      <Breadcrumbs separator="slash" items={[{ label: 'Suppliers', to: listHref }, { label: displayName }]} />
 
       <Form form={form}>
         <div className="flex flex-col gap-4">

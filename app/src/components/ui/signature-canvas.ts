@@ -5,7 +5,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
-  type RefObject,
+  type RefCallback,
 } from 'react'
 
 /** The drawing surface behind every signature pad.
@@ -60,8 +60,11 @@ export interface SignaturePadOptions {
 }
 
 export interface SignaturePadSurface {
-  /** The canvas element. Callers that store a PNG read it from here. */
-  canvasRef: RefObject<HTMLCanvasElement>
+  /** The `ref` of the canvas element. It sizes the canvas whenever one is
+   *  attached, so a pad drawn only after its screen has loaded is sized too. */
+  attachCanvas: RefCallback<HTMLCanvasElement>
+  /** The canvas on screen, or null. Callers that store a PNG read it here. */
+  getCanvas: () => HTMLCanvasElement | null
   /** Whether anything has been drawn. */
   hasInk: boolean
   /** Clears the ink, the path and the canvas. */
@@ -144,7 +147,8 @@ export function useSignaturePad({
   onCommit,
   disabled = false,
 }: SignaturePadOptions): SignaturePadSurface {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const observerRef = useRef<ResizeObserver | null>(null)
   const pathRef = useRef('')
   const drawingRef = useRef(false)
   const lastPointRef = useRef<Point | null>(null)
@@ -208,21 +212,31 @@ export function useSignaturePad({
   }, [])
 
   useEffect(() => {
-    syncStore()
     const onWindowResize = () => syncStore()
     window.addEventListener('resize', onWindowResize)
-    /* A box that changes without a window resize — a panel opening, a sidebar
-     * collapsing, a tablet rotating — changes it too. */
-    const observer =
-      typeof ResizeObserver !== 'undefined' && canvasRef.current
-        ? new ResizeObserver(() => syncStore())
-        : null
-    if (observer && canvasRef.current) observer.observe(canvasRef.current)
-    return () => {
-      window.removeEventListener('resize', onWindowResize)
-      observer?.disconnect()
-    }
+    return () => window.removeEventListener('resize', onWindowResize)
   }, [syncStore])
+
+  /* Sizing follows the canvas, not the mount of the component that owns this
+   * hook: the delivery desk calls the hook while it is still loading and draws
+   * the canvas later, and a canvas nobody sized keeps the browser's 300 × 150
+   * store, which stretches the signature and cuts off what passes its edge. */
+  const attachCanvas = useCallback(
+    (canvas: HTMLCanvasElement | null) => {
+      observerRef.current?.disconnect()
+      observerRef.current = null
+      canvasRef.current = canvas
+      if (!canvas) return
+      syncStore()
+      /* A box that changes without a window resize — a panel opening, a
+       * sidebar collapsing, a tablet rotating — changes the store too. */
+      if (typeof ResizeObserver === 'undefined') return
+      observerRef.current = new ResizeObserver(() => syncStore())
+      observerRef.current.observe(canvas)
+    },
+    [syncStore],
+  )
+  const getCanvas = useCallback(() => canvasRef.current, [])
 
   /** The point under the pointer, in the canvas's own CSS pixels. */
   const pointFromEvent = (event: ReactPointerEvent<HTMLCanvasElement>): Point => {
@@ -366,7 +380,8 @@ export function useSignaturePad({
   )
 
   return {
-    canvasRef,
+    attachCanvas,
+    getCanvas,
     hasInk,
     clear,
     handlers: {

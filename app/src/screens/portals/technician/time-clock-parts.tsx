@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice, TableSkeleton } from '
 import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardRow } from '@/components/shell/MobileShell'
 import { dateLocale } from '@/lib/format'
+import { formatHm, useServerClock } from '@/lib/server-clock'
 import { PunchEvidenceError, type PunchEvidenceReason } from '@/lib/punchAttendance'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -22,6 +23,7 @@ import {
   type TimeClockEntryRow,
   type TimeClockSummary,
 } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 
 /** Presentational pieces of the technician time clock (BLK-013, pack T).
  *
@@ -55,13 +57,7 @@ export type PunchAction = 'in' | 'out' | 'break' | 'resume'
 
 /* ---------------------------------------------------------------- formats */
 
-/** Minutes as `H:MM` — digits only, so it reads the same in both languages
- *  and needs no translated unit. */
-export function formatHm(minutes: number | null | undefined): string {
-  if (minutes == null) return '—'
-  const whole = Math.max(0, Math.round(minutes))
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
-}
+export { formatHm, useServerClock }
 
 /** A calendar date (`YYYY-MM-DD`) of an instant in a named time zone. */
 export function localDate(iso: string, timeZone: string): string {
@@ -104,27 +100,13 @@ export function useClockFormat(timeZone: string | undefined) {
 
 export type ClockFormat = ReturnType<typeof useClockFormat>
 
-/** The server's clock, ticking locally for display only. The offset between
- *  `serverNow` and this device's clock is taken once per read, so a device
- *  clock that is wrong by an hour still shows the right elapsed time. */
-export function useServerClock(serverNow: string | undefined): number {
-  const [tick, setTick] = useState(() => Date.now())
-  const [offset, setOffset] = useState(0)
-  useEffect(() => {
-    if (serverNow) setOffset(Date.parse(serverNow) - Date.now())
-  }, [serverNow])
-  useEffect(() => {
-    const id = window.setInterval(() => setTick(Date.now()), 30_000)
-    return () => window.clearInterval(id)
-  }, [])
-  return tick + offset
-}
-
 /** The message an API refusal carries, for inline display beside the field
  *  it names. */
-export function errorText(error: unknown): { message: string; field?: string } | null {
+export function errorText(error: unknown, rtl = false): { message: string; field?: string } | null {
   if (!error) return null
-  if (error instanceof RepositoryError) return { message: error.message, field: error.field }
+  if (error instanceof RepositoryError) {
+    return { message: bilingualReason(error, rtl) ?? error.message, field: error.field }
+  }
   return { message: error instanceof Error ? error.message : String(error) }
 }
 
@@ -672,7 +654,7 @@ export function CorrectionModal({
   error: unknown
   orgTimeZone: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [clockIn, setClockIn] = useState('')
   const [clockOut, setClockOut] = useState('')
   const [breakMinutes, setBreakMinutes] = useState('')
@@ -685,7 +667,7 @@ export function CorrectionModal({
   }, [entry])
 
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const failure = errorText(error)
+  const failure = errorText(error, rtl)
   const fieldError = (field: string) => (failure?.field === field ? failure.message : null)
 
   const submit = () => {
@@ -767,10 +749,10 @@ export function VoidModal({
   busy: boolean
   error: unknown
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [reason, setReason] = useState('')
   useEffect(() => setReason(''), [entry])
-  const failure = errorText(error)
+  const failure = errorText(error, rtl)
   return (
     <Modal
       open={entry !== null}

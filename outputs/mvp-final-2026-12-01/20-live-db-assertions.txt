@@ -1,9 +1,0 @@
--- Independent read-only assertion on the live lane database (salis_live_1201),
--- run after the live lane. Redacted: no name, email, phone or message text.
-public_leads|01JAAAAAAAAAAAAAAAAAAAAAA1|Website — Book a Demo|new|t|t|t|t
-public_leads (double click marker)|1
-users (invite)|01JAAAAAAAAAAAAAAAAAAAAAA1|advisor|active|t
-job_cards|30A3B046|inspection|41250|0|{documents}|Grinding from the front left when braking
-vehicles|LK 143230|41250
-vehicles|TW 143230|60000
-odometer_readings|LK 143230|checkin|41250|f

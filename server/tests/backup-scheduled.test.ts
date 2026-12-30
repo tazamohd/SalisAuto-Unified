@@ -173,6 +173,52 @@ describe('failure semantics', () => {
   })
 })
 
+describe('the media snapshot', () => {
+  it('runs after the dump and before media is read, so it holds every uploaded row\'s file', async () => {
+    const f = await fixture('snapshot-order')
+    const order: string[] = []
+    const dump = f.deps.dumpDatabase
+    const { record } = await runBackup({
+      env: f.env,
+      deps: {
+        ...f.deps,
+        dumpDatabase: async (input) => {
+          order.push('dump')
+          return dump(input)
+        },
+        /* A file uploaded while the dump ran: a snapshot taken before the
+         * dump would have missed it. */
+        snapshotMedia: async () => {
+          order.push('snapshot')
+          await writeFile(join(f.mediaDir, 'org-a', 'late-upload.jpg'), Buffer.from('late'))
+        },
+      },
+      now: NOW,
+    })
+    expect(order).toEqual(['dump', 'snapshot'])
+    expect(record.outcome).toBe('success')
+    expect(record.checks.mediaArchiveOk).toBe(true)
+    expect(record.media?.files).toBe(2)
+  })
+
+  it('a failed snapshot still uploads the database and marks media as not archived', async () => {
+    const f = await fixture('snapshot-fails')
+    const { record } = await runBackup({
+      env: f.env,
+      deps: { ...f.deps, snapshotMedia: async () => Promise.reject(new Error('docker compose cp exited 1')) },
+      now: NOW,
+    })
+    expect(record.outcome).toBe('failure')
+    expect(record.checks.mediaArchiveOk).toBe(false)
+    expect(record.checks.uploadOk).toBe(true)
+    expect(record.database.dump?.key).toBeTruthy()
+    expect(record.media?.archive ?? null).toBeNull()
+    expect(record.failures.join(' ')).toMatch(/media: snapshot failed: docker compose cp exited 1/)
+    const keys = (await f.store.list('')).map((o) => o.key)
+    expect(keys).toContain(record.database.dump?.key)
+  })
+})
+
 describe('retention', () => {
   it('prunes objects older than the window and never the newest of a class', async () => {
     const f = await fixture('retention')
@@ -205,7 +251,7 @@ describe('status and the alert surface', () => {
     expect(text).toContain('salis_backup_last_success_timestamp_seconds')
     expect(text).toContain('salis_backup_last_run_success 1')
     expect(text).toContain('salis_backup_rpo_seconds 86400')
-    expect(text).toContain('salis_backup_policy_info{dump_days="90",media_days="90"} 1')
+    expect(text).toContain('salis_backup_policy_info{dump_days="30",media_days="90"} 1')
 
     const file = join(root, 'salis-backup.prom')
     await writePrometheusFile(file, text)

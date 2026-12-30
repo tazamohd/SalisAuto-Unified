@@ -1,26 +1,26 @@
 {
-  "total": 471,
+  "total": 475,
   "counts": {
-    "DONE": 360,
-    "NEEDS OWNERSHIP FIX": 50,
+    "DONE": 405,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
-    "FUTURE": 24
+    "FUTURE": 24,
+    "MVP GAP": 9
   },
   "scopeClasses": {
-    "MVP": 303,
-    "FULL": 140,
+    "MVP": 308,
+    "FULL": 139,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-29",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 42,
-      "dataBacked": 42,
-      "endpoints": 251
+      "screens": 43,
+      "dataBacked": 43,
+      "endpoints": 253
     },
     {
       "capability": "CAP-ACCOUNTING",
@@ -58,9 +58,9 @@
       "capability": "CAP-BILLING",
       "slice": "ALL",
       "scope": "MVP_REQUIRED",
-      "screens": 12,
-      "dataBacked": 12,
-      "endpoints": 60
+      "screens": 11,
+      "dataBacked": 11,
+      "endpoints": 67
     },
     {
       "capability": "CAP-BILLING",
@@ -76,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 114
+      "endpoints": 122
     },
     {
       "capability": "CAP-CRM",
@@ -100,7 +100,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 7,
-      "endpoints": 17
+      "endpoints": 24
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -108,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 34
+      "endpoints": 39
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -138,17 +138,17 @@
       "capability": "CAP-HR",
       "slice": "HR_ADMIN",
       "scope": "NOT_FROZEN",
-      "screens": 5,
-      "dataBacked": 5,
-      "endpoints": 63
+      "screens": 4,
+      "dataBacked": 4,
+      "endpoints": 83
     },
     {
       "capability": "CAP-HR",
       "slice": "MINIMUM_MECHANICS",
       "scope": "MVP_REQUIRED",
-      "screens": 12,
-      "dataBacked": 12,
-      "endpoints": 48
+      "screens": 14,
+      "dataBacked": 14,
+      "endpoints": 68
     },
     {
       "capability": "CAP-HR",
@@ -156,7 +156,7 @@
       "scope": "POST_MVP",
       "screens": 3,
       "dataBacked": 3,
-      "endpoints": 19
+      "endpoints": 20
     },
     {
       "capability": "CAP-IDENTITY",
@@ -164,7 +164,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 30,
       "dataBacked": 14,
-      "endpoints": 39
+      "endpoints": 52
     },
     {
       "capability": "CAP-INVENTORY",
@@ -178,9 +178,9 @@
       "capability": "CAP-PLATFORM",
       "slice": "CORE",
       "scope": "MVP_REQUIRED",
-      "screens": 50,
-      "dataBacked": 50,
-      "endpoints": 236
+      "screens": 53,
+      "dataBacked": 51,
+      "endpoints": 250
     },
     {
       "capability": "CAP-PLATFORM",
@@ -204,7 +204,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 40,
       "dataBacked": 40,
-      "endpoints": 17
+      "endpoints": 19
     },
     {
       "capability": "CAP-PORTALS",
@@ -236,7 +236,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 14,
       "dataBacked": 14,
-      "endpoints": 135
+      "endpoints": 139
     },
     {
       "capability": "CAP-VEHICLES",
@@ -276,7 +276,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 282
+      "endpoints": 321
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -297,13 +297,13 @@
   ],
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 475,
+      "attributed": 475,
       "ok": true
     },
     "endpoints": {
-      "total": 1566,
-      "attributed": 1566,
+      "total": 1708,
+      "attributed": 1708,
       "ok": true
     },
     "surfaces": [
@@ -353,7 +353,7 @@
       },
       {
         "id": "GP-MVP-02",
-        "screens": 29,
+        "screens": 28,
         "endpoints": 46,
         "capabilities": [
           "CAP-BILLING",

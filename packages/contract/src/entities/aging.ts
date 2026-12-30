@@ -33,8 +33,9 @@ export type AgingBucket = z.infer<typeof agingBucket>
 
 export const agingQuery = z.object({
   side: agingSide,
-  /** The date the report is taken as of; the server defaults it to its own
-   *  Riyadh calendar date rather than the browser's. */
+  /** The date the report is taken as of; the server defaults it to the
+   *  organization's own calendar day (Asia/Riyadh when it has set no zone),
+   *  never the browser's. */
   asOf: calendarDay.optional(),
 })
 export type AgingQuery = z.infer<typeof agingQuery>

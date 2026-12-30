@@ -148,6 +148,8 @@ describe('DailyClose', () => {
 
     await user.type(await screen.findByLabelText(/Number of notes of 500\.00 SAR/), '2')
     await user.type(screen.getByLabelText(/Number of notes of 100\.00 SAR/), '12')
+    /* The 20 riyal note is in circulation and is counted like the rest. */
+    expect(screen.getByLabelText(/Number of notes of 20\.00 SAR/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Coins (SAR)'), '0.50')
     expect(screen.getByLabelText(/Counted cash/)).toHaveValue('2200.50')
     expect(screen.getByRole('status', { name: 'Variance' })).toHaveTextContent('-1,342.09 SAR')
@@ -173,5 +175,23 @@ describe('DailyClose', () => {
     renderScreen(DailyClose, { role: 'manager' })
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+})
+
+describe('DailyClose for a role that may only view', () => {
+  it('says why it cannot be closed, and links nowhere reception cannot go', async () => {
+    get.mockResolvedValue(view())
+    renderScreen(DailyClose, { role: 'frontdesk' })
+    expect(await screen.findByText('Closing needs payment approval.')).toBeInTheDocument()
+    for (const link of screen.queryAllByRole('link')) {
+      expect(['/accounting', '/bank-reconciliation']).not.toContain(link.getAttribute('href'))
+    }
+  })
+
+  it('shows no such note to a role that may close', async () => {
+    get.mockResolvedValue(view())
+    renderScreen(DailyClose, { role: 'accountant' })
+    expect(await screen.findByLabelText(/Counted cash/)).toBeEnabled()
+    expect(screen.queryByText('Closing needs payment approval.')).toBeNull()
   })
 })

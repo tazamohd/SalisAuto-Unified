@@ -407,6 +407,10 @@ export function OBDDiagnostics() {
                   ))}
                 </MobileList>
               )
+            ) : dtc.isError ? (
+              /* A failed read is not an empty ECU: saying "No codes stored" here would
+               * report a vehicle as fault-free because the catalog did not load. */
+              <ErrorState description={dtc.error?.message} onRetry={() => void dtc.refetch()} />
             ) : dtc.isLoading ? (
               <div className="p-4">
                 <Loading inline label="Loading codes..." />
@@ -720,6 +724,10 @@ export function OBDDiagnostics() {
                     ))}
                   </ul>
                 )
+              ) : dtc.isError ? (
+                /* A failed read is not an empty ECU: saying "No codes stored" here would
+                 * report a vehicle as fault-free because the catalog did not load. */
+                <ErrorState description={dtc.error?.message} onRetry={() => void dtc.refetch()} />
               ) : dtc.isLoading ? (
                 <div className="p-4">
                   <Loading inline label="Loading codes..." />

@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-27
 
 ## Purpose and scope
 
@@ -56,38 +56,38 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | **0** |
-| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | **0** |
+| POST | `/api/v1/part-warranties/:id/claims` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/part-warranty-claims` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id` | procurement:? | generated | — | 1 |
+| GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | explicit | — | 1 |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | explicit | — | 1 |
-| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
+| GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | 1 |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 15 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 16 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 5 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 13 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 14 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 15 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 16 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 17 |
 | POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 6 |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/requisitions` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 7 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 7 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 8 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 8 |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 4 |
 | POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 5 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 3 |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 2 |
-| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 7 |
+| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 8 |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 7 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 8 |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
-| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 15 |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 18 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
@@ -101,13 +101,25 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | ID | Rule | Kind | Enforced in |
 | --- | --- | --- | --- |
+| BR-PROCUREMENT-checkPurchaseOrderAmendment | What an edit may change, by the order's status. A draft changes freely. An approved order not yet sent may move its expected delivery date and nothing else: the send step refuses a date that has passed, so without this the order could never be sent, while the supplier, the lines and the money stay what was approved. Every later status changes nothing. `fields` names what the edit carries. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | `packages/contract/src/rules/procurement.ts` |
+| BR-PROCUREMENT-checkPurchaseOrderExpectedDate | The expected delivery date cannot fall before the order date. An order cannot be expected to arrive before it was placed. The order date is the server's own — it stamps `orderedAt` — so the check is the server's; the form reuses this rule for its inline message rather than deciding a second time. Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates order as strings — so this compares days, not instants. An order with no date yet is not checked: there is no order date to be before. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | GUARD | `packages/contract/src/rules/procurement.ts` |
+| BR-PROCUREMENT-checkPurchaseOrderSendDate | The same rule at the send step, said for the person sending. An order raised as a draft is placed with the supplier when it is sent, so its order date becomes the day it is sent. An expected date that has passed by then is refused, and the person pressing Send did not type either date: "before the order date" would not tell them what went wrong. This sentence says it in their terms. Like the rule above it carries no dates, so the screen can translate it. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-purchaseOrderTotals | `subtotal + VAT`, summed from the lines by the server. Never sent by the client — a purchase order's total is decided here. | HELPER | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | `packages/contract/src/rules/procurement.ts` |
 
 ## Lifecycles
+
+### `PART_WARRANTY_STATUS_TRANSITIONS` (partWarranty)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> fitted
+```
 
 ### `PART_WARRANTY_CLAIM_TRANSITIONS` (partWarranty)
 
@@ -187,14 +199,13 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/part-warranties.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/procurement-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/procurement.ts` |

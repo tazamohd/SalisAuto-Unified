@@ -90,3 +90,22 @@ describe('TriStateControl', () => {
     for (const r of screen.getAllByRole('radio')) expect(r.className).toContain('min-h-16')
   })
 })
+
+describe('TriStateControl — the inspection board’s icon row', () => {
+  it('names each icon in words', () => {
+    renderWithProviders(<TriStateControl iconOnly label="Oil level" value="monitor" onChange={() => {}} />)
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))).toEqual(['OK', 'Monitor', 'Needs repair'])
+    expect(radio(/Monitor/)).toBeChecked()
+  })
+
+  it('takes no second answer while one is being saved, and keeps the focus', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    renderWithProviders(<TriStateControl iconOnly pending label="Oil level" value="ok" onChange={onChange} />)
+    radio(/OK/).focus()
+    await user.keyboard('{ArrowRight}')
+    await user.click(radio(/Needs repair/))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(radio(/OK/)).toBeEnabled()
+  })
+})

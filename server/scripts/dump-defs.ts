@@ -12,7 +12,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { COLLECTIONS } from '../src/registry'
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 
 type ZodLike = any
 
@@ -38,8 +38,9 @@ const SEED_FIELDS: Record<string, string> = {
  *  cannot guess (phone formats, plate shapes). Keyed `key.field`. */
 const FIELD_OVERRIDES: Record<string, string> = {
   'customers.phone': "'+966500000001'",
-  'vehicles.plate': "'ABC 1234'",
-  'appointments.plate': "'ABC 1234'",
+  /* A Saudi plate that is still one with the row number added to it. */
+  'vehicles.plate': "'ABJ 1'",
+  'appointments.plate': "'ABJ 1'",
   'appointments.scheduledDate': "'2026-09-30'",
   'appointments.bay': "'B1'",
   'appointments.timeLabel': "'9:00 AM'",

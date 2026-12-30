@@ -11,8 +11,11 @@ import { Input } from '@/components/ui/Input'
 import { BoardPage } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { cn } from '@/lib/cn'
+import { bilingualReason } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Search } from '@/components/ui/Search'
+import { Tab, TabList, Tabs } from '@/components/ui/Tabs'
+import { StaffRotation } from './StaffRotation'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useModal } from '@/components/ui/Modal'
@@ -51,6 +54,9 @@ import {
  *  unpublish one (or every draft on the day at once), delete one. It replaced
  *  the honest gap shell in `StaffGap.tsx`, which named this collection before
  *  anything served it.
+ *
+ *  Who may write the roster also gets a Rotation view (`StaffRotation.tsx`):
+ *  shift templates, repeating patterns and generating drafts from them.
  *
  *  What the server decides, so this screen does not:
  *
@@ -123,10 +129,13 @@ export function StaffScheduling() {
 }
 
 function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; mayEdit: boolean; mayDelete: boolean }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const [day, setDay] = useState(todayIso)
+  /* Planning is for whoever writes the roster; a technician sees the published
+   * shifts and has no second view. */
+  const [view, setView] = useState('roster')
   const [published, setPublished] = useState<PublishedFilter>('all')
   const [search, setSearch] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -174,7 +183,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
   const failure = (title: string, cause: unknown) =>
     toast.show({
       title: t(title),
-      description: cause instanceof RepositoryError ? cause.message : String(cause),
+      description: bilingualReason(cause, rtl) ?? (cause instanceof RepositoryError ? cause.message : String(cause)),
       error: true,
     })
 
@@ -377,6 +386,25 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
     </div>
   )
 
+  const viewTabs =
+    mayCreate || mayEdit ? (
+      <Tabs value={view} onChange={setView}>
+        <TabList label="Shift rota views">
+          <Tab id="roster">{t('Roster')}</Tab>
+          <Tab id="rotation">{t('Rotation')}</Tab>
+        </TabList>
+      </Tabs>
+    ) : null
+
+  if (view === 'rotation') {
+    return (
+      <BoardPage crumbs={ROTA_CRUMBS} title="Shift rota" subtitle="Shift and roster planning" backTo="/service-bay-dashboard">
+        {viewTabs}
+        <StaffRotation />
+      </BoardPage>
+    )
+  }
+
   return (
     <BoardPage
       crumbs={ROTA_CRUMBS}
@@ -391,6 +419,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
       }
       actionBar={publishRota}
     >
+      {viewTabs}
       {isMobile ? (
         <>
           <div className="flex items-center justify-center gap-2">{weekNav}</div>

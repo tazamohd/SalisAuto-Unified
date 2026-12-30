@@ -17,9 +17,11 @@ import {
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 import { queryKeys, useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { PAYMENT_METHODS, registerPayment, writeFailureMessage, type PaymentMethod } from './api'
+import { useWorkshopDayDefault } from '@/screens/accounting/useWorkshopDayDefault'
 import { useIdempotentAttempt } from './RecordPaymentModal'
 import { fromHalalas, invoiceMoney, toHalalas } from './money'
 
@@ -50,6 +52,7 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
   const toast = useToast()
   const client = useQueryClient()
   const keyFor = useIdempotentAttempt()
+  const timeZone = useWorkshopTimeZone()
   const [registered, setRegistered] = useState<Registered | null>(null)
   const { data: partners = [] } = useCollection('partners', undefined, { enabled: open })
   const { data: invoices = [] } = useCollection('invoices', undefined, { enabled: open })
@@ -96,7 +99,7 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
       invoiceId: ON_ACCOUNT,
       amount: '',
       method: 'Cash',
-      paymentDate: new Date().toISOString().slice(0, 10),
+      paymentDate: workshopToday(timeZone),
       reference: '',
       memo: '',
     },
@@ -129,6 +132,8 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
       }
     },
   })
+
+  useWorkshopDayDefault(form, 'paymentDate', timeZone, workshopToday)
 
   const selectedPartner = customers.find((p) => p._id === form.values.partnerId)
   const openInvoices = invoices.filter(

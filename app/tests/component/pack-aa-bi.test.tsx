@@ -132,8 +132,8 @@ function biApi() {
       period,
       basis: {
         invoices: 'paid' as const,
-        datedBy: 'invoices.created_at',
-        excludedStatuses: ['draft', 'cancelled'],
+        datedBy: 'invoices.issued_at',
+        excludedStatuses: ['draft', 'pending_clearance', 'rejected', 'cancelled'],
         categorySource: 'canned_jobs.category',
         attribution:
           'A line is counted in a category when its description matches a canned-job bundle line belonging to exactly one category in this organization. Every other line is Uncategorised.',
@@ -233,6 +233,39 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('800.00 SAR').length).toBeGreaterThan(0)
     expect(screen.getByText('Riyadh Main')).toBeInTheDocument()
     expect(screen.getByText('Why there is no jobs-completed figure')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Net invoiced/ })).toBeNull()
+  })
+
+  it('Business Intelligence shows the period’s notes and cash, and is not quiet when only cash moved', async () => {
+    const none = { count: 0, invoicedHalalas: 0, paidHalalas: 0, outstandingHalalas: 0 }
+    live.bi = {
+      ...biApi(),
+      overview: vi.fn(async () => ({
+        ...overview,
+        ledger: { revenueHalalas: 0, expenseHalalas: 0, netIncomeHalalas: 0 },
+        invoices: {
+          ...none,
+          creditNoteCount: 1,
+          creditNoteHalalas: 115_00,
+          debitNoteCount: 0,
+          debitNoteHalalas: 0,
+          netInvoicedHalalas: -115_00,
+          receivedHalalas: 60_00,
+          refundedHalalas: 10_00,
+          collectedHalalas: 50_00,
+        },
+        jobs: { opened: 0, byStatus: [] },
+        customers: { total: 30, addedInPeriod: 0 },
+        appointments: { scheduledInPeriod: 0 },
+        monthly: [],
+        byBranch: [],
+      })),
+    } as never
+    const { BusinessIntelligence } = await import('@/screens/bi/BusinessIntelligence')
+    renderWithProviders(<BusinessIntelligence />, { role: 'owner' })
+    expect(await screen.findByText('50.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('115.00 SAR')).toBeInTheDocument()
+    expect(screen.queryByText('No activity in this period')).toBeNull()
   })
 
   it('the BI Dashboard lists only months with activity', async () => {
@@ -270,25 +303,25 @@ describe('live BI screens', () => {
     expect(screen.getAllByText('Net profit')).toHaveLength(2)
   })
 
-  it('the KPI Dashboard shows a configured target, and names the decision for the rest', async () => {
+  it('the KPI Dashboard shows a configured target, and says plainly which have none', async () => {
     live.bi = biApi()
     const { KPIDashboard } = await import('@/screens/bi/KPIDashboard')
     renderWithProviders(<KPIDashboard />, { role: 'owner' })
     expect(await screen.findByText('5,000.00 SAR')).toBeInTheDocument()
     expect(screen.getAllByText('Target not configured').length).toBe(2)
-    expect(screen.getByText('(D-011)')).toBeInTheDocument()
-    expect(screen.getByText('D-011, D-012')).toBeInTheDocument()
+    /* Our own decision numbers mean nothing to a workshop. */
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* An average over no invoices is a dash, not 0.00 SAR. */
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing without D-017', async () => {
+  it('Customer LTV Analysis calls the figure value to date and labels nobody lapsing while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
     expect(await screen.findByText('Value to date, not a forecast')).toBeInTheDocument()
     expect(screen.getByText('Lapsing customers are not identified')).toBeInTheDocument()
-    expect(screen.getByText('(D-017)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     expect(screen.getByText('20,000.00 SAR')).toBeInTheDocument()
     expect(screen.getByText('Ahmed Al-Rashid')).toBeInTheDocument()
   })
@@ -342,7 +375,7 @@ describe('live BI screens', () => {
     expect(screen.getByText('Invoices, subtotal')).toBeInTheDocument()
   })
 
-  it('Customer LTV Analysis states what a conversion is, and names D-018 while the window is unset', async () => {
+  it('Customer LTV Analysis states what a conversion is, and says so while the window is unset', async () => {
     live.bi = biApi()
     const { CustomerLtvAnalysis } = await import('@/screens/crm/CustomerLtvAnalysis')
     renderWithProviders(<CustomerLtvAnalysis />, { role: 'owner' })
@@ -353,7 +386,7 @@ describe('live BI screens', () => {
         'A customer counts as converted when a further job card — one opened strictly after the first — was opened within the return window below.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByText('(D-018)')).toBeInTheDocument()
+    expect(screen.queryByText(/D-0\d\d/)).toBeNull()
     /* No window, so no rate: a dash, not a zero. */
     expect(screen.getByText('No return window is configured')).toBeInTheDocument()
     expect(screen.getAllByText('2026-05').length).toBeGreaterThan(0)

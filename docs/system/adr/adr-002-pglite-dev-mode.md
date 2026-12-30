@@ -81,16 +81,16 @@ The two switching mechanisms (`VITE_API_URL` and `DATABASE_URL`) operate indepen
 
 ### Fixture Data Details
 
-The generated fixture data in `app/src/data/generated/tables.ts` covers 31 collections with Saudi-specific content. The `npm run port-design` script regenerates this data from the design bundle (`project/gms-data.js`), producing:
+The fixture data in `app/src/data/generated/tables.ts` covers 31 collections with Saudi-specific content. It began as a port of the design bundle (`project/gms-data.js`) and is now authored: it is edited directly, and `npm run port-design` no longer writes it (amended 2026-12-20). The same applies to the other files that began as a port:
 
-| Generated File | Content                                          |
+| Authored file  | Content                                          |
 |----------------|--------------------------------------------------|
 | `screens.ts`   | 191 screen definitions with routes and purposes  |
 | `nav.ts`       | 14 sidebar navigation groups                     |
 | `tables.ts`    | Fixture data for all 31 collections              |
 | `rbac.ts`      | Roles, permission matrix, field rules, SOD rules |
-| `badges.ts`    | Status badge color palettes                      |
-| `ar.ts`        | ~2,122 Arabic translation entries                |
+
+`npm run port-design` still generates `badges.ts` (status badge color palettes), `ar.ts` (~2,122 Arabic translation entries), `platform-figures.ts` and the icon registry.
 
 ## Consequences
 
@@ -114,7 +114,7 @@ The generated fixture data in `app/src/data/generated/tables.ts` covers 31 colle
 ### Neutral
 
 - **Two seam points**: The system has two independent switching mechanisms — `VITE_API_URL` on the frontend and `DATABASE_URL` on the backend. This is an intentional design: the frontend can run mock mode while the backend runs PGlite, or the frontend can connect to a backend running against production PostgreSQL. The combinations are all valid and tested.
-- **Fixture data generation**: The `npm run port-design` script regenerates fixture data from the design bundle (`project/gms-data.js`). Changes to the design bundle propagate to mock data automatically. This is neither an advantage nor a cost — it is the standard development workflow.
+- **Fixture data maintenance**: The fixture tables are authored files edited directly; they no longer regenerate from the design bundle (`project/gms-data.js`), which is stale for them. Only the Arabic dictionary and badge palettes still flow from the bundle through `npm run port-design`.
 
 ## Alternatives Considered
 

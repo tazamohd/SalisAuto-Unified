@@ -20,10 +20,10 @@
  *     queue retries it — it is still not shareable and takes no payment.
  *   - Reporting (simplified, B2C) is scheduled immediately and runs in the
  *     background; the 24-hour deadline is on the row.
- *   - Retries run on an in-process per-org timer (`ZatcaScheduler`), and
- *     `scripts/zatca-drain.ts` drains every org's due rows from cron, which is
- *     what survives a restart. (The request path never reads across tenants:
- *     `tests/isolation.test.ts` fences platform scope out of `src/`.)
+ *   - Retries run on an in-process per-org timer (`schedule`), and
+ *     `jobs/zatca-drain.ts` drains every org's due rows shortly after start
+ *     and every five minutes, which is what survives a restart.
+ *     `scripts/zatca-drain.ts` runs the same pass by hand.
  *
  *  Every state change on a document is audited with `source: 'job'` when the
  *  queue makes it. */
@@ -47,9 +47,10 @@ import {
   zatcaEgsUnits,
   zatcaSubmissions,
 } from '../db/schema'
+import { orgDay } from '../db/org-timezone'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { zatcaBaseUrl, type IntegrationConfig } from '../integrations/config'
-import { assertTransition } from '../writers'
+import { assertTransition } from '../writers/writers'
 import { createFatooraClient, type CsidCredentials, type FatooraClient, type FatooraResult } from './fatoora'
 import { certificateFromToken, parseKek, privateKeyFrom, unseal } from './keys'
 import type { ZatcaDocument, ZatcaProfile, ZatcaSeller } from './ubl'
@@ -65,19 +66,20 @@ export type ZatcaDocumentType = 'invoice' | 'credit_note' | 'debit_note'
 
 /** A debit note's receivable: Dr receivables for the total, Cr revenue for
  *  the net and Cr VAT payable for the tax — the invoice's own posting, for
- *  the additional charge. Dated at the note's tax point. */
+ *  the additional charge. Dated on the workshop's day of the note's tax
+ *  point. */
 export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNoteRow): Promise<void> {
-  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  const issuedOn = await orgDay(tx, note.orgId, note.issuedAt ? new Date(note.issuedAt) : undefined)
   /* F1-05: the additional charge sits on the same receivable as the invoice
    * it adjusts (so the corporate customer's balance stays on one account);
    * a note with no posted invoice behind it follows the partner's kind. */
   const partnerId = await partnerIdFor(tx, { orgId: note.orgId, customerId: note.customerId })
   const receivable =
     (note.invoiceId ? await settledReceivableOrNull(tx, note.orgId, note.invoiceId) : null) ??
-    (await customerDocumentPosting(tx, note.orgId, note.customerId, issuedOn.toISOString().slice(0, 10), null)).receivable
+    (await customerDocumentPosting(tx, note.orgId, note.customerId, issuedOn, null)).receivable
   await postJournalEntry(tx, principal, {
     journal: 'INV',
-    entryDate: issuedOn.toISOString().slice(0, 10),
+    entryDate: issuedOn,
     ref: note.code,
     narration: `Debit note ${note.code} against ${note.invoiceCode}`,
     source: 'debit_note',
@@ -87,15 +89,15 @@ export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNot
      * an Odoo invoice with no payment term does. */
     moveType: 'out_invoice',
     partnerId,
-    invoiceDate: issuedOn.toISOString().slice(0, 10),
-    invoiceDateDue: issuedOn.toISOString().slice(0, 10),
+    invoiceDate: issuedOn,
+    invoiceDateDue: issuedOn,
     lines: [
       {
         ...receivable,
         debitHalalas: note.totalHalalas,
         partnerId,
         name: `Debit note ${note.code}`,
-        dateMaturity: issuedOn.toISOString().slice(0, 10),
+        dateMaturity: issuedOn,
       },
       ...(await documentIncomeLines(tx, principal, {
         side: 'invoice',
@@ -519,13 +521,15 @@ export class ZatcaService {
       .for('update')
     if (!row || row.status !== 'pending') return
     const accepted = result.outcome === 'accepted'
+    const settled = accepted ? 'done' : 'rejected'
+    assertTransition('zatcaSubmission', row.status, settled)
     const zatcaNext = accepted ? (mode === 'clearance' ? 'cleared' : 'reported') : 'rejected'
     const messages = { status: result.status, warnings: result.warnings, errors: result.errors }
 
     await tx
       .update(zatcaSubmissions)
       .set({
-        status: accepted ? 'done' : 'rejected',
+        status: settled,
         mode,
         lastHttpStatus: result.httpStatus,
         lastError: accepted ? null : result.errors.join('; ').slice(0, 2000),
@@ -561,8 +565,8 @@ export class ZatcaService {
         /* On the invoice's branch (branch reports would otherwise lose B2B
          * revenue) and dated at its tax point, as a B2C invoice's is. */
         const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
-        const invoiceDate = issuedOn.toISOString().slice(0, 10)
-        /* F1-05: as on issue — the partner's term, kind and own receivable. */
+        const invoiceDate = await orgDay(tx, invoice.orgId, issuedOn)
+        /* F1-05: as on issue — the invoice's own due date, the partner's kind and receivable. */
         const counterparty = await customerDocumentPosting(
           tx,
           invoice.orgId,
@@ -699,7 +703,8 @@ export class ZatcaService {
     }
   }
 
-  /** Submits every due pending row of the org, oldest first. */
+  /** Submits every due pending row of the org, oldest first. Stops between
+   *  rows once the service is closed; what is left stays due. */
   async drain(orgId: string, limit = 50): Promise<ProcessResult[]> {
     const principal = systemPrincipal(orgId, ZATCA_JOB_USER_ID)
     const due = await withTenant(this.db, principal, (tx) =>
@@ -711,7 +716,10 @@ export class ZatcaService {
         .limit(limit),
     )
     const results: ProcessResult[] = []
-    for (const { id } of due) results.push(await this.process(orgId, id))
+    for (const { id } of due) {
+      if (this.#closed) break
+      results.push(await this.process(orgId, id))
+    }
     return results
   }
 

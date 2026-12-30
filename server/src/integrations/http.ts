@@ -38,7 +38,63 @@ export interface ProviderRequest {
   /** An object is sent as JSON; a `URLSearchParams` as a form. */
   body?: unknown
   timeoutMs?: number
+  /** Opt-in retry for a failure that provably did not take effect. Absent,
+   *  the call is made exactly once, as before. */
+  retry?: RetryPolicy
 }
+
+/** Bounded retry for a provider call whose failure means the request was not
+ *  acted on, so sending it again cannot duplicate a text or a charge:
+ *
+ *   - **HTTP 429 and 503.** The provider said it is overloaded or throttling
+ *     and did not process the request. `Retry-After` (seconds) is honoured up
+ *     to `maxDelayMs`; a longer wait is not attempted.
+ *   - **A connection that never opened** (`ECONNREFUSED`, DNS failure). The
+ *     request did not leave this machine.
+ *
+ *  Never retried: a timeout, a dropped reply, a 502 or 504, or any other
+ *  status. Each of those may have reached the provider, and an SMS sent twice
+ *  is a second code on the customer's phone. */
+export interface RetryPolicy {
+  /** Total tries, including the first. 1 means no retry. */
+  attempts: number
+  /** Wait before the first retry; doubled each time. Default 250 ms. */
+  baseDelayMs?: number
+  /** Cap on any single wait, `Retry-After` included. Default 2000 ms. */
+  maxDelayMs?: number
+  /** Injectable for tests. */
+  sleep?: (ms: number) => Promise<void>
+}
+
+/** The retry used for interactive SMS sends: one more try, quickly, so a
+ *  one-time code is not refused for a provider's momentary 503 while the
+ *  person waits on the sign-in screen. */
+export const SMS_SEND_RETRY: RetryPolicy = { attempts: 2, baseDelayMs: 300, maxDelayMs: 2000 }
+
+const RETRYABLE_STATUS = new Set([429, 503])
+const NEVER_CONNECTED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'])
+
+/** True when a fetch rejection means no connection was ever made. */
+function neverConnected(cause: unknown): boolean {
+  let current: unknown = cause
+  for (let depth = 0; depth < 4 && current; depth += 1) {
+    const code = (current as { code?: unknown }).code
+    if (typeof code === 'string' && NEVER_CONNECTED.has(code)) return true
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
+
+/** `Retry-After` as milliseconds from now: delay-seconds or an HTTP-date. */
+function retryAfterMs(header: string | null, now = Date.now()): number | null {
+  const value = header?.trim()
+  if (!value) return null
+  if (/^\d+$/.test(value)) return Number(value) * 1000
+  const at = Date.parse(value)
+  return Number.isNaN(at) ? null : Math.max(0, at - now)
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export interface ProviderResponse<T = unknown> {
   status: number
@@ -51,6 +107,42 @@ export async function callProvider<T = unknown>(
   provider: string,
   request: ProviderRequest,
   fetchImpl: FetchLike = fetch,
+): Promise<ProviderResponse<T>> {
+  const policy = request.retry
+  const attempts = Math.max(1, Math.floor(policy?.attempts ?? 1))
+  const base = policy?.baseDelayMs ?? 250
+  const cap = policy?.maxDelayMs ?? 2000
+  const sleep = policy?.sleep ?? defaultSleep
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await callProviderOnce<T>(provider, request, fetchImpl)
+    } catch (error) {
+      if (attempt >= attempts || !(error instanceof RetryableFailure)) {
+        throw error instanceof RetryableFailure ? error.failure : error
+      }
+      const backoff = base * 2 ** (attempt - 1)
+      const wait = error.retryAfterMs ?? backoff
+      if (wait > cap) throw error.failure
+      await sleep(wait)
+    }
+  }
+}
+
+/** A failure `callProvider` may retry; carries the error to throw if it does
+ *  not. Internal: callers only ever see the `ProviderFailure`. */
+class RetryableFailure extends Error {
+  constructor(
+    readonly failure: ProviderFailure,
+    readonly retryAfterMs: number | null,
+  ) {
+    super(failure.message)
+  }
+}
+
+async function callProviderOnce<T>(
+  provider: string,
+  request: ProviderRequest,
+  fetchImpl: FetchLike,
 ): Promise<ProviderResponse<T>> {
   const headers: Record<string, string> = { accept: 'application/json', ...request.headers }
   let body: string | undefined
@@ -72,7 +164,8 @@ export async function callProvider<T = unknown>(
     })
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)
-    throw new ProviderFailure(provider, `${provider} could not be reached. Nothing was charged or sent.`, null, reason)
+    const failure = new ProviderFailure(provider, `${provider} could not be reached. Nothing was charged or sent.`, null, reason)
+    throw request.retry && neverConnected(cause) ? new RetryableFailure(failure, null) : failure
   }
 
   /* The timeout covers the body too, so a provider that sends its headers and
@@ -93,12 +186,15 @@ export async function callProvider<T = unknown>(
     /* Not JSON — kept as text for the log. */
   }
   if (!response.ok) {
-    throw new ProviderFailure(
+    const failure = new ProviderFailure(
       provider,
       `${provider} refused the request (HTTP ${response.status}).`,
       response.status,
       parsed,
     )
+    throw request.retry && RETRYABLE_STATUS.has(response.status)
+      ? new RetryableFailure(failure, retryAfterMs(response.headers?.get?.('retry-after') ?? null))
+      : failure
   }
   return { status: response.status, body: parsed as T }
 }

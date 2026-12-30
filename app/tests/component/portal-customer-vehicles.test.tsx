@@ -80,7 +80,7 @@ beforeEach(() => {
 describe('CustomerPortalVehicles — the phone composition', () => {
   it('stacks the garage as cards with labelled rows, and puts «Add Vehicle» in the action bar', async () => {
     renderWithProviders(<CustomerPortalVehicles />, {
-      role: 'owner',
+      role: 'customer',
       route: '/customer-portal/vehicles',
     })
     await screen.findByText('Toyota Camry 2022')
@@ -104,10 +104,10 @@ describe('CustomerPortalVehicles — the phone composition', () => {
     )
   })
 
-  it('keeps the empty state, and refuses the add action to a role that may not create', async () => {
+  it('keeps the empty state, and gives staff neither the cars nor the add action', async () => {
     h.state.vehicles = []
     renderWithProviders(<CustomerPortalVehicles />, {
-      role: 'owner',
+      role: 'customer',
       route: '/customer-portal/vehicles',
     })
     act(() => setViewportWidth(390))
@@ -125,20 +125,21 @@ describe('CustomerPortalVehicles — the phone composition', () => {
     expect(screen.getByRole('button', { name: /Add Vehicle/ })).toBeInTheDocument()
 
     cleanup()
-    // A role that may not create a vehicle gets no control to create one.
+    // Staff are told whose portal this is: no cars and no control to add one.
     renderWithProviders(<CustomerPortalVehicles />, {
       role: 'technician',
       route: '/customer-portal/vehicles',
     })
-    await screen.findByText('Toyota Camry 2022')
     act(() => setViewportWidth(390))
+    expect(await screen.findByText('This is the customer’s own portal')).toBeInTheDocument()
+    expect(screen.queryByText('Toyota Camry 2022')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add Vehicle/ })).not.toBeInTheDocument()
   })
 
   it('says so when the garage cannot be read', async () => {
     h.state.error = new Error('The workshop server is unreachable.')
     renderWithProviders(<CustomerPortalVehicles />, {
-      role: 'owner',
+      role: 'customer',
       route: '/customer-portal/vehicles',
     })
     act(() => setViewportWidth(390))
@@ -147,7 +148,7 @@ describe('CustomerPortalVehicles — the phone composition', () => {
 
   it('keeps the wide page on a desktop: no action bar, no label/value rows', async () => {
     renderWithProviders(<CustomerPortalVehicles />, {
-      role: 'owner',
+      role: 'customer',
       route: '/customer-portal/vehicles',
     })
     await screen.findByText('Toyota Camry 2022')

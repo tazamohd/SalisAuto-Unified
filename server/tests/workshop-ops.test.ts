@@ -185,6 +185,7 @@ describe('service bays', () => {
     const put = await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })
     expect(put.status, JSON.stringify(put.body)).toBe(200)
     expect(put.body.bayId).toBe(bay._id)
+    expect(put.body.bayName).toBe(bay.name)
 
     let board = (await get('/workshop/bays/board', owner)).body
     let row = board.bays.find((b: Json) => b.id === bay._id)
@@ -192,6 +193,9 @@ describe('service bays', () => {
     expect(row.job.code).toBe(job.code)
     expect(board.occupancyComplete).toBe(true)
     expect(board.bayTimeTracked).toBe(false)
+    /* The card names its own bay, so a reader of the card need not read the
+     * whole floor to know where the car is. */
+    expect((await get(`/jobs/${job.id}`, owner)).body.bayName).toBe(row.name)
 
     /* The stage machine moves the car past the floor; nothing clears bay_id,
      * and the bay is free anyway — occupancy is derived, not recorded. */
@@ -200,6 +204,7 @@ describe('service bays', () => {
     row = board.bays.find((b: Json) => b.id === bay._id)
     expect(row.occupancy).toBe('free')
     expect(row.job).toBeNull()
+    expect((await get(`/jobs/${job.id}`, owner)).body.bayName).toBeNull()
   })
 
   it('refuses a second car into an occupied bay, in the route and in the database', async () => {
@@ -253,6 +258,23 @@ describe('service bays', () => {
     const board = (await get('/workshop/bays/board', await token('technician', SEED.techUserId))).body
     expect(board.occupancyComplete).toBe(false)
     expect(board.bays.find((b: Json) => b.id === bay._id).occupancy).toBe('unknown')
+  })
+
+  it('refuses a technician moving their own car into or out of a bay', async () => {
+    const owner = await token('owner', U.owner)
+    const technician = await token('technician', SEED.techUserId)
+    const bay = await newBay(owner)
+    const job = await freshJob('repair')
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`
+      update job_cards set assigned_tech_id = (select id from technicians where user_id = ${SEED.techUserId} and deleted_at is null limit 1)
+       where id = ${job.id}`))
+    expect((await get(`/jobs/${job.id}`, technician)).status).toBe(200)
+
+    expect((await call('PUT', `/jobs/${job.id}/bay`, technician, { bayId: bay._id })).status).toBe(403)
+    expect((await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })).status).toBe(200)
+    expect((await call('PUT', `/jobs/${job.id}/bay`, technician, { bayId: null })).status).toBe(403)
+    const board = (await get('/workshop/bays/board', owner)).body
+    expect(board.bays.find((b: Json) => b.id === bay._id).job.id).toBe(job.id)
   })
 
   it('isolates tenants (404, never 403) and narrows by branch', async () => {

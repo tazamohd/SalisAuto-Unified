@@ -208,8 +208,8 @@ The `WorkshopQC` screen presents a checklist with:
 
 The `WorkshopDelivery` and `WorkshopSignature` screens handle:
 
-1. **Delivery Checklist** — Final items verification before handover
-2. **Customer Signature** — Digital signature capture for handover acknowledgment
+1. **Handover checklist** — Six checks before handover: customer notified, work explained, old parts, belongings, final walk-around, keys
+2. **Customer Signature** — Signed on the delivery screen; `/workshop-signature` remains for existing links
 3. **Invoice and payment** — From the delivery stage the desk raises the invoice from the card's approved estimate (`POST /estimates/:id/invoice`), issues it (`POST /invoices/:id/issue`) and records the payment (`POST /invoices/:id/payments`). Issuing moves the card to `invoiced` by itself (D-217).
 4. **Vehicle Handover** — The gate pass (`POST /job-cards/:id/gate-pass`) lets the vehicle leave. It is issued only once every issued invoice on the card is paid in full, unless the garage switched `workshop.gatePassRequiresPayment` (D-221) off to release on account; the refusal is a 422 in both languages. The customer reads their own pass at `GET /portal/customer/job-cards/:id/gate-pass` (`customerGatePassResponse`).
 

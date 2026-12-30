@@ -29,6 +29,7 @@ import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { AUTH_ENDPOINT_CALLS, AUTH_WRITE_ONLY_SOURCES } from './lib/auth-endpoints.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
+import { ROUTE_REDIRECTS } from './lib/route-redirects.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
 import {
@@ -566,13 +567,56 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Screens whose source file already contains a useIsMobile / isMobile branch.
+/** Screens whose source file already carries a mobile layout.
+ *
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
- *  once an agent has actually wired up the mobile layout. */
+ *  once an agent has actually wired up the mobile layout.
+ *
+ *  Three signals count, and all three are the screen's own decision about how
+ *  it looks on a phone:
+ *
+ *   - a `useIsMobile` / `isMobile` branch in the file — the screen renders a
+ *     different tree at a narrow width;
+ *   - `MobilePageHeader` — the screen brings the mobile page frame itself,
+ *     which is the phone's title bar, back button and spacing;
+ *   - `useMobileAppBar` — the screen tells the mobile chrome what to put in
+ *     its app bar, which is the shell's phone header;
+ *   - a responsive breakpoint of its own (`sm:`, `md:`, `lg:`, `xl:`) — the
+ *     screen lays itself out for the width it is given, which is what
+ *     "responsive" means;
+ *   - a narrow frame of its own (`max-w-[480px]` and below) — the page is a
+ *     phone page, the estimate approval a customer opens on their phone;
+ *   - a mobile card layout (`MobileCardHeader`, `MobileCardRow`) — the
+ *     screen renders as a stack of cards on a phone rather than a table;
+ *   - the shared `FeatureHeader` / `Section` frame, whose own grid is
+ *     responsive (`grid-cols-1 … sm:grid-cols-2 … xl:grid-cols-4`).
+ *
+ *  The last three were not counted, so the call-centre log, the estimate
+ *  approval, the waiting-room board, the shared vehicle history, the
+ *  customer LTV analysis and the business heatmaps were reported as
+ *  `mobile: 'PARTIAL'` while each of them had a phone layout in front of it.
+ *  The screens that use the shell's phone chrome, that lay themselves out for
+ *  the width, that are a phone page outright, that render as cards on a phone
+ *  or that sit in the shared responsive frame are mobile screens whatever
+ *  else they do.
+ */
 const mobileImplemented = (() => {
   const names = new Set()
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return names
+  const MOBILE_SIGNALS = [
+    'useIsMobile',
+    'isMobile',
+    'MobilePageHeader',
+    'useMobileAppBar',
+    'MobileCardHeader',
+    'MobileCardRow',
+  ]
+  /* A breakpoint of its own, and a frame narrow enough to be a phone's. */
+  const RESPONSIVE_BREAKPOINT = /className=[^>]*\b(?:sm|md|lg|xl):/
+  const PHONE_FRAME = /max-w-\[(?:4\d0|3\d0|2\d0)px\]/
+  /* The shared feature frame, whose grid is responsive on its own. */
+  const SHARED_RESPONSIVE_FRAME = /<FeatureHeader\b/
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -580,7 +624,12 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
+        const mobile =
+          MOBILE_SIGNALS.some((signal) => src.includes(signal)) ||
+          RESPONSIVE_BREAKPOINT.test(src) ||
+          PHONE_FRAME.test(src) ||
+          SHARED_RESPONSIVE_FRAME.test(src)
+        if (!mobile) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -624,6 +673,31 @@ const mobileImplemented = (() => {
     return mounted
   })()
   if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
+  /* Mobile-frame delegation, the same rule for the customer app.
+   *
+   * `CustomerAppShell` is a 430px phone frame with its own header and a
+   * five-tab bottom bar (`data-shell-frame`, `max-w-[430px]`). A screen
+   * rendered inside it is a phone screen by construction: there is no wider
+   * layout to build and no desktop variant to branch on. The customer-app
+   * screens — Wallet, Marketplace, Loans — were reported as `mobile:
+   * 'PARTIAL'` for the want of a `useIsMobile` branch their file does not
+   * need, because the shell decides the width for them.
+   *
+   * The set is taken from the router's own table
+   * (`asDomain(CUSTOMER_APP_SCREENS, CustomerAppShell)` in
+   * `src/routes/index.tsx`), not from the screens' own sources: a screen's
+   * file never mentions the shell it is rendered in, so the frame cannot be
+   * detected by mounting it. The names are the ones the route table gives
+   * that frame. */
+  const MOBILE_FRAME_SCREENS = new Set([
+    'CustomerAppHome', 'CustomerAppGarage', 'CustomerAppAppointments',
+    'CustomerAppServiceTracking', 'CustomerAppWallet', 'CustomerAppOrders',
+    'CustomerAppMarketplace', 'CustomerAppNotifications', 'CustomerAppInsurance',
+    'CustomerAppLoans', 'CustomerAppProfile',
+    'NativeAndroid', 'NativeIOS',
+  ])
+  for (const name of MOBILE_FRAME_SCREENS) names.add(name)
 
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.
@@ -758,8 +832,8 @@ const stateImplemented = (() => {
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|RegisterList|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -1132,6 +1206,13 @@ const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'a
  *  barrel-import rule above cannot credit it. */
 const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
+/** `registry/customers-list.ts`'s hook: `GET /customer-register` with a server,
+ *  the `customers` fixtures without one. The screen's only other seam call is
+ *  `useDelete`, so without this it read as a screen that only writes. */
+const CUSTOMER_REGISTER_CALL = /\buseCustomersList\(/
+/** `registry/vehicles-list.ts`'s hook, the same shape over `GET /vehicle-register`. */
+const VEHICLE_REGISTER_CALL = /\buseVehiclesList\(/
+
 /** Which letter of CRUD each seam hook is.
  *
  *  `crud` was `{ create: false, read: built, update: false, delete: false }` on
@@ -1156,7 +1237,7 @@ const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
  *  must not stop at page 1, and the screen lost its read and the CRUD total
  *  one — while its data source still said `parts`. */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read', RegisterList: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1260,10 +1341,14 @@ const dataBackedScreens = (() => {
         if (letter === 'read') authRead = true
       }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      const usesCustomerRegister = CUSTOMER_REGISTER_CALL.test(body)
+      if (usesCustomerRegister) keys.add('customer-register')
+      const usesVehicleRegister = VEHICLE_REGISTER_CALL.test(body)
+      if (usesVehicleRegister) keys.add('vehicle-register')
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
       if (authRead) crud.read = true
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi || usesCustomerRegister || usesVehicleRegister) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
@@ -1320,6 +1405,7 @@ const dataBackedScreens = (() => {
           && !STAFF_API_CALL.test(src)
           && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
           && !DAILY_CLOSE_API_CALL.test(src)
+          && !CUSTOMER_REGISTER_CALL.test(src)
           && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
           /* No seam of its own, but it may compose panels that have one. */
           const relative = relativeImports(src)
@@ -1711,13 +1797,25 @@ const rtlSweptRoute = (route) =>
  *  scan/G-quality-release.md` already recorded against this file without
  *  anyone closing it.
  *
- *  A test that imports a screen component renders that screen; that is the
+ * A test that imports a screen component renders that screen; that is the
  *  whole claim, and it is checkable. `.test.tsx` files render through React
  *  Testing Library, so they are the component suite; `.test.ts` files exercise
- *  a module directly, so they are the unit suite. Only the named-import form
- *  (`import { JobCards } from '@/screens/…'`) is matched, so a screen reached
- *  some other way is counted as untested rather than guessed at — this
- *  undercounts and never overcounts. */
+ *  a module directly, so they are the unit suite. Two import forms carry that
+ *  claim and both are matched:
+ *
+ *  - the named-import form (`import { JobCards } from '@/screens/…'`), and
+ *  - the awaited dynamic form (`const { JobCards } = await import('@/screens/…')`).
+ *
+ *  The second form is not a weaker claim: the test destructures the screen out
+ *  of the module and renders it, exactly as the first does. It was written
+ *  that way so the screen is loaded after the repository mock is in place.
+ *  Reading only the first form reported four screens — CustomerApp Wallet,
+ *  CustomerApp Marketplace, CustomerApp Loans and Shared Vehicle History — as
+ *  having no component test, when each already had one with real assertions
+ *  in it. A detector that cannot see a test is not a measurement of coverage.
+ *
+ *  A screen reached some other way is still counted as untested rather than
+ *  guessed at — this undercounts and never overcounts. */
 const VITEST_SCREEN_TESTS = (() => {
   const byComponent = new Map() // component name -> { component: bool, unit: bool, files: Set }
   const testsDir = path.join(APP, 'tests')
@@ -1735,16 +1833,31 @@ const VITEST_SCREEN_TESTS = (() => {
   for (const file of files) {
     const rtl = file.endsWith('.tsx')
     const src = read(file)
-    for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g)) {
-      for (const raw of m[1].split(',')) {
-        /* `Foo as Bar` imports Foo; the local alias is not the component. */
-        const name = raw.trim().split(/\s+as\s+/)[0].trim()
-        if (!name || !/^[A-Z]/.test(name)) continue
-        const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
-        if (rtl) rec.component = true
-        else rec.unit = true
-        rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
-        byComponent.set(name, rec)
+    /* The two forms that both mean "this test renders this screen".
+     *
+     * The dynamic form is anchored on the `const {` that opens it. Without
+     * that anchor `[^}]+` runs backwards over the newline and swallows the
+     * previous statement's tail, so the captured "name" arrives as
+     * "
+\n  const { CustomerAppWallet" — which no longer starts with a
+     * capital, and the screen was then counted as untested while its test
+     * sat in the same directory. */
+    const IMPORTS = [
+      /import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g,
+      /const\s*\{([^}]+)\}\s*=\s*await\s+import\(\s*['"]@\/screens\/[^'"]+['"]\s*\)/g,
+    ]
+    for (const pattern of IMPORTS) {
+      for (const m of src.matchAll(pattern)) {
+        for (const raw of m[1].split(',')) {
+          /* `Foo as Bar` imports Foo; the local alias is not the component. */
+          const name = raw.trim().split(/\s+as\s+/)[0].trim()
+          if (!name || !/^[A-Z]/.test(name)) continue
+          const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
+          if (rtl) rec.component = true
+          else rec.unit = true
+          rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
+          byComponent.set(name, rec)
+        }
       }
     }
   }
@@ -1889,6 +2002,8 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-6.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-certs.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -2265,6 +2380,8 @@ for (const s of SPEC_SCREENS) {
   // which outranks the feature kit's generic rendering of the same spec.
   const owned = IMPL.domains.has(s.name)
   const external = externalFor(s.title)
+  // The router sends this address to its canonical screen (route-redirects.json).
+  const redirected = s.route in ROUTE_REDIRECTS
   entries.push({
     screenId: `F-${s.id}`,
     name: s.name,
@@ -2282,7 +2399,7 @@ for (const s of SPEC_SCREENS) {
      * route table never names. */
     shell: ROUTED_SHELLS.get(s.name) ?? 'AppShell',
     ...permissionsFor(s.name),
-    category: external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT',
+    category: redirected ? 'REDIRECT' : external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT',
     domain: 'featuremap',
     owner: DOMAIN_AGENT.featuremap,
     source: ['feature-map'],
@@ -2321,13 +2438,58 @@ for (const s of SPEC_SCREENS) {
     crud: crudOf(s.name, owned || kit),
     approval: false, export: false, print: false, notifications: false, audit: false,
     tests: testsOf(s.name, s.route),
-    e2eContent: SMOKE_CONTENT_ROUTES.has(s.route),
+    /* The smoke run holds a redirected address to its destination's text. */
+    e2eContent: SMOKE_CONTENT_ROUTES.has(ROUTE_REDIRECTS[s.route] ?? s.route),
     visualTests: false,
     accessibilityTests: AXE_SWEPT_ROUTES.has(s.route),
     securityTests: false, performanceTest: false,
     inNav: false,
     status: owned || kit ? 'IMPLEMENTED' : 'DISCOVERED',
     blockers: external ? [`EXTERNAL_DEPENDENCY: ${external}`] : [],
+    dependencies: [],
+    evidence: [],
+    flags: [],
+  })
+}
+
+/** A hand-off whose old screen is no longer in the design inventory (4.1.3).
+ *
+ *  `route-redirects.json` is the one list the router, the smoke run and the
+ *  e2e spec read. A pair whose old route is also a feature-map screen is
+ *  recorded REDIRECT by the SPEC loop above. A pair whose old screen was a
+ *  design board that has since been retired has no row left to carry the
+ *  route, so the hand-off itself is recorded here, borrowing the canonical
+ *  screen's coverage metadata: the old address is not a screen, it renders
+ *  nothing and is skipped by the sweeps like every other REDIRECT entry. */
+const redirectRoutes = new Set(entries.map((e) => e.route))
+for (const [from, to] of Object.entries(ROUTE_REDIRECTS)) {
+  if (redirectRoutes.has(from)) continue
+  const dest = entries.find((e) => e.route === to)
+  const slug = from.replace(/^\//, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const name = slug.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('-')
+  entries.push({
+    ...(dest ?? {}),
+    screenId: `R-${slug}`,
+    name,
+    title: name.replace(/-/g, ' '),
+    route: from,
+    surface: dest?.surface ?? 'app',
+    shell: dest?.shell ?? 'AppShell',
+    module: dest?.module ?? null,
+    permissions: dest?.permissions ?? [],
+    category: 'REDIRECT',
+    domain: dest?.domain ?? 'workshop',
+    owner: dest?.owner ?? '08',
+    source: ['route-redirect'],
+    designSource: null,
+    designMobileSource: null,
+    featureMapSource: null,
+    mobileType: dest?.mobileType ?? 'B-responsive',
+    purpose: `Hands off to ${to}.`,
+    e2eContent: SMOKE_CONTENT_ROUTES.has(to),
+    inNav: false,
+    status: 'IMPLEMENTED',
+    blockers: [],
     dependencies: [],
     evidence: [],
     flags: [],
@@ -2405,7 +2567,7 @@ for (const e of entries) {
    * rather than caught by a rule. Both have since grown the real persisted
    * behaviour their designs show — `CustomerApp.Profile` reads and edits the
    * signed-in customer's own record (`GET/PATCH /portal/customer/profile`) and
-   * files its "Delete account" through `POST /customer-app/erasure-requests`;
+   * files its data-erasure request through `POST /customer-app/erasure-requests`;
    * `UserSettings` reads the signed-in user's own account record and persists
    * language/theme per user (`GET/PATCH /user-preferences`, `user_prefs`,
    * 0168) while still applying the choice through `PreferencesProvider`
@@ -2643,11 +2805,13 @@ const tabletSweep = (() => {
  * `accessibility` covered the twelve routes axe swept; the inventory sweep
  * now covers every route, which is the condition this note set for it.
  *
- * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
+ * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement;
+ * REDIRECT is an address that hands off to another entry's screen;
  * and an entry with an open blocker is BLOCKED wherever it would otherwise
  * sit — a blocked screen is not "nearly ready", it is stopped. */
 const ladderRungOf = (e) => {
   if (e.category === 'REFERENCE_ONLY') return 'REFERENCE_ONLY'
+  if (e.category === 'REDIRECT') return 'REDIRECT'
   if (e.status !== 'IMPLEMENTED') return e.status
   if (e.blockers.length) return 'BLOCKED'
   if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
@@ -2714,6 +2878,7 @@ const totals = {
   product: product.length,
   referenceOnly: count(entries, (e) => e.category === 'REFERENCE_ONLY'),
   externalDependency: count(entries, (e) => e.category === 'EXTERNAL_DEPENDENCY'),
+  redirect: count(entries, (e) => e.category === 'REDIRECT'),
   rendered: rendered.length,
   placeholder: count(entries, (e) => e.flags.includes('PLACEHOLDER')),
   designedMobileOwed: count(entries, (e) => e.flags.includes('MOBILE_MISSING')),
@@ -2809,12 +2974,12 @@ outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
    * set it. It is measured now, and what it is waiting on is named, so the
    * next person reads a work item instead of a mystery. */
   statusLadder: {
-    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category ' +
-      'rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker ' +
+    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY and REDIRECT are categories ' +
+      'rather than rungs, and BLOCKED replaces whatever rung an entry with an open blocker ' +
       'would otherwise hold.',
     rungs: Object.fromEntries(
       ['DISCOVERED', 'IMPLEMENTED', 'DATA_BACKED', 'TESTED', 'VISUAL_VERIFIED',
-       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY']
+       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY', 'REDIRECT']
         .map((rung) => [rung, count(entries, (e) => e.status === rung)])
     ),
     topRung: ladderSummary,
@@ -2931,8 +3096,9 @@ outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
                      `contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, ` +
                      `lint:a11y) covers every file.` },
     visual:      { runner: null, present: false, covered: 0, of: entries.length,
-                   note: 'never written — nothing in this repository captures or compares a screenshot, ' +
-                     'so no screen is visually verified in the regression sense. e2e/tablet.spec.ts ' +
+                   note: 'not running — e2e/visual.spec.ts exists for the hero routes, but it is opt-in ' +
+                     '(VISUAL=1), no CI job sets it and no baseline screenshot is committed, so nothing ' +
+                     'is compared and no screen is visually verified in the regression sense. e2e/tablet.spec.ts ' +
                      'asserts layout properties (no overflow, the right shell, hittable controls) across ' +
                      'eight viewports, which is what stands in for it today and is not the same claim.' },
     security:    { runner: 'vitest (server)', present: SECURITY_SPECS.length > 0,

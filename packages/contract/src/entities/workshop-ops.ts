@@ -93,10 +93,28 @@ const checklistItemKey = z
   .max(40)
   .regex(/^[a-z0-9][a-z0-9_-]*$/, 'use lowercase letters, digits, "-" or "_"')
 
+/** What a point asks for beside its verdict: nothing more (`check`), a figure
+ *  in millimetres (`mm`), or a short text such as a tyre's DOT code (`text`). */
+export const checklistItemKind = z.enum(['check', 'mm', 'text'])
+export type ChecklistItemKind = z.infer<typeof checklistItemKind>
+
+/** The largest reading accepted, in hundredths of a millimetre (100 mm). It
+ *  refuses a typo; what a reading means is the verdict beside it. */
+export const CHECKLIST_READING_MAX_HUNDREDTHS = 10_000
+
 export const checklistTemplateItem = z.object({
   key: checklistItemKey,
   label: nonEmpty.max(120),
   labelAr: z.string().max(120).optional(),
+  /** The heading the point is listed under («Brakes»). Points without one are
+   *  listed together, which is every template written before sections. */
+  section: nonEmpty.max(64).optional(),
+  sectionAr: z.string().max(64).optional(),
+  /** Absent reads as `check`, a verdict alone. */
+  kind: checklistItemKind.optional(),
+  /** A checklist cannot be completed while a required photo is missing, unless
+   *  the point is answered "not applicable". Absent means not required. */
+  photoRequired: z.boolean().optional(),
 })
 export type ChecklistTemplateItem = z.infer<typeof checklistTemplateItem>
 
@@ -125,13 +143,17 @@ export type ChecklistTemplateCreate = z.infer<typeof checklistTemplateCreate>
 export const checklistTemplateUpdate = checklistTemplateCreate.partial()
 export type ChecklistTemplateUpdate = z.infer<typeof checklistTemplateUpdate>
 
-export const checklistResult = z.enum(['pass', 'fail', 'na'])
+export const checklistResult = z.enum(['pass', 'attention', 'fail', 'na'])
 export type ChecklistResult = z.infer<typeof checklistResult>
 
 export const checklistAnswer = z.object({
   key: checklistItemKey,
   result: checklistResult,
   note: z.string().max(500).optional(),
+  /** An `mm` point's reading, in integer hundredths of a millimetre. */
+  hundredths: z.number().int().nonnegative().max(CHECKLIST_READING_MAX_HUNDREDTHS).optional(),
+  /** A `text` point's text. */
+  text: nonEmpty.max(200).optional(),
 })
 export type ChecklistAnswer = z.infer<typeof checklistAnswer>
 
@@ -303,6 +325,13 @@ export type StoredItemKind = z.infer<typeof storedItemKind>
 export const storedItemStatus = z.enum(['stored', 'released'])
 export type StoredItemStatus = z.infer<typeof storedItemStatus>
 
+/** Releasing an item fixes its storage fee, so it is final; the same car or
+ *  tyre set coming back is a new check-in. */
+export const STORED_ITEM_STATUS_TRANSITIONS: Readonly<Record<StoredItemStatus, readonly StoredItemStatus[]>> = {
+  stored: ['released'],
+  released: [],
+}
+
 /** `POST /vehicle-storage/items` — check an item into a slot. */
 export const storageCheckInBody = z
   .object({
@@ -354,6 +383,14 @@ export type LoanerVehicleUpdate = z.infer<typeof loanerVehicleUpdate>
 
 export const loanerAgreementStatus = z.enum(['out', 'returned', 'cancelled'])
 export type LoanerAgreementStatus = z.infer<typeof loanerAgreementStatus>
+
+/** A loan ends when the car comes back. `cancelled` is in the enum but nothing
+ *  writes it, so no move leads there. */
+export const LOANER_AGREEMENT_STATUS_TRANSITIONS: Readonly<Record<LoanerAgreementStatus, readonly LoanerAgreementStatus[]>> = {
+  out: ['returned'],
+  returned: [],
+  cancelled: [],
+}
 
 /** `POST /loaners/agreements` — hand a loaner to a customer. Out-mileage and
  *  out-fuel are read from the car's record, not typed: they are the figures
@@ -433,6 +470,7 @@ export function storageFeeHalalas(checkedInAt: Date, checkedOutAt: Date, dailyRa
 
 export interface ChecklistTally {
   pass: number
+  attention: number
   fail: number
   na: number
   /** Points of the template with no recorded answer. */
@@ -447,7 +485,7 @@ export function tallyChecklist(
   answers: readonly { key: string; result: ChecklistResult }[],
 ): ChecklistTally {
   const byKey = new Map(answers.map((a) => [a.key, a.result]))
-  const tally: ChecklistTally = { pass: 0, fail: 0, na: 0, unanswered: 0 }
+  const tally: ChecklistTally = { pass: 0, attention: 0, fail: 0, na: 0, unanswered: 0 }
   for (const item of items) {
     const result = byKey.get(item.key)
     if (result === undefined) tally.unanswered += 1
@@ -474,3 +512,38 @@ export function mergeChecklistAnswers(
   }
   return merged
 }
+
+/** What stops an answer from being recorded on its point, or `null`: a reading
+ *  on a point that takes none, a text on a point that takes none, or either
+ *  beside "not applicable" — a point that does not apply was not measured. */
+export function checklistAnswerConflict(
+  item: Pick<ChecklistTemplateItem, 'kind'>,
+  answer: Pick<ChecklistAnswer, 'result' | 'hundredths' | 'text'>,
+): 'hundredths' | 'text' | null {
+  if (answer.hundredths !== undefined && (item.kind !== 'mm' || answer.result === 'na')) return 'hundredths'
+  if (answer.text !== undefined && (item.kind !== 'text' || answer.result === 'na')) return 'text'
+  return null
+}
+
+export type ChecklistGap = 'answer' | 'reading' | 'text' | 'photo'
+
+/** What a point still needs before its checklist can be completed. A point
+ *  answered "not applicable" needs nothing more. */
+export function checklistPointGaps(
+  item: Pick<ChecklistTemplateItem, 'kind' | 'photoRequired'>,
+  answer: Pick<ChecklistAnswer, 'result' | 'hundredths' | 'text'> | undefined,
+  hasPhoto: boolean,
+): ChecklistGap[] {
+  if (!answer) return ['answer']
+  if (answer.result === 'na') return []
+  const gaps: ChecklistGap[] = []
+  if (item.kind === 'mm' && answer.hundredths === undefined) gaps.push('reading')
+  if (item.kind === 'text' && !answer.text) gaps.push('text')
+  if (item.photoRequired && !hasPhoto) gaps.push('photo')
+  return gaps
+}
+
+/** The template hint is drawn from completed checklists only, and only once a
+ *  point has been answered this often and set aside this share of the time. */
+export const CHECKLIST_HINT_MIN_ANSWERS = 10
+export const CHECKLIST_HINT_MIN_PERCENT = 20

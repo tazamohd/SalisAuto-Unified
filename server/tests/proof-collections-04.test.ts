@@ -66,7 +66,7 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
+/** Columns under a per-org unique index (src/db/schema/) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
 const UNIQUE_FIELDS = new Set([

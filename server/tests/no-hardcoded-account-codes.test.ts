@@ -26,13 +26,14 @@ const POSTING_CALLERS = [
   'routes/debit-notes.ts',
   'routes/payables.ts',
   'routes/procurement.ts',
+  'modules/procurement/procurement.service.ts',
   'routes/payroll.ts',
   'routes/insurance-claims.ts',
   'routes/expenses.ts',
   'routes/finance-statements.ts',
   'routes/accounting-settings.ts',
   'zatca/service.ts',
-  'journal-writers.ts',
+  'writers/journal-writers.ts',
 ].map((file) => join(SRC, file))
 
 /* The two files that are chart *data* rather than posting rules: the template

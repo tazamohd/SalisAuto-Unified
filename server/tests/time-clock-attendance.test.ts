@@ -137,6 +137,47 @@ describe('attendance location at punch', () => {
   })
 })
 
+describe('POST /time-clock/entries/:id/location-approval', () => {
+  const decide = (id: string, token: string, body: unknown) =>
+    call('POST', '/time-clock/entries/:id/location-approval'.replace(':id', id), token, body)
+
+  async function punch(name: string, location: Record<string, number>, role: RoleId = 'technician') {
+    await configureBranch({ ...CENTRE, requireLocation: true, requireBiometric: false })
+    const person = await newTech(name, { role })
+    const response = await call('POST', '/time-clock/clock-in', person.token, { location, outsideReason: 'Roadside recovery' })
+    expect(response.statusCode, response.body).toBe(201)
+    return { person, id: response.json()._id as string }
+  }
+  const OUTSIDE = { latMicro: 24_000_000, lngMicro: 46_000_000, accuracyM: 20 }
+  const INSIDE = { latMicro: 24_713_600, lngMicro: 46_675_300, accuracyM: 10 }
+
+  it('lets a manager decide an outside punch once, with a reason when it is refused', async () => {
+    const manager = await harness.token('manager')
+    const { person, id } = await punch('Approval Tech', OUTSIDE)
+    expect((await decide(id, person.token, { approved: true })).statusCode).toBe(403)
+    expect((await decide(id, manager, { approved: false })).statusCode).toBe(400)
+    const approved = await decide(id, manager, { approved: true })
+    expect(approved.statusCode, approved.body).toBe(200)
+    expect(approved.json().approvalStatus).toBe('approved')
+    expect((await decide(id, manager, { approved: true })).statusCode).toBe(409)
+
+    const second = await punch('Refusal Tech', OUTSIDE)
+    const refused = await decide(second.id, manager, { approved: false, reason: 'Not on a job that day' })
+    expect(refused.statusCode, refused.body).toBe(200)
+    expect(refused.json().approvalStatus).toBe('rejected')
+  })
+
+  it('refuses a punch that needed no approval, and a manager deciding their own', async () => {
+    const manager = await harness.token('manager')
+    const inside = await punch('No Approval Tech', INSIDE)
+    expect((await decide(inside.id, manager, { approved: true })).statusCode).toBe(409)
+    const own = await punch('Punching Manager', OUTSIDE, 'manager')
+    expect((await decide(own.id, own.person.token, { approved: true })).statusCode).toBe(403)
+    const foreign = await harness.token('manager', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
+    expect((await decide(own.id, foreign, { approved: true })).statusCode).toBe(404)
+  })
+})
+
 describe('device biometric at punch', () => {
   it('refuses a punch whose device verification fails', async () => {
     await configureBranch({ requireLocation: false, requireBiometric: true })

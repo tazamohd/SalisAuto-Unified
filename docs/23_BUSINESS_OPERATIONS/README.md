@@ -9,7 +9,7 @@
 
 # Business operations
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
 Operating model, SOPs, support and escalation.
 
@@ -21,6 +21,7 @@ _No document has been written in this section yet. Until one is, the material li
 
 | Document | Title | Disposition |
 | --- | --- | --- |
+| [`docs/data-import/README.md`](../data-import/README.md) | Bulk data entry and migration into SALIS AUTO | `KEEP` |
 | [`docs/departments/customer-service.md`](../departments/customer-service.md) | SALIS AUTO -- Customer Service Department Plan | `KEEP` |
 | [`docs/departments/finance-accounting.md`](../departments/finance-accounting.md) | SALIS AUTO -- Finance & Accounting Department Plan | `KEEP` |
 | [`docs/departments/hr-administration.md`](../departments/hr-administration.md) | SALIS AUTO -- HR & Administration Department Plan | `KEEP` |

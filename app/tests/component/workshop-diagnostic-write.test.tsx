@@ -3,8 +3,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DiagnosticRecordForm } from '@/screens/workshop/DiagnosticRecordForm'
 import { DiagnosticReport } from '@/screens/workshop/DiagnosticReport'
-import { repository } from '@/data/repository'
-import { setWorkshopAccessTokenProvider } from '@/screens/workshop/api'
+import { repository, setAccessTokenProvider } from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../helpers/render'
 
@@ -67,14 +66,14 @@ function captureWrite(status = 201, body: unknown = { id: '01X' }) {
 
 beforeEach(() => {
   setViewportWidth(1280)
-  setWorkshopAccessTokenProvider(() => 'token-abc')
+  setAccessTokenProvider(() => 'token-abc')
   captureWrite()
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  setWorkshopAccessTokenProvider(() => null)
+  setAccessTokenProvider(() => null)
   permissionOverride.can = null
 })
 

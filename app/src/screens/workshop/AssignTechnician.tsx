@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isOwnWorkScope } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -50,19 +51,30 @@ const adviceKey = (jobRef: string) => ['job-expected-duration', jobRef]
 export function AssignTechnicianControl({
   job,
   currentName,
+  headingLevel = 3,
+  statusOf,
+  onAssigned,
 }: {
-  job: JobRow
+  job: Pick<JobRow, '_id' | 'id' | 'expectedMinutes' | 'assignedTechId'>
   /** The assigned technician's name, when the card has already resolved it. */
   currentName?: string
+  /** 2 where the page has no section heading above this one. */
+  headingLevel?: 2 | 3
+  /** What a technician is doing now, already translated, for a caller that
+   *  knows it. Shown beside the name in the list. */
+  statusOf?: (technicianId: string) => string | undefined
+  /** Called with the technician's name once the server accepted. */
+  onAssigned?: (name: string) => void
 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, roleMeta } = useSession()
   const client = useQueryClient()
   const searchId = useId()
   const pickId = useId()
   const minutesId = useId()
   const jobRef = job._id ?? job.id
-  const allowed = isLive && can('jobcards', 'e')
+  const allowed = isLive && can('jobcards', 'e') && !isOwnWorkScope(roleMeta.scope)
 
   const advice = useQuery({
     queryKey: adviceKey(jobRef),
@@ -103,6 +115,7 @@ export function AssignTechnicianControl({
       setPicked(null)
       setMinutes(null)
       setDone(input.name)
+      onAssigned?.(input.name)
       await Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.all('jobs') }),
         client.invalidateQueries({ queryKey: queryKeys.all('technicians') }),
@@ -132,9 +145,9 @@ export function AssignTechnicianControl({
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-inset p-4">
       <div className="flex items-center gap-1.5">
         <Icon name="UserPlus" size={16} className="text-blue-ink" />
-        <h3 className="m-0 text-sm font-bold text-heading">
+        <Heading className="m-0 text-sm font-bold text-heading">
           {t(currentId ? 'Reassign technician' : 'Assign technician')}
-        </h3>
+        </Heading>
       </div>
 
       <p className="m-0 text-xs text-muted">
@@ -183,7 +196,9 @@ export function AssignTechnicianControl({
             ) : null}
             {options.map((row) => (
               <option key={row._id} value={row._id}>
-                {row.specialty ? `${row.name} · ${t(row.specialty)}` : row.name}
+                {[row.name, row.specialty ? t(row.specialty) : null, statusOf?.(row._id!)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </option>
             ))}
           </Select>

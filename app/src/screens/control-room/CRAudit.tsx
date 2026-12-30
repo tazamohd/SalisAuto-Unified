@@ -10,7 +10,7 @@ import { platformApi, type PlatformAuditRow, type PlatformOrganizationList } fro
 import { DATE_TIME, TIME, formatDate, formatDualDate, formatTime } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import { CrPanel, CrStatRow, useUndoToast } from './parts'
 import { fill } from './text'
 
@@ -69,13 +69,6 @@ function AuditHeader({ onExport, canExport }: { onExport?: () => void; canExport
   )
 }
 
-/** A spreadsheet runs a cell that starts with `=`, `+`, `-`, `@`, a tab or a
- *  carriage return as a formula. Tenant names and reasons are typed by other
- *  people, so such a cell is exported with a leading apostrophe, as text. */
-function inertCell(value: string | null | undefined): string | null | undefined {
-  return typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
-}
-
 /* ------------------------------------------------------------------ body */
 
 function AuditBody() {
@@ -120,7 +113,7 @@ function AuditBody() {
     const csv = toCsv(
       [t('Event'), t('Time'), t('Actor'), t('Role'), t('Action'), t('Target'), t('IP'), t('Request'), t('Reason')],
       rows.map((r) =>
-        [r.id, r.at, actorName(r), r.actorRole, r.action, target(r), r.ip, r.requestId, r.reason].map(inertCell),
+        [r.id, r.at, actorName(r), r.actorRole, r.action, target(r), r.ip, r.requestId, r.reason],
       ),
     )
     if (!downloadCsv(`platform-audit-${new Date().toISOString().slice(0, 10)}.csv`, csv)) {

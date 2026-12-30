@@ -209,8 +209,8 @@ export function generateControl(model, requirements, trace) {
       table(
         ['Registry', 'Holds', 'Generated from'],
         [
-          ['`project-control/ENTITY_REGISTRY.json`', `${model.entities.length} tables with every column`, '`server/src/db/schema.ts`'],
-          ['`project-control/RELATIONSHIP_REGISTRY.json`', `${model.relationships.relationships.length} relationships, declared versus inferred`, '`server/src/db/schema.ts`'],
+          ['`project-control/ENTITY_REGISTRY.json`', `${model.entities.length} tables with every column`, '`server/src/db/schema/`'],
+          ['`project-control/RELATIONSHIP_REGISTRY.json`', `${model.relationships.relationships.length} relationships, declared versus inferred`, '`server/src/db/schema/`'],
           ['`project-control/API_REGISTRY.json`', `${model.api.length} endpoints with guards and scopes`, 'the route files'],
           ['`project-control/PERMISSION_REGISTRY.json`', `${model.rbac.totals.cells} permission cells, scopes, ceilings, SOD`, '`packages/contract/src/rbac.ts`'],
           ['`project-control/BUSINESS_RULES.json`', `${model.rules.length} rules, each naming its function`, '`packages/contract/src/rules/*.ts`'],
@@ -414,8 +414,8 @@ export function generateControl(model, requirements, trace) {
       table(
         ['Area', 'Derived from', 'Count'],
         [
-          ['Entity catalogue, data dictionary, ERDs', '`server/src/db/schema.ts`', `${model.entities.length} tables`],
-          ['Relationship catalogue', '`server/src/db/schema.ts`', `${model.relationships.relationships.length} relationships`],
+          ['Entity catalogue, data dictionary, ERDs', '`server/src/db/schema/`', `${model.entities.length} tables`],
+          ['Relationship catalogue', '`server/src/db/schema/`', `${model.relationships.relationships.length} relationships`],
           ['API reference', 'the route files', `${model.api.length} endpoints`],
           ['RBAC matrix, roles, SOD, field redaction', '`packages/contract/src/rbac.ts`', `${model.rbac.totals.cells} cells`],
           ['Business rules', '`packages/contract/src/rules/*.ts`', `${model.rules.length} rules`],
@@ -579,7 +579,7 @@ export function generateControl(model, requirements, trace) {
         `Measured per screen in \`project-control/MASTER_REGISTRY.json\` (the same run writes the \`STATUS.json\` rollup), not asserted here.`,
         `Of those, ${w.noBackend} are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013).`,
         `${w.mockOnly} still render design fixtures (MOCK_ONLY, BLK-004).`,
-        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only and ${w.externalDependency} waiting on an external service.`,
+        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only, ${w.redirect} old addresses that redirect to another screen, and ${w.externalDependency} waiting on an external service.`,
         w.placeholder ? `${w.placeholder} are placeholders that do not render yet.` : null,
         w.unclassified ? `${w.unclassified} fit none of these buckets, which means the registry flags changed and this report needs a new bucket.` : null,
         `${model.statusTotals.contentAsserted ?? '?'} of ${w.total} have a content assertion.`,

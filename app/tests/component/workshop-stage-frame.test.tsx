@@ -7,7 +7,7 @@ import { WorkshopCheckIn } from '@/screens/workshop/WorkshopCheckIn'
 import { WorkshopSignature } from '@/screens/workshop/WorkshopSignature'
 import { WorkshopDelivery } from '@/screens/workshop/WorkshopDelivery'
 import { draftKeyFor } from '@/screens/workshop/useStageDraft'
-import { RAIL_STAGES, nextStageOf, railIndexForJob } from '@/screens/workshop/stages'
+import { COUNTED_STAGES, RAIL_STAGES, countedStageOf, isOpenJob, nextStageOf } from '@/screens/workshop/stages'
 import { JOBS } from '@/data/generated/tables'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
@@ -22,14 +22,18 @@ afterEach(() => {
  *  one header with its primary action on the job card, and the stage frame
  *  the six stage screens share. */
 describe('JobCards — pipeline strip', () => {
-  it('counts every job card into exactly one stage', async () => {
+  it('counts every open job card into exactly one stage, and no closed one', async () => {
     renderWithProviders(<JobCards />, { role: 'owner' })
     await screen.findByText(FIRST.id)
     const strip = screen.getByRole('list', { name: 'Job pipeline' })
     const steps = within(strip).getAllByRole('button')
-    expect(steps).toHaveLength(RAIL_STAGES.length)
+    expect(steps).toHaveLength(COUNTED_STAGES.length)
     const counted = steps.reduce((sum, step) => sum + Number(step.textContent?.match(/\d+/)?.[0] ?? 0), 0)
-    expect(counted).toBe(JOBS.length)
+    expect(counted).toBe(JOBS.filter(isOpenJob).length)
+    // The delivered fixture card has left the floor: it is on no tile, so the
+    // Delivery tile is the one completed card, not the handed-back one (D2).
+    expect(JOBS.some((job) => job.st === 'delivered')).toBe(true)
+    expect(within(strip).getByRole('button', { name: /Delivery/ })).toHaveTextContent('1')
   })
 
   it('reads the stage from the URL and filters the list to it', async () => {
@@ -37,8 +41,8 @@ describe('JobCards — pipeline strip', () => {
     const strip = await screen.findByRole('list', { name: 'Job pipeline' })
     expect(within(strip).getByRole('button', { name: /Repair/ })).toHaveAttribute('aria-pressed', 'true')
 
-    const wanted = JOBS.filter((job) => railIndexForJob(job) === 3)
-    const other = JOBS.find((job) => railIndexForJob(job) !== 3)
+    const wanted = JOBS.filter((job) => countedStageOf(job) === 'repair')
+    const other = JOBS.find((job) => countedStageOf(job) !== 'repair')
     await screen.findByText(wanted[0].id)
     expect(screen.queryByText(other!.id)).toBeNull()
   })
@@ -103,7 +107,7 @@ describe('JobCardDetail — header', () => {
 
   it('keeps print, share and cancel behind More actions, cancel gated on delete', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
     await user.click(screen.getByRole('button', { name: 'More actions' }))
     expect(await screen.findByRole('menuitem', { name: 'Print' })).toBeInTheDocument()
@@ -113,7 +117,7 @@ describe('JobCardDetail — header', () => {
 
   it('asks before cancelling a job card', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
+    renderWithProviders(<JobCardDetail />, { route: `/job-card-detail?id=${FIRST.id}`, role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
     await user.click(screen.getByRole('button', { name: 'More actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel job' }))
@@ -121,12 +125,17 @@ describe('JobCardDetail — header', () => {
     expect(within(dialog).getByText('Cancel this job card?')).toBeInTheDocument()
   })
 
-  it('pins the primary action to the bottom of a phone', async () => {
+  it('pins one primary action to the bottom of a phone, and keeps the move in the page', async () => {
     setViewportWidth(390)
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'owner' })
     await screen.findByRole('heading', { level: 1, name: FIRST.id })
-    const advance = await screen.findByRole('button', { name: /Advance/ })
-    expect(advance.parentElement?.className).toContain('sticky')
+    const primary = await screen.findByRole('button', { name: 'Continue check-in' })
+    // The bar stands on a portal's tabs. The staff shell has none, so the
+    // offset stays unset and falls back to the bottom edge.
+    expect(primary.closest('.fixed')?.className).toContain('bottom-[var(--portal-tabs-h,0px)]')
+    expect(document.documentElement.style.getPropertyValue('--portal-tabs-h')).toBe('')
+    // One bar only: a second one covered the first.
+    expect(screen.getByRole('button', { name: /Advance/ }).closest('.fixed, .sticky')).toBeNull()
   })
 })
 
@@ -134,23 +143,23 @@ describe('StageFrame — drafts', () => {
   it('keeps what was typed at check-in, per job card', async () => {
     const user = userEvent.setup()
     const { unmount } = renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    const odometer = await screen.findByLabelText('Odometer Reading')
+    const odometer = await screen.findByRole('textbox', { name: 'Odometer Reading' })
     await user.type(odometer, '48213')
-    expect(await screen.findByText('Draft saved')).toBeInTheDocument()
+    expect(await screen.findByText('Draft saved on this device')).toBeInTheDocument()
     await waitFor(() => {
       expect(window.localStorage.getItem(draftKeyFor('check-in', FIRST.id))).toContain('48213')
     })
     unmount()
 
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${FIRST.id}`, role: 'owner' })
-    expect(await screen.findByLabelText('Odometer Reading')).toHaveValue('48213')
+    expect(await screen.findByRole('textbox', { name: 'Odometer Reading' })).toHaveValue('48213')
   })
 
   it('does not leak one card’s draft into another', async () => {
     window.localStorage.setItem(draftKeyFor('check-in', FIRST.id), JSON.stringify({ odometer: '99999' }))
     renderWithProviders(<WorkshopCheckIn />, { route: `/x?id=${JOBS[1].id}`, role: 'owner' })
     await screen.findByText(new RegExp(JOBS[1].id))
-    expect(screen.getByLabelText('Odometer Reading')).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Odometer Reading' })).toHaveValue('')
   })
 
   it('links every stage on the rail to its screen for this card', async () => {

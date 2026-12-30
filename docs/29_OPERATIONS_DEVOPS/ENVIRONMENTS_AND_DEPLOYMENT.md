@@ -17,11 +17,11 @@ Secrets appear here by **name only**. No value is copied from any file, and none
 | nginx site config | `nginx.conf` | SPA fallback routing plus the security headers | CURRENT |
 | Vercel config | `vercel.json` | Builds `app/`, output `app/dist`, SPA rewrite, headers | CURRENT — linked; deployments report on pull requests |
 | CI | `.github/workflows/ci.yml` | Nothing — it verifies | CURRENT |
-| GitHub Pages deploy | `.github/workflows/deploy-pages.yml` | The SPA, on every push to `main` | CURRENT |
 | Hostinger deploy | `.github/workflows/deploy-hostinger.yml` | The SPA and the separate marketing site, by FTPS or SFTP | CURRENT |
 | PR report | The `report` job ("Collect & Post Results") in `.github/workflows/ci.yml` | Nothing — it reports check outcomes onto the pull request | CURRENT |
-| API deployment | — | **Nothing. No mechanism exists.** | ABSENT |
-| Database provisioning or migration deployment | — | **Nothing. No mechanism exists.** | ABSENT |
+| API deployment | `deploy/stack/`, `.github/workflows/deploy-api.yml` (+ `deploy-api-stage.yml`, `deploy-api-delivery.yml`, `deploy-api-production.yml`) | The Fastify API in Docker behind Caddy, one host per environment | Stage deployed by hand twice on 2026-12-24 (`deploy-api.yml`); no delivery or production run recorded |
+| Migration deployment | `deploy/stack/deploy.sh` → `server/scripts/deploy-migrate.ts` | Backup, advisory lock, migrate, RLS check, before the API starts | WRITTEN — same status |
+| Database provisioning | — | **Nothing.** The database is external and created by hand | ABSENT |
 
 ---
 
@@ -81,9 +81,9 @@ Runs on every push to any branch, every pull request and manual dispatch, on Nod
 
 The pipeline deliberately contains no job that reports success without running anything; suites not yet written are absent rather than stubbed green.
 
-### 5.2 `deploy-pages.yml` — GitHub Pages
+### 5.2 GitHub Pages — retired
 
-Push to `main` or manual dispatch. Builds `app/` on Node 20 with `VITE_BASE_PATH` set to `/<repository-name>/`, uploads `app/dist` as a Pages artefact, deploys to the `github-pages` environment. This is the **only** GitHub deployment environment declared anywhere in the repository. It has no gate: `ci.yml` and `deploy-pages.yml` both trigger on push to `main` and neither waits for the other, so a Pages deployment is not conditional on CI passing.
+`deploy-pages.yml` was removed on 2026-12-24. Pages is not enabled for the repository, so the workflow failed after green runs on `main`; it last published on 2026-09-25.
 
 ### 5.3 `deploy-hostinger.yml` — Hostinger (saleisco.com)
 
@@ -114,16 +114,30 @@ On pull requests to `main`, after every other `ci.yml` job has finished (`needs:
 | Local preview | `app/vite.config.ts` `preview` on 4173, serving the real security headers | The E2E and axe suites run here; `playwright.config.ts` owns its own `webServer` |
 | Local development (API) | `server/package.json` `dev` (`tsx watch src/index.ts`); `server/.env.example`; default port 3001 | Requires `DATABASE_URL`; `JWT_SECRET` is optional in development and mandatory outside it |
 | CI | `ci.yml`, including a `postgres:16` service container with a two-role setup | Ephemeral, per run |
-| GitHub Pages | `deploy-pages.yml`, environment `github-pages` | Frontend only, fixtures only unless a base URL is built in |
 | Hostinger | `deploy-hostinger.yml` | Frontend and marketing site only; no API |
 
-### 6.2 Assumed, not defined
+### 6.2 The three deployed environments (written, not yet running)
+
+One codebase, one branch; the same commit moves stage → delivery → production.
+They differ only in configuration and data. [`deploy/env/README.md`](../../deploy/env/README.md)
+is the source of truth for triggers and GitHub setup; `server/src/env.ts` knows
+them as `APP_ENV` (`local`, `test`, `stage`, `delivery`, `production`), and all
+three deployed ones require `NODE_ENV=production`.
+
+| Environment | Purpose | Deployed when | Data | What is missing |
+| --- | --- | --- | --- | --- |
+| stage | internal testing | green CI on `main` when the API, app or stack changed since the last automatic stage deploy (`deploy-api-stage.yml`, with `STAGING_AUTO_DEPLOY=true`) | synthetic seed | Two manual runs of `deploy-api.yml` succeeded on 2026-12-24; **no automatic run has deployed yet**. DEF-092's database secrets are truncated — see [the configuration checklist](../../deploy/stack/CONFIGURATION_CHECKLIST.md) |
+| delivery | client acceptance | tag `vX.Y.Z-rc.N` (`deploy-api-delivery.yml`) | UAT tenant | Host, database, DNS and the GitHub Environment `delivery` |
+| production | real customers | tag `vX.Y.Z` + reviewer approval (`deploy-api-production.yml`) | real | Host, database, DNS and the GitHub Environment `production` with its reviewer ([PRODUCTION_SETUP_CHECKLIST.md](PRODUCTION_SETUP_CHECKLIST.md)) |
+
+The `staging-*.yml` workflows (database setup, UAT tenant, backup drill) still
+target stage only.
+
+### 6.3 Assumed, not defined
 
 | Environment | Where it is assumed | What is missing |
 | --- | --- | --- |
-| Production (API and database) | `NODE_ENV=production` branch in `server/src/env.ts`; `operations/devops-guide.md` §4.2; `environment-setup.md` §6; every runbook | No host, no image, no process manager, no service definition, no database instance, no connection string source, no TLS termination, no DNS record |
-| Staging | `deploy/staging/`, `.github/workflows/staging-*.yml` | Configuration exists (database setup, UAT tenant, backup drill, optional API deploy), but **no successful run is recorded** and DEF-092's database secrets are truncated — see [the staging configuration checklist](../../deploy/staging/CONFIGURATION_CHECKLIST.md) |
-| Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here |
+| Vercel target | `vercel.json` | The config is committed and the project is linked, but the deployment happens on Vercel rather than in any workflow here. Both `vercel.json` (root) and `app/vercel.json` rewrite `/api/` to one fixed API host; there is no per-environment rewrite yet |
 
 An operator should read the environment comparison in `docs/system/operations/environment-setup.md` as a design of environments, not an inventory of them.
 
@@ -190,7 +204,7 @@ These are the commands an operator or reviewer runs; all are real scripts in the
 
 1. **No API deployment exists.** Not partially, not manually documented — no image, no workflow, no host. Everything the runbooks say about deploying, rolling back or failing over the API presumes infrastructure this repository does not describe.
 2. **No database is provisioned or migrated by any automation.** The mechanism is sound; the deployment of it is absent.
-3. **Deployment is not gated on CI.** `deploy-pages.yml` and `deploy-hostinger.yml` trigger on push to `main` independently of `ci.yml`.
+3. **Deployment is not gated on CI.** `deploy-hostinger.yml` triggers on push to `main` independently of `ci.yml`.
 4. **FTP deployment is not atomic and has no rollback** beyond re-running a previous build.
 5. **`connect-src 'self'`** will block every API call the moment the API is served from a different origin, unless `app/security-headers.mjs` is updated first and the deploy files regenerated.
 
@@ -201,6 +215,6 @@ These are the commands an operator or reviewer runs; all are real scripts in the
 | `docs/system/operations/environment-setup.md` | The full variable-by-variable reference. Read together with section 7 above; check it against `server/src/env.ts` where the two differ. |
 | `docs/system/operations/devops-guide.md` | Longer narrative of the build and run model; see `RUNBOOK_INDEX.md` §5 for its known drift. |
 | `docs/29_OPERATIONS_DEVOPS/OBSERVABILITY.md` | What can and cannot be seen once something is deployed. |
-| `deploy/staging/CONFIGURATION_CHECKLIST.md` | The operator sequence for the staging database and UAT secrets, including DEF-092's repair and the pre-flight checker. |
+| `deploy/stack/CONFIGURATION_CHECKLIST.md` | The operator sequence for the staging database and UAT secrets, including DEF-092's repair and the pre-flight checker. |
 | `docs/29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md` | The procedures that act on the mechanisms described here. |
 | `docs/19_SECURITY/TENANT_ISOLATION.md` | Why the two-role migration model is not optional. |

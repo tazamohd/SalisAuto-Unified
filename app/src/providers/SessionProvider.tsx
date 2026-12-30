@@ -23,13 +23,13 @@ import {
 } from '@/data/rbac'
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
 import { isOrganizationKind, type OrganizationKind } from '@/data/organization-kinds'
-import { API_URL, setAccessTokenProvider } from '@/data/repository'
+import { API_URL, request, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
-import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { owedStep, withPhoneSteps, withSecondFactor, type PasswordSignInResult, type PhoneSignInResult, type SignInResult } from './sign-in'
 import { exchangePasskeyForSession } from './passkey-sign-in'
 import type {
   AdoptSession,
@@ -38,7 +38,7 @@ import type {
   SessionUser,
   TokenResponse,
 } from './session-types'
-import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { clearSession as clearTabStorage, clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
  *  only as the fallback when the server returns a role this client does not
@@ -145,11 +145,15 @@ export type RegisterInput = {
    *  spare parts store or supplier. Omitted means garage. Not a role: every
    *  kind's first account is the `owner` of its own tenant. */
   organizationKind?: OrganizationKind
+  /** The business's commercial registration number, when it gives one. The
+   *  server only checks it is not already held; the claim is made when the
+   *  registration is submitted. */
+  crNumber?: string
 }
 
 export type RegisterResult =
   | { ok: true; role: RoleId; organizationKind: OrganizationKind }
-  | { ok: false; message: string; field?: string }
+  | { ok: false; message: string; field?: string; messages?: { en: string; ar: string } }
 
 export type SwitchRoleResult = { ok: true; role: RoleId } | { ok: false; message: string }
 
@@ -219,7 +223,7 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  signInWithPassword: (email: string, password: string, rememberMe?: boolean) => Promise<PasswordSignInResult>
   /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
    *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
    *  session it answers is adopted exactly as the password one is, and the
@@ -232,7 +236,9 @@ interface SessionValue {
   /** Send a login code through the server's configured SMS transport. */
   requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
-  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  signInWithPhone: (phone: string, code: string) => Promise<PhoneSignInResult>
+  /** Open the account in the organization picked from a phone code's list. */
+  choosePhoneOrganization: (choiceToken: string, orgId: string) => Promise<PasswordSignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -255,8 +261,9 @@ interface SessionValue {
    *  every ordinary session and in demo mode, where there is no server to be
    *  impersonated through. */
   impersonation: SessionImpersonation | null
-  /** Adopt the token pair `POST /platform/impersonation` returned, so this
-   *  browser *becomes* the impersonated session (OC-07).
+  /** Adopt a token pair the server answered with, exactly as every sign-in
+   *  does: the refresh token is stored or left to the cookie, the renewal timer
+   *  is armed from `expiresIn`, and `/auth/me` is re-read.
    *
    *  The same `adopt` every sign-in path uses, so the refresh token is stored
    *  or left to the cookie exactly as login does, the renewal timer is armed
@@ -269,6 +276,10 @@ interface SessionValue {
    *  sessions with different authorities sharing them is how a console ends up
    *  acting as the wrong one. Ending the impersonation returns them to login. */
   adoptImpersonation: AdoptSession
+  /** The same `adopt`, for the sign-in paths that hand back tokens outside
+   *  this provider: customer sign-up (`verify-otp` with `signIn`) and the
+   *  passkey and PIN sign-in on the login screen. */
+  adoptSession: AdoptSession
   /** The banner's one-click end — `POST /auth/impersonation/end`. On success
    *  the server has revoked every session in the impersonation's family, so
    *  this signs out locally too: the access token still in memory would keep
@@ -345,6 +356,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     renewTimer.current = null
     clearStored(REFRESH_KEY)
     clearStored(REFRESH_MODE_KEY)
+    /* A CR number carried from sign-up belongs to that account. Left behind, the
+     * next account in this tab would have it filled into its own registration. */
+    clearTabStorage(STORAGE_KEYS.pendingCrNumber)
     setUser(null)
     setGrants(null)
     setImpersonation(null)
@@ -500,15 +514,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void (async () => {
       try {
-        const response = await fetch(`${API_URL.replace(/\/$/, '')}/feature-flags`, {
-          headers: { accept: 'application/json', authorization: `Bearer ${token}` },
-          credentials: 'include',
-        })
-        if (cancelled || !response.ok) return
-        const body = (await response.json()) as { flags?: Record<string, boolean> }
-        setFlags(body.flags ?? null)
+        const body = await request<{ flags?: Record<string, boolean> } | null>(
+          `${API_URL.replace(/\/$/, '')}/feature-flags`,
+          { token },
+        )
+        if (cancelled) return
+        setFlags(body?.flags ?? null)
       } catch {
-        /* Unreachable server: keep the static sidebar. */
+        /* A refusal or an unreachable server: keep the static sidebar. */
       }
     })()
     return () => {
@@ -551,10 +564,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
-      /* `/login` answers 200 with a ticket and no tokens when a second factor
-       * is owed: no session exists yet, so nothing is adopted. */
-      const mfaToken = mfaTicketOf(result.body)
-      if (mfaToken) return { ok: false, message: 'A second factor is required.', code: 'second_factor', mfaToken }
+      /* A 200 that still owes a step has no tokens to adopt. */
+      const owed = owedStep(result.body)
+      if (owed) return owed
       const tokens = result.body as TokenResponse
       adopt(tokens)
       /* `isRoleId`: an unknown role is never treated as a known one. */
@@ -567,11 +579,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [adopt],
   )
   const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<PasswordSignInResult> => {
-      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+    async (email: string, password: string, rememberMe = false): Promise<PasswordSignInResult> => {
+      // A second factor keeps the "Remember me" choice on its ticket.
+      const body = { email, password, rememberMe }
+      const result = await exchangeForSession('/login', body, 'That email or password is not correct.')
       /* The password was right and the server owes a code: the ticket is this
-       * step's outcome, and the password exchange is the only one that reports it. */
-      return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+       * step's outcome, as it is for a phone code. */
+      return withSecondFactor(result)
     },
     [exchangeForSession],
   )
@@ -593,19 +607,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
-    async (phone: string, code: string): Promise<SignInResult> => {
+    async (phone: string, code: string): Promise<PhoneSignInResult> => {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
       }
-      return exchangeForSession(
-        '/verify-otp',
-        { destination, otp: code, purpose: 'login' },
-        'That phone number or code is not correct.',
-      )
+      /* One factor, like a password: an enrolled authenticator is still owed. */
+      const body = { destination, otp: code, purpose: 'login' }
+      return withPhoneSteps(await exchangeForSession('/verify-otp', body, 'That phone number or code is not correct.'))
     },
     [exchangeForSession],
   )
+  const choosePhoneOrganization = useCallback(async (choiceToken: string, orgId: string) =>
+    withSecondFactor(await exchangeForSession('/verify-otp/organization', { choiceToken, orgId }, 'That sign-in has expired. Request a new code.')), [exchangeForSession])
   const completeSso = useCallback((code: string, state: string) =>
     exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
@@ -791,7 +805,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(input),
       })
       if (!result.ok) {
-        const body = result.body as { error?: { message?: string; field?: string } } | null
+        const body = result.body as {
+          error?: { message?: string; field?: string; messages?: { en: string; ar: string } }
+        } | null
         return {
           ok: false,
           message:
@@ -799,6 +815,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               ? 'The server could not be reached.'
               : errorMessage(result.body, 'That registration was refused.'),
           field: body?.error?.field,
+          messages: body?.error?.messages,
         }
       }
       const tokens = result.body as TokenResponse & { organizationKind?: unknown }
@@ -874,8 +891,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       token: accessTokenRef.current,
     })
     if (!result.ok) {
-      const body = result.body as { error?: { message?: string } }
-      return { ok: false, message: body.error?.message ?? 'The impersonation could not be ended.' }
+      return { ok: false, message: errorMessage(result.body, 'The impersonation could not be ended.') }
     }
     clearSession('anonymous')
     return { ok: true }
@@ -919,6 +935,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       verifySecondFactor,
       requestPhoneSignInCode,
       signInWithPhone,
+      choosePhoneOrganization,
       completeSso,
       signOut,
       reportSessionInvalid,
@@ -933,6 +950,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       nav: navFor(role, undefined, grants ?? undefined, flags ?? undefined),
       impersonation,
       adoptImpersonation: adopt,
+      adoptSession: adopt,
       endImpersonation,
     }
   }, [
@@ -956,6 +974,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     verifySecondFactor,
     requestPhoneSignInCode,
     signInWithPhone,
+    choosePhoneOrganization,
     completeSso,
     signOut,
     reportSessionInvalid,

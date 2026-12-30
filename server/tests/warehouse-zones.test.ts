@@ -147,6 +147,7 @@ describe('the per-zone counts are derived from the parts assigned to the zone', 
       name: 'Cabin Filter (Nissan)',
       sku: 'CF-NS-900',
       priceHalalas: 7500,
+      costHalalas: 5000,
       openingStock: 10,
       zoneCode: 'ZZ9',
     })
@@ -159,6 +160,7 @@ describe('the per-zone counts are derived from the parts assigned to the zone', 
       name: 'Wiper Blade Pair',
       sku: 'WB-PR-311',
       priceHalalas: 6000,
+      costHalalas: 4000,
       openingStock: 24,
     })
     expect(created.statusCode, created.body).toBe(201)

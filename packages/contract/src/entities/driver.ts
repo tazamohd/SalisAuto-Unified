@@ -66,12 +66,14 @@ export const driverUpdate = driverCreate.partial()
 export type DriverCreate = z.infer<typeof driverCreate>
 export type DriverUpdate = z.infer<typeof driverUpdate>
 
+/** The licence and iqama fields are null for a reader who may not change
+ *  vehicles (`vehicles:e`): they are given only to the staff who keep them. */
 export const driverRow = appRow({
   name: z.string(),
-  licenceNumber: z.string(),
+  licenceNumber: z.string().nullable(),
   /** `YYYY-MM-DD` — the raw date, so a screen can compare it with today
    *  without parsing a display string. */
-  licenceExpiresOn: z.string(),
+  licenceExpiresOn: z.string().nullable(),
   /** Where the licence stands against today: `valid` inside its term and
    *  outside the warning window, `expiring` inside it, `expired` once the date
    *  has passed. Derived on read by `driverDerived`
@@ -80,7 +82,7 @@ export const driverRow = appRow({
    *  It is arithmetic on the date the workshop typed in. It is not a statement
    *  that the licence is genuine — that is a separate check with its own
    *  boundary (`docs/gov-access/REGISTER.md`, G-03). */
-  licenceState: z.enum(['valid', 'expiring', 'expired']),
+  licenceState: z.enum(['valid', 'expiring', 'expired']).nullable(),
   /** The days left, negative once the expiry date has passed. */
   licenceDaysRemaining: z.number().int().nullable(),
   iqamaNumber: z.string().nullable(),

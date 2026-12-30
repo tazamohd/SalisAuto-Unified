@@ -34,6 +34,28 @@ export function Money({
   )
 }
 
+/** A price the server may have withheld from the reader's role.
+ *
+ *  A withheld price arrives as `null`. It is said to be hidden, in words: a
+ *  zero would be a wrong price and a dash would read as no price at all.
+ *  `halalas` wins over `amount`, the display string older rows carry. */
+export function MaybeHiddenMoney({
+  halalas,
+  amount,
+  className,
+  bare,
+}: {
+  halalas?: number | null
+  amount?: string | null
+  className?: string
+  bare?: boolean
+}) {
+  const { t } = usePreferences()
+  const sar = halalas != null ? halalas / 100 : amount != null ? parseSar(amount) : null
+  if (sar === null) return <span className={cn(className, 'text-xs font-normal text-muted')}>{t('Hidden for your role')}</span>
+  return <Money sar={sar} bare={bare} className={className} />
+}
+
 /** Integer halalas → `1,546.75 SAR`, exactly.
  *
  *  Works on `bigint` so an amount past `Number.MAX_SAFE_INTEGER` (a fleet

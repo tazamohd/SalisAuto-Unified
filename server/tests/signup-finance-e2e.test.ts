@@ -101,7 +101,7 @@ describe('a fresh tenant, from sign-up to a paid invoice', () => {
     const customerId = customer.json()._id as string
 
     const vehicle = await call('POST', '/vehicles', {
-      plate: 'ABC 1234',
+      plate: 'ABJ 1234',
       makeModel: 'Toyota Camry 2022',
       customerId,
       ownerName: 'Khalid Al-Mutairi',
@@ -135,7 +135,7 @@ describe('a fresh tenant, from sign-up to a paid invoice', () => {
         customerName: 'Khalid Al-Mutairi',
         jobCardId,
         vehicleId,
-        dueDate: '2026-12-31',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change labour', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }],
       },
       { 'idempotency-key': idemKey('inv') },

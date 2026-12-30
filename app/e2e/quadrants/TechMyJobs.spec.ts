@@ -85,15 +85,15 @@ test.describe('TechMyJobs — phone', () => {
 
 // ── Board regions and phone chrome (acceptance review) ──
 test.describe('TechMyJobs — board regions', () => {
-  test('lists the technician’s jobs under «Next» and «Waiting», each card opening its job', async ({ browser }, info) => {
+  test('lists the technician’s jobs under «Up next», each row opening its job, and no empty «Waiting»', async ({ browser }, info) => {
     const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/technician-portal-my-jobs', 'technician')
     try {
-      const next = page.getByRole('region', { name: say(lang, 'Next') })
-      await expect(next.getByRole('heading', { level: 2, name: say(lang, 'Next') })).toBeVisible()
-      const card = next.getByRole('link').first()
+      const upNext = page.getByRole('region', { name: say(lang, 'Up next') })
+      await expect(upNext.getByRole('heading', { level: 2, name: say(lang, 'Up next') })).toBeVisible()
+      const card = upNext.getByRole('link').first()
       await expect(card).toHaveAttribute('href', /^\/technician-portal\/job-detail\?id=/)
-      const waiting = page.getByRole('region', { name: say(lang, 'Waiting') })
-      await expect(waiting.getByRole('heading', { level: 2, name: say(lang, 'Waiting') })).toBeVisible()
+      /* No demo job waits on somebody else, and the group is drawn only when one does. */
+      await expect(page.getByRole('region', { name: say(lang, 'Waiting') })).toHaveCount(0)
       await expectNoEndpointText(page)
     } finally {
       await context.close()

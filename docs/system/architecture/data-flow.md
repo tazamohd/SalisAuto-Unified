@@ -42,7 +42,8 @@ Screen Component
 ```
 Screen Component
   -> useCreate(key) / useUpdate(key) / useDelete(key)
-    -> Optimistic update: patch TanStack Query cache immediately
+    -> Optimistic update (update and delete): patch TanStack Query cache immediately
+       (a create waits: its row joins the lists once the server returns it)
     -> Call repository.create() / .update() / .delete()
       -> [Mock] Mutate fixture table in memory
       -> [HTTP] POST/PATCH/DELETE /api/v1/{path} with:

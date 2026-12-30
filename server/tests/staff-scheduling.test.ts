@@ -1,5 +1,5 @@
 /** Staff scheduling (BLK-013, pack U) — `staff_schedules` through the generic
- *  collection router, the writer in `src/staff-writers.ts`, and the database
+ *  collection router, the writer in `src/writers/staff-writers.ts`, and the database
  *  rules behind it (`drizzle/0040_staff_scheduling_reviews.sql`).
  *
  *  What is worth proving is the one rule with teeth — one employee's shifts
@@ -209,7 +209,7 @@ describe('branch scoping', () => {
   })
 })
 
-describe('overlap', () => {
+describe('overlap — checkShiftFree', () => {
   it('refuses an overlapping shift for the same employee on the same day, naming the clash', async () => {
     const owner = await token('owner')
     const first = await create(owner, { employeeId: mainEmployee, workDate: '2026-10-10', startMinute: 8 * 60, endMinute: 16 * 60 })

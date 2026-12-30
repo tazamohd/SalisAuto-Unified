@@ -98,20 +98,7 @@ git log --oneline --tags --decorate -10
 git log --format='%H %s' origin/main -10
 ```
 
-**Step 2.** Rollback via the hosting provider. Vercel is the production frontend host; GitHub Pages is a mirror that follows `main`.
-
-**GitHub Pages:**
-
-```bash
-# Checkout the last known good version
-git checkout LAST_GOOD_TAG
-
-# Rebuild
-cd app && npm ci && npm run build
-
-# Force push to gh-pages branch
-# (Or trigger the deploy-pages workflow manually with the good tag)
-```
+**Step 2.** Rollback via the hosting provider. Vercel is the only frontend host.
 
 **Vercel:**
 

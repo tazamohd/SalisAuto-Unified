@@ -106,7 +106,7 @@ All server data flows through TanStack Query hooks defined in `useCollection.ts`
 | `useCollection(key)`  | List rows with search/sort/filter |
 | `usePagedCollection`  | Same, keeping pagination envelope |
 | `useEntity(key, id)`  | Single record by ULID or code     |
-| `useCreate(key)`      | Optimistic create with rollback   |
+| `useCreate(key)`      | Create, listed once the server answers |
 | `useUpdate(key)`      | Optimistic update + version check |
 | `useDelete(key)`      | Optimistic delete with rollback   |
 | `useBulk(key)`        | Bulk update/delete                |
@@ -181,7 +181,7 @@ cd app && npm run dev    # Vite dev server with HMR
 cd app && npm run build  # tsc -b && vite build
 ```
 
-Vite produces hashed chunks with code splitting at the route level. The `VITE_BASE_PATH` env var sets the base URL for the GitHub Pages mirror; Vercel, the production host, serves from `/`.
+Vite produces hashed chunks with code splitting at the route level. The `VITE_BASE_PATH` env var sets the base URL when the app is served under a sub-path; Vercel, the production host, serves from `/`.
 
 ### 6.3 Key Dependencies
 

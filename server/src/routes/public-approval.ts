@@ -6,10 +6,12 @@
  *  hash lives in `approval_links.token_hash`, and every endpoint below
  *  validates it against the row before doing anything else.
  *
- *  Four endpoints, all keyed by `:token`:
+ *  The endpoints, all keyed by `:token`:
  *
  *  - `GET  /public/estimates/:token`             — load the estimate, lines,
  *      customer, vehicle, advisor and the link's expiry, for the page to render.
+ *  - `GET  /public/estimates/:token/photos/:photoId` — one inspection photo
+ *      behind a line, while the link is open.
  *  - `POST /public/estimates/:token/request-otp` — send a one-time code to the
  *      customer's phone on file.
  *  - `POST /public/estimates/:token/verify-otp` — verify `{ challengeId, code }`,
@@ -43,20 +45,20 @@
  *  never log anyone in.
  *
  *  Cross-tenant lookups are not a violation here: the lookup is by SHA-256 of
- *  the customer's token, which is 256 bits of entropy. The RLS policy on
+ *  the customer's token, about 130 bits of entropy. The RLS policy on
  *  `approval_links` (0014) opens the table to `app_scope() = 'external'`
  *  precisely for this read. Everything past the lookup runs under the
  *  link's own tenant context, so a verified link cannot read or write any
  *  other tenant's data.
+ *
+ *  The rules live in `modules/public-approval/public-approval.service.ts`
+ *  and the queries in its repository; this file is HTTP only.
  */
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
-import { writeAudit } from '../audit/audit'
-import { approvalLinks, customers, declinedJobs, estimateLines, estimates, users, vehicles } from '../db/schema'
-import { applyTenantContext, systemPrincipal, withTenant } from '../db/tenant'
+import { withTenant } from '../db/tenant'
 import { settleFindingsForLines } from '../services/finding-review'
-import type { Principal, Tx } from '../db/tenant'
-import { badRequest, notFound, ruleViolated } from '../http/errors'
+import { badRequest } from '../http/errors'
 import { metaOf } from '../http/context'
 import {
   assertCanDeliver,
@@ -66,56 +68,27 @@ import {
   verifyBoundChallengeOnAuthPlane,
   reportCodeUsed,
 } from '../auth/otp'
-import {
-  LinkExpired,
-  LinkNotFound,
-  LinkUsed,
-  LinkVersionStale,
-  assertVersionCurrent,
-  consume,
-  loadByToken,
-  loadLinkRow,
-  publicPrincipal,
-} from '../services/approval-link-service'
-import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
-import { approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { ulid } from 'ulid'
+import { publicPrincipal } from '../services/approval-link-service'
+import { approvalLinkOtpRequest, approvalLinkQuote, approvalLinkSign, ulid as ulidSchema } from '@salis/contract'
 import type { Database } from '../db/client'
+import type { MediaStore } from '../storage/media'
+import * as publicApproval from '../modules/public-approval/public-approval.service'
+import { lastThree } from '../modules/public-approval/public-approval.service'
 
 export interface PublicApprovalRouteDeps {
   db: Database
-}
-
-/** A pseudo-principal for the cross-tenant link lookup. The token-hash query
- *  has to find the row before the orgId is known, and `withAuthPlane` is
- *  off-limits outside `src/auth/**` (`isolation-plane.test.ts`). This
- *  principal carries `scope: 'external'`, which the RLS policy on
- *  `approval_links` opens to all rows for the hash-lookup alone. Once the
- *  orgId is known, all subsequent work runs under the link's own
- *  `publicPrincipal(orgId)`. */
-const lookupPrincipal: Principal = {
-  userId: 'public-approval-lookup',
-  orgId: '00000000000000000000000000',
-  branchId: null,
-  role: 'customer',
-  scope: 'external',
-  name: 'public approval lookup',
+  mediaStore: MediaStore
 }
 
 const tokenParam = z.object({ token: z.string().min(16).max(256) })
+const photoParams = tokenParam.extend({ photoId: ulidSchema })
 
 /** The challenge id from `/request-otp` is required: it is what binds the code
  *  to this estimate (DEF-004). A bare `{ code }` is a 400, never a fallback to
  *  "newest challenge for this phone". */
 const verifyOtpBody = z.object({ challengeId: ulidSchema, code: z.string().min(4).max(12) })
 
-function lastThree(phone: string): string {
-  const digits = phone.replace(/\s+/g, '')
-  return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
-}
-
-function unavailable(reply: import('fastify').FastifyReply, error: TransportUnavailable) {
+function unavailable(reply: FastifyReply, error: TransportUnavailable) {
   return reply.code(503).send({
     error: {
       code: 'external_dependency_unavailable',
@@ -125,73 +98,54 @@ function unavailable(reply: import('fastify').FastifyReply, error: TransportUnav
   })
 }
 
-function tooSoon(reply: import('fastify').FastifyReply, error: ResendTooSoon) {
+function tooSoon(reply: FastifyReply, error: ResendTooSoon) {
   reply.header('retry-after', String(error.retryAfterSeconds))
   return reply.code(429).send({
     error: { code: 'rate_limited', message: error.message, requestId: reply.request.id },
   })
 }
 
-async function loadAndContext(db: Database, token: string): Promise<
-  | { kind: 'ok'; orgId: string; link: Awaited<ReturnType<typeof loadByToken>> }
-  | { kind: 'not_found' }
-  | { kind: 'expired' }
-  | { kind: 'used' }
-  | { kind: 'stale'; boundVersion: number; currentVersion: number }
-> {
-  /* Two hops in one transaction, because they need different scopes.
-   *
-   * The first finds which org the token belongs to: `scope: 'external'` is
-   * what the RLS policy on `approval_links` opens for the hash lookup, and
-   * `approval_links` is the only table that grants it. The second checks the
-   * link against the live estimate, which is only visible once the context
-   * has moved to the link's own org — running it under the lookup scope
-   * reports every valid link as `LinkNotFound`.
-   *
-   * Both `set_config` calls are transaction-local, so the narrower context
-   * replaces the lookup one for the rest of the transaction and nothing
-   * afterwards runs cross-tenant. */
-  const result = await db.transaction(async (tx) => {
-    await applyTenantContext(tx as Tx, lookupPrincipal)
-    try {
-      const link = await loadLinkRow(tx, token)
-      await applyTenantContext(tx as Tx, publicPrincipal(link.orgId, link.branchId))
-      await assertVersionCurrent(tx, link)
-      return { kind: 'ok' as const, link }
-    } catch (error) {
-      if (error instanceof LinkNotFound) return { kind: 'not_found' as const }
-      if (error instanceof LinkExpired) return { kind: 'expired' as const }
-      if (error instanceof LinkUsed) return { kind: 'used' as const }
-      if (error instanceof LinkVersionStale) {
-        return {
-          kind: 'stale' as const,
-          boundVersion: error.boundVersion,
-          currentVersion: error.currentVersion,
-        }
-      }
-      throw error
-    }
-  })
-
-  if (result.kind !== 'ok') return result
-  return { kind: 'ok', orgId: result.link.orgId, link: result.link }
-}
-
 /** Renders a `LinkExpired` / `LinkUsed` / `LinkVersionStale` outcome as the
  *  matching HTTP status. The error codes match the taxonomy in
  *  `packages/contract/src/envelope.ts` — `link_expired` and `link_used` are
  *  both 410 Gone. */
-function sendLinkError(reply: import('fastify').FastifyReply, requestId: string, outcome: 'not_found' | 'expired' | 'used' | 'stale', detail?: { boundVersion?: number; currentVersion?: number }) {
-  if (outcome === 'not_found') return reply.code(404).send({ error: { code: 'not_found', message: 'No such approval link.', requestId } })
-  if (outcome === 'used') return reply.code(410).send({ error: { code: 'link_used', message: 'This approval link has already been used.', requestId } })
-  if (outcome === 'expired') return reply.code(410).send({ error: { code: 'link_expired', message: 'This approval link has expired.', requestId } })
-  return reply.code(410).send({
-    error: {
-      code: 'link_expired',
-      message: `This approval link is bound to estimate v${detail?.boundVersion} but the estimate is now v${detail?.currentVersion}. Ask the advisor to issue a fresh link.`,
-      requestId,
+type Refused = Exclude<publicApproval.LinkOutcome, { kind: 'ok' }>['kind']
+
+const LINK_REFUSALS: Record<Refused, { status: number; code: string; messages: { en: string; ar: string } }> = {
+  not_found: {
+    status: 404,
+    code: 'not_found',
+    messages: { en: 'No such approval link.', ar: 'رابط الموافقة هذا غير موجود.' },
+  },
+  used: {
+    status: 410,
+    code: 'link_used',
+    messages: {
+      en: 'This approval link has already been used. Ask the workshop for a new link to change your answer.',
+      ar: 'سبق استخدام رابط الموافقة هذا. اطلب من الورشة رابطًا جديدًا إذا أردت تغيير ردّك.',
     },
-  })
+  },
+  expired: {
+    status: 410,
+    code: 'link_expired',
+    messages: {
+      en: 'This approval link has expired. Ask the workshop for a new one.',
+      ar: 'انتهت صلاحية رابط الموافقة هذا. اطلب من الورشة رابطًا جديدًا.',
+    },
+  },
+  stale: {
+    status: 410,
+    code: 'link_expired',
+    messages: {
+      en: 'The estimate changed after this link was sent. Ask the workshop for a new link.',
+      ar: 'تغيّر عرض السعر بعد إرسال هذا الرابط. اطلب من الورشة رابطًا جديدًا.',
+    },
+  },
+}
+
+function sendLinkError(reply: FastifyReply, requestId: string, outcome: Refused) {
+  const { status, code, messages } = LINK_REFUSALS[outcome]
+  return reply.code(status).send({ error: { code, message: messages.en, messages, requestId } })
 }
 
 export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicApprovalRouteDeps): void {
@@ -212,35 +166,12 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       throw badRequest(issue?.message ?? 'Select at least one line.', 'acceptedLineIds')
     }
 
-    const found = await loadAndContext(deps.db, parsed.data.token)
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
-    return withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
-      const [est] = await tx
-        .select({ id: estimates.id, discountHalalas: estimates.discountHalalas })
-        .from(estimates)
-        .where(eq(estimates.id, found.link.estimateId))
-        .limit(1)
-      if (!est) throw notFound('Estimate')
-      const lines = await tx
-        .select({ id: estimateLines.id, qty: estimateLines.qty, unitPriceHalalas: estimateLines.unitPriceHalalas })
-        .from(estimateLines)
-        .where(and(eq(estimateLines.estimateId, est.id), isNull(estimateLines.deletedAt)))
-      const wanted = new Set(body.data.acceptedLineIds)
-      const kept = lines.filter((line) => wanted.has(line.id))
-      if (kept.length !== wanted.size) {
-        throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
-      }
-      const totals = computeInvoiceTotals(
-        kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
-        est.discountHalalas,
-      )
-      return {
-        subtotalHalalas: totals.subtotalHalalas,
-        taxHalalas: totals.taxHalalas,
-        totalHalalas: totals.totalHalalas,
-      }
-    })
+    return withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), (tx) =>
+      publicApproval.quote(tx, found.link.estimateId, body.data.acceptedLineIds),
+    )
   })
 
   /* ---------------------------------------------------------- GET estimate */
@@ -251,110 +182,34 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       throw badRequest('Expected a token in the URL.')
     }
 
-    const found = await loadAndContext(deps.db, parsed.data.token)
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     /* From here on, every read is under the link's own tenant context. */
     const principal = publicPrincipal(found.orgId, found.link.branchId)
-    return withTenant(deps.db, principal, async (tx) => {
-      const [est] = await tx
-        .select({
-          id: estimates.id,
-          code: estimates.code,
-          version: estimates.version,
-          status: estimates.status,
-          subtotalHalalas: estimates.subtotalHalalas,
-          taxHalalas: estimates.taxHalalas,
-          discountHalalas: estimates.discountHalalas,
-          totalHalalas: estimates.totalHalalas,
-          notes: estimates.notes,
-          validUntil: estimates.validUntil,
-          customerId: estimates.customerId,
-          customerName: estimates.customerName,
-          vehicleLabel: estimates.vehicleLabel,
-          vehicleId: estimates.vehicleId,
-        })
-        .from(estimates)
-        .where(sql`estimates.id = ${found.link.estimateId}`)
-        .limit(1)
-      if (!est) throw notFound('Estimate')
+    return withTenant(deps.db, principal, (tx) => publicApproval.approvalPage(tx, principal, found.link))
+  })
 
-      const lines = await tx
-        .select({
-          id: estimateLines.id,
-          description: estimateLines.description,
-          descriptionAr: estimateLines.descriptionAr,
-          kind: estimateLines.kind,
-          qty: estimateLines.qty,
-          unitPriceHalalas: estimateLines.unitPriceHalalas,
-          sort: estimateLines.sort,
-        })
-        .from(estimateLines)
-        .where(sql`${estimateLines.estimateId} = ${est.id} and ${estimateLines.deletedAt} is null`)
-        .orderBy(estimateLines.sort)
+  /* ------------------------------------------------- inspection photo */
 
-      /* `lineTotalHalalas` is `qty * unitPriceHalalas`, computed here so the
-       * browser never sums. Integer halalas, no rounding surprise. */
-      const linesWithTotals = lines.map((line) => ({
-        ...line,
-        lineTotalHalalas: line.qty * line.unitPriceHalalas,
-        urgency: undefined,
-        note: null,
-        noteAr: null,
-      }))
+  /** The bytes come through here rather than by a signed storage URL, so an
+   *  expired or used link stops them at once; `no-store` keeps no copy that
+   *  would outlive it. */
+  app.get('/public/estimates/:token/photos/:photoId', async (request, reply) => {
+    const parsed = photoParams.safeParse(request.params)
+    if (!parsed.success) throw badRequest('Expected a token and a photo id in the URL.')
 
-      const [customer] = est.customerId
-        ? await tx
-            .select({ name: customers.name, phone: customers.phone })
-            .from(customers)
-            .where(sql`${customers.id} = ${est.customerId} and ${customers.deletedAt} is null`)
-            .limit(1)
-        : [{ name: est.customerName, phone: null }]
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
+    if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
-      const [vehicle] = est.vehicleId
-        ? await tx
-            .select({ makeModel: vehicles.makeModel, plate: vehicles.plate })
-            .from(vehicles)
-            .where(sql`${vehicles.id} = ${est.vehicleId} and ${vehicles.deletedAt} is null`)
-            .limit(1)
-        : [{ makeModel: est.vehicleLabel, plate: null }]
-
-      const [advisor] = await tx
-        .select({ name: users.name })
-        .from(users)
-        .where(sql`${users.id} = ${found.link.createdBy ?? ''} and ${users.deletedAt} is null`)
-        .limit(1)
-
-      const expiresAt = found.link.expiresAt
-      const hoursLeft = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 3_600_000))
-
-      return {
-        estimate: {
-          id: est.id,
-          code: est.code,
-          version: est.version,
-          status: est.status,
-          subtotalHalalas: est.subtotalHalalas,
-          taxHalalas: est.taxHalalas,
-          discountHalalas: est.discountHalalas,
-          totalHalalas: est.totalHalalas,
-          notes: est.notes,
-          validUntil: est.validUntil ? est.validUntil.toISOString() : null,
-        },
-        customer: {
-          name: customer?.name ?? est.customerName,
-          phone: customer?.phone ?? null,
-        },
-        vehicle: {
-          label: vehicle?.makeModel ?? est.vehicleLabel,
-          plate: vehicle?.plate ?? null,
-        },
-        advisor: { name: advisor?.name ?? 'Service advisor' },
-        lines: linesWithTotals,
-        hoursLeft,
-        expiresAt: expiresAt.toISOString(),
-      }
-    })
+    const file = await withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), (tx) =>
+      publicApproval.photoFile(tx, found.link, parsed.data.photoId),
+    )
+    const stream = await deps.mediaStore.read(file.storageKey, found.orgId)
+    reply.header('content-type', file.mimeType)
+    reply.header('content-disposition', 'inline')
+    reply.header('cache-control', 'no-store')
+    return reply.send(stream)
   })
 
   /* ------------------------------------------------------- request OTP */
@@ -362,8 +217,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
   app.post('/public/estimates/:token/request-otp', async (request, reply) => {
     const parsed = tokenParam.safeParse(request.params)
     if (!parsed.success) throw badRequest('Expected a token in the URL.')
+    const body = approvalLinkOtpRequest.safeParse(request.body ?? {})
+    if (!body.success) throw badRequest(body.error.issues[0]?.message ?? 'Invalid body.', 'acceptedLineIds')
 
-    const found = await loadAndContext(deps.db, parsed.data.token)
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     try {
@@ -372,34 +229,24 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
        * never through this token-scoped tenant transaction. Checks first, so
        * a refused link never issues a code; audit last, after the send. */
       const principal = publicPrincipal(found.orgId, found.link.branchId)
-      const phone = await withTenant(deps.db, principal, (tx) => customerPhone(tx, found.link.estimateId))
-      if (!phone) {
-        throw badRequest(
-          'This estimate has no customer phone on record to send a code to.',
-          'customerId',
-        )
-      }
+      const { phone, approval } = await withTenant(deps.db, principal, async (tx) => ({
+        phone: await publicApproval.phoneToSendTo(tx, principal, found.link.estimateId),
+        approval: await publicApproval.codeText(tx, principal, found.link.estimateId, body.data.acceptedLineIds),
+      }))
       /* Bound to this estimate on the `approval` row channel (DEF-004), so
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
       /* Refuse before the row exists: a committed challenge starts the resend
-       * cooldown, so an unconfigured transport must not leave one behind. */
-      assertCanDeliver(app.auth.transport, 'sms')
+       * cooldown, so a refusal known in advance must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms', phone)
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId } },
         app.auth.config,
       )
-      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval', approval })
       await withTenant(deps.db, principal, (tx) =>
-        writeAudit(tx, {
-          actor: principal,
-          action: 'command',
-          entity: 'approval_link',
-          entityId: found.link.id,
-          after: { command: 'request_otp', channel: 'sms', destination: lastThree(phone) },
-          ...metaOf(request),
-        }),
+        publicApproval.recordOtpRequested(tx, principal, found.link.id, phone, metaOf(request)),
       )
       reply.code(202)
       return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: lastThree(phone) }
@@ -420,7 +267,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       throw badRequest('Expected { challengeId, code }.', String(body.error.issues[0]?.path[0] ?? 'code'))
     }
 
-    const found = await loadAndContext(deps.db, parsed.data.token)
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     /* Checks under the token's scope, the bound challenge on the auth plane
@@ -428,8 +275,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
      * consumed whatever happens to the link write below), then the link write
      * back under the token's scope. */
     const principal = publicPrincipal(found.orgId, found.link.branchId)
-    const phone = await withTenant(deps.db, principal, (tx) => customerPhone(tx, found.link.estimateId))
-    if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
+    const phone = await withTenant(deps.db, principal, (tx) => publicApproval.phoneToVerify(tx, principal, found.link.estimateId))
 
     const verdict = await verifyBoundChallengeOnAuthPlane(
       deps.db,
@@ -452,14 +298,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       }
     }
     /* Stash the verified challenge on the link so `/sign` can prove it ran
-     * the OTP step. The challenge row is already marked `verified_at`. */
-    return withTenant(deps.db, principal, async (tx) => {
-      await tx
-        .update(approvalLinks)
-        .set({ signatureChallengeId: verdict.challengeId, updatedBy: null })
-        .where(eq(approvalLinks.id, found.link.id))
-      return { verified: true as const, challengeId: verdict.challengeId }
-    })
+     * the OTP step (the service's `recordVerifiedChallenge`). */
+    return withTenant(deps.db, principal, (tx) =>
+      publicApproval.recordVerifiedChallenge(tx, found.link.id, verdict.challengeId),
+    )
   })
 
   /* --------------------------------------------------------------- /sign */
@@ -473,312 +315,42 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       throw badRequest(issue?.message ?? 'Invalid body.', issue?.path.join('.'))
     }
 
-    const found = await loadAndContext(deps.db, parsed.data.token)
-    if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
+    /* The same answer sent twice — a double press, or a retry after the
+     * response was lost — gets the first one's result back; a different answer
+     * on a spent link is refused. */
+    const refuse = async (kind: Refused) => {
+      const recorded = kind === 'used' ? await publicApproval.recordedAnswer(deps.db, parsed.data.token, body.data) : null
+      return recorded ?? sendLinkError(reply, request.id, kind)
+    }
+
+    const found = await publicApproval.openLink(deps.db, parsed.data.token)
+    if (found.kind !== 'ok') return refuse(found.kind)
 
     const principal = publicPrincipal(found.orgId, found.link.branchId)
 
-    return withTenant(deps.db, principal, async (tx) => {
-      /* Refresh the link under the tenant context so the `consume` call sees
-       * it through RLS. */
-      const link = await loadByToken(tx, parsed.data.token)
-      if (link.signatureChallengeId !== body.data.challengeId) {
-        throw badRequest('The one-time code has not been verified for this link.', 'challengeId')
-      }
-
-      /* The estimate, locked, and its live lines — read before `consume` so a
-       * bad line selection refuses without burning the link. (Everything is
-       * one transaction either way; this just keeps the order honest.) */
-      const [est] = await tx
-        .select()
-        .from(estimates)
-        .where(eq(estimates.id, link.estimateId))
-        .limit(1)
-        .for('update')
-      if (!est) throw notFound('Estimate')
-
-      const lines = await tx
-        .select()
-        .from(estimateLines)
-        .where(and(eq(estimateLines.estimateId, est.id), isNull(estimateLines.deletedAt)))
-        .orderBy(estimateLines.sort)
-
-      /* The accepted scope. Omitted = every line (the contract's "approve
-       * all"). Given, it must name at least one line, and only lines of this
-       * estimate: an id from another estimate — or another tenant — is a 400,
-       * never silently ignored, because the evidence row would otherwise record
-       * a selection that does not match what proceeds. */
-      let acceptedLineIds: string[] | null = null
-      let declinedLines: typeof lines = []
-      if (body.data.action === 'approve') {
-        /* Server-side freshness (F-029). An estimate the shop already approved
-         * or that was rejected is past the customer's say. */
-        if (est.status === 'approved') throw ruleViolated('This estimate is already approved.')
-        if (est.status === 'rejected') throw ruleViolated('This estimate was rejected.')
-        if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
-          throw ruleViolated('This estimate has expired and cannot be approved.')
-        }
-        if (body.data.acceptedLineIds !== undefined) {
-          const wanted = [...new Set(body.data.acceptedLineIds)]
-          if (wanted.length === 0) {
-            throw badRequest('Select at least one line to approve, or decline the estimate.', 'acceptedLineIds')
-          }
-          const onEstimate = new Set(lines.map((line) => line.id))
-          if (wanted.some((lineId) => !onEstimate.has(lineId))) {
-            throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
-          }
-          acceptedLineIds = wanted
-          const keep = new Set(wanted)
-          declinedLines = lines.filter((line) => !keep.has(line.id))
-        }
-      }
-
-      /* `consume` flips `used_at` and writes the evidence row in the same
-       * transaction as the estimate mutation below — atomic by construction. */
-      const consumed = await consume(tx, link, {
-        action: body.data.action,
-        signatureShape: body.data.signatureShape,
-        signatureSvgPath: body.data.signatureShape === 'drawn' ? body.data.signatureSvgPath ?? null : null,
-        fullName: body.data.signatureShape === 'typed' ? body.data.fullName ?? null : null,
-        acceptedLineIds,
-        reason: body.data.reason ?? null,
-        ip: request.ip,
-        userAgent: request.headers['user-agent'] ?? null,
-        challengeId: body.data.challengeId,
-        actorUserId: null,
-      })
-
-      const before = { status: est.status, totalHalalas: est.totalHalalas }
-      let after: { status: string; totalHalalas: number; customerSignedAt?: string; declinedLineIds?: string[] } = {
-        ...before,
-      }
-
-      if (body.data.action === 'approve') {
-        /* Customer acceptance, not staff approval. `status`, `approvedBy` and
-         * `approvedAt` are left alone: the internal approval stays the
-         * separate `POST /estimates/:id/approve`, with its permission, SAR
-         * ceiling and segregation-of-duties checks, and invoicing still waits
-         * for it. The acceptance lands in the same signature columns the
-         * signed-in OTP path writes (DF-007). */
-        const signedAt = new Date()
-        const patch: Partial<typeof estimates.$inferInsert> = {
-          customerSignedAt: signedAt,
-          customerSignatureChannel: 'sms',
-          customerSignatureChallengeId: body.data.challengeId,
-          updatedBy: link.createdBy,
-        }
-
-        if (declinedLines.length > 0) {
-          /* The deselected lines, recorded the way a staff per-line decline is
-           * (`declined_jobs`), skipping any line already tracked as declined. */
-          const declinedIds = declinedLines.map((line) => line.id)
-          const tracked = await tx
-            .select({ estimateLineId: declinedJobs.estimateLineId })
-            .from(declinedJobs)
-            .where(
-              and(
-                eq(declinedJobs.status, 'declined'),
-                isNull(declinedJobs.deletedAt),
-                inArray(declinedJobs.estimateLineId, declinedIds),
-              ),
-            )
-          const alreadyTracked = new Set(tracked.map((row) => row.estimateLineId))
-          for (const line of declinedLines) {
-            if (alreadyTracked.has(line.id)) continue
-            const declinedId = ulid()
-            const row = {
-              id: declinedId,
-              orgId: est.orgId,
-              branchId: est.branchId,
-              estimateId: est.id,
-              estimateLineId: line.id,
-              jobCardId: est.jobCardId ?? null,
-              customerId: est.customerId ?? null,
-              customerName: est.customerName,
-              vehicleId: est.vehicleId ?? null,
-              vehicleLabel: est.vehicleLabel,
-              advisorId: link.createdBy,
-              description: line.description,
-              reasonCategory: 'other',
-              reasonNotes: 'Deselected by the customer on the approval link.',
-              safetySeverity: 'monitor',
-              valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
-              status: 'declined',
-              createdBy: null,
-              updatedBy: null,
-            }
-            await tx.insert(declinedJobs).values(row)
-            await writeAudit(tx, {
+    try {
+      return await withTenant(deps.db, principal, (tx) =>
+        publicApproval.sign(
+          tx,
+          principal,
+          parsed.data.token,
+          body.data,
+          (tx, lines) =>
+            settleFindingsForLines(tx, {
+              acceptedLineIds: lines.acceptedLineIds,
+              declinedLineIds: lines.declinedLineIds,
+              source: 'approval_link',
               actor: principal,
-              action: 'decline',
-              entity: 'declined_job',
-              entityId: declinedId,
-              after: row,
-              reason: 'customer_deselected_line',
-              ...metaOf(request),
-            })
-          }
-
-          /* Retire the declined lines from the estimate (soft delete — the row
-           * stays for the record, and `declined_jobs` carries the follow-up)
-           * and recompute the totals from what is left, by the same function
-           * the estimate editor and the invoice use. The staff approval is
-           * then judged against the accepted total, and the invoice's
-           * lines-vs-total check agrees with it. */
-          await tx
-            .update(estimateLines)
-            .set({ deletedAt: new Date(), updatedBy: link.createdBy })
-            .where(and(eq(estimateLines.estimateId, est.id), inArray(estimateLines.id, declinedIds)))
-          const kept = lines.filter((line) => !declinedIds.includes(line.id))
-          Object.assign(
-            patch,
-            computeInvoiceTotals(
-              kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
-              est.discountHalalas,
-            ),
-          )
-          after.declinedLineIds = declinedIds
-        }
-
-        const [updated] = await tx
-          .update(estimates)
-          .set(patch)
-          .where(eq(estimates.id, est.id))
-          .returning({ status: estimates.status, totalHalalas: estimates.totalHalalas })
-        if (!updated) throw notFound('Estimate')
-        after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
-        /* No automatic move here: a link is only issued on an estimate the
-         * shop has not approved yet, and the shop's approval moves the version
-         * the link is bound to, so a link signature always comes first. The
-         * move to repair happens on the shop's approval (`estimates.ts`). */
-      } else if (body.data.action === 'reject') {
-        const [updated] = await tx
-          .update(estimates)
-          .set({ status: 'rejected', updatedBy: link.createdBy })
-          .where(eq(estimates.id, est.id))
-          .returning({ status: estimates.status })
-        if (!updated) throw notFound('Estimate')
-
-        /* A whole-estimate rejection declines every live line, exactly like
-         * `POST /estimates/:id/reject`: one `declined_jobs` row per line under
-         * the customer's chosen reason code, skipping lines already tracked. */
-        const lineIds = lines.map((line) => line.id)
-        const tracked = await tx
-          .select({ estimateLineId: declinedJobs.estimateLineId })
-          .from(declinedJobs)
-          .where(
-            and(
-              eq(declinedJobs.status, 'declined'),
-              isNull(declinedJobs.deletedAt),
-              inArray(declinedJobs.estimateLineId, lineIds),
-            ),
-          )
-        const alreadyTracked = new Set(tracked.map((row) => row.estimateLineId))
-        for (const line of lines) {
-          if (alreadyTracked.has(line.id)) continue
-          const declinedId = ulid()
-          const row = {
-            id: declinedId,
-            orgId: est.orgId,
-            branchId: est.branchId,
-            estimateId: est.id,
-            estimateLineId: line.id,
-            jobCardId: est.jobCardId ?? null,
-            customerId: est.customerId ?? null,
-            customerName: est.customerName,
-            vehicleId: est.vehicleId ?? null,
-            vehicleLabel: est.vehicleLabel,
-            advisorId: link.createdBy,
-            description: line.description,
-            reasonCategory: body.data.reasonCategory!,
-            reasonNotes: body.data.reason!,
-            safetySeverity: 'monitor',
-            valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
-            status: 'declined',
-            createdBy: null,
-            updatedBy: null,
-          }
-          await tx.insert(declinedJobs).values(row)
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'decline',
-            entity: 'declined_job',
-            entityId: declinedId,
-            after: row,
-            reason: 'customer_rejected_estimate',
-            ...metaOf(request),
-          })
-        }
-
-        after = { status: updated.status, totalHalalas: est.totalHalalas }
-      } else {
-        /* `request_changes` keeps the estimate open (`sent`) so the advisor
-         * can revise; the evidence row records what was requested. */
-        after = before
-      }
-
-      /* GL-06: carry the customer's answer onto the inspection findings an
-       * advisor released onto these lines. `inspection_findings` denies the
-       * `external` scope outright (its `r_external`), and widening that for a
-       * token holder would open the table to every external principal. So the
-       * one UPDATE runs under a branch-scoped system context for the link's
-       * own org and branch — the hand-off `notify/events.ts` uses — and the
-       * context returns to the link principal straight after. The set it can
-       * touch is fixed by the server: released findings on this estimate's
-       * own lines, nothing the request names. */
-      if (body.data.action !== 'request_changes') {
-        const acceptedIds =
-          body.data.action === 'approve'
-            ? lines.filter((line) => !declinedLines.some((d) => d.id === line.id)).map((line) => line.id)
-            : []
-        const declinedIds = body.data.action === 'approve' ? declinedLines.map((line) => line.id) : lines.map((line) => line.id)
-        await applyTenantContext(tx, {
-          ...systemPrincipal(est.orgId, 'public-approval'),
-          branchId: link.branchId,
-          scope: 'branch',
-        })
-        await settleFindingsForLines(tx, {
-          acceptedLineIds: acceptedIds,
-          declinedLineIds: declinedIds,
-          source: 'approval_link',
-          actor: principal,
-          decidedBy: null,
-          request,
-        })
-        await applyTenantContext(tx, principal)
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: body.data.action === 'approve' ? 'approve' : body.data.action === 'reject' ? 'reject' : 'command',
-        entity: 'estimate',
-        entityId: est.id,
-        before,
-        after,
-        reason: body.data.reason ?? (body.data.action === 'approve' ? 'customer_link_signature' : null),
-        ...metaOf(request),
-      })
-
-      return {
-        action: body.data.action,
-        /* Named so a client cannot mistake the customer's acceptance for the
-         * shop's approval: on `approve` this is still `sent` (or whatever the
-         * estimate was), never `approved`. */
-        estimateStatus: after.status,
-        /* The total of what the customer accepted, after any deselection. */
-        totalHalalas: after.totalHalalas,
-        evidenceId: consumed.evidenceId,
-      }
-    })
+              decidedBy: null,
+              request,
+            }),
+          metaOf(request),
+        ),
+      )
+    } catch (error) {
+      const refusal = publicApproval.linkRefusal(error)
+      if (refusal) return refuse(refusal.kind)
+      throw error
+    }
   })
-}
-
-async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
-  const [row] = await tx
-    .select({ phone: customers.phone })
-    .from(customers)
-    .innerJoin(estimates, sql`${estimates.customerId} = ${customers.id}`)
-    .where(sql`${estimates.id} = ${estimateId} and ${customers.deletedAt} is null`)
-    .limit(1)
-  return row?.phone ?? null
 }

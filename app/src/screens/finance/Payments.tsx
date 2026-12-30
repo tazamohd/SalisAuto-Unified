@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -9,12 +9,17 @@ import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
-import { InvoiceRowActions } from './InvoiceActions'
+import { InvoiceRowActions, useInvoiceLifecycle } from './InvoiceActions'
 import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
 import { RegisterPaymentModal } from './RegisterPaymentModal'
+import { UnappliedCardPayments } from './UnappliedCardPayments'
 import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
-import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
+import { INVOICE_PAYABLE_STATUSES, PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney } from './money'
+import { invoiceIsLate } from './invoice-status'
+import { Sentence } from './sentence'
+import { financeReports } from '@/data/repository'
+import { useInvoicesSummary } from '../accounting/useFinanceReports'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -23,26 +28,37 @@ import { useCollection, type RowOf } from '@/data/useCollection'
 type Invoice = RowOf<'invoices'>
 type AccountPayment = RowOf<'accountPayments'>
 
+/** The two totals of a build with no API, added from its rows. A row that
+ *  carries its own balances is counted by them; a fixture row has a display
+ *  total and nothing else, so it counts in full on the side its status says. */
+function fixtureTotals(invoices: readonly Invoice[]): { owedHalalas: number; receivedHalalas: number } {
+  const totals = { owedHalalas: 0, receivedHalalas: 0 }
+  for (const invoice of invoices) {
+    const money = invoiceMoney(invoice)
+    const payable = (INVOICE_PAYABLE_STATUSES as readonly string[]).includes(invoice.status)
+    if (money.fromServer) totals.receivedHalalas += money.paidHalalas
+    else if (invoice.status === 'paid') totals.receivedHalalas += money.totalHalalas
+    if (payable) totals.owedHalalas += money.fromServer ? money.balanceHalalas : money.totalHalalas
+  }
+  return totals
+}
+
 /** Collections view: what's owed, what's been received, and the button that
  *  takes the money.
  *
- *  Both headline figures are sums of the server's per-invoice columns —
- *  `balanceHalalas` for what is outstanding, `paidHalalas` for what has been
- *  collected — added as integer halalas. Nothing here divides, applies a rate
- *  or rounds; the only division is the one that turns halalas into the SAR the
- *  formatter renders.
+ *  Both headline figures, and the part of the first that is late, are
+ *  `GET /invoices/summary`, the same read the invoice register and the
+ *  accountant's dashboard show. They used to be added up here from the rows in
+ *  the browser, which is one page of the register, and counted drafts and
+ *  credited invoices as money owed; so this screen and the others disagreed.
+ *  Lateness on a row is the server's too (`invoiceIsLate`), not the stored
+ *  status, which stays "unpaid" after the due date goes by.
  *
  *  Note this departs from the prototype's numbers, deliberately.
  *  `Payments.dc.html` shows "SAR 8,090" outstanding and "SAR 61,420" collected,
  *  but the five invoices it renders directly below total 9,065 unpaid and 1,005
  *  paid. Those headline figures were hardcoded and never reconciled against the
- *  data. A collections screen whose total contradicts the rows under it is
- *  worse than one showing an unfamiliar number.
- *
- *  The earlier rebuild summed the *whole invoice amount* into one bucket or the
- *  other by status, which counts a part-paid invoice entirely as outstanding
- *  and loses the money already received against it. With the API's paid and
- *  balance columns available, both figures are now exact. */
+ *  data. */
 export function Payments() {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -50,33 +66,16 @@ export function Payments() {
   const navigate = useNavigate()
   const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
   const [paying, setPaying] = useState<PayableInvoice | null>(null)
+  const lifecycle = useInvoiceLifecycle()
   const [registering, setRegistering] = useState(false)
   const canRegister = can('accounting', 'c')
 
-  const { outstandingHalalas, collectedHalalas, derived } = useMemo(() => {
-    let owed = 0
-    let received = 0
-    let fromServer = true
-    for (const invoice of invoices) {
-      const money = invoiceMoney(invoice)
-      if (!money.fromServer) fromServer = false
-      if (invoice.status === 'cancelled') {
-        /* A cancelled invoice is not receivable. Money already taken against
-         * one still counts as collected until it is refunded. */
-        received += money.paidHalalas
-        continue
-      }
-      if (money.fromServer) {
-        owed += money.balanceHalalas
-        received += money.paidHalalas
-      } else if (invoice.status === 'paid') {
-        received += money.totalHalalas
-      } else {
-        owed += money.totalHalalas
-      }
-    }
-    return { outstandingHalalas: owed, collectedHalalas: received, derived: !fromServer }
-  }, [invoices])
+  const summary = useInvoicesSummary({})
+  const live = financeReports !== null
+  const figure = (halalas: number | undefined) => (halalas === undefined ? '—' : formatSar(fromHalalas(halalas)))
+  const unread = live && summary.isError ? t('The invoice totals could not be read.') : undefined
+  const overdueHalalas = summary.data?.overdueHalalas ?? 0
+  const fixture = useMemo(() => fixtureTotals(invoices), [invoices])
 
   const columns: Column<Invoice>[] = [
     { header: 'Invoice', cell: (invoice) => invoice.id, code: true },
@@ -88,12 +87,13 @@ export function Payments() {
       ),
     },
     { header: 'Due Date', cell: (invoice) => invoice.due },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} /> },
+    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge status={invoice.status} late={invoiceIsLate(invoice)} /> },
     {
       header: 'Actions',
       cell: (invoice) => (
         <InvoiceRowActions
           invoice={invoice as unknown as PayableInvoice}
+          lifecycle={lifecycle}
           onRecordPayment={setPaying}
         />
       ),
@@ -104,14 +104,24 @@ export function Payments() {
     <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-6 sm:grid-cols-2'}>
       <StatCard
         label={t('Outstanding')}
-        value={formatSar(fromHalalas(outstandingHalalas))}
+        value={live ? figure(summary.data?.payableOutstandingHalalas) : figure(fixture.owedHalalas)}
         tone="warning"
-        note={derived ? t('Invoice totals — this build has no API to give balances.') : undefined}
+        note={
+          live
+            ? (unread ??
+              (overdueHalalas > 0 ? (
+                <Sentence
+                  template={t('{amount} of it overdue')}
+                  values={{ amount: <Money halalas={overdueHalalas} bare /> }}
+                />
+              ) : undefined))
+            : t('Invoice totals — this build has no API to give balances.')
+        }
       />
       <StatCard
         label={t('Collected')}
-        value={formatSar(fromHalalas(collectedHalalas))}
-        note={derived ? t('Paid invoices only — part payments need the API.') : undefined}
+        value={live ? figure(summary.data?.paidHalalas) : figure(fixture.receivedHalalas)}
+        note={live ? unread : t('Paid invoices only — part payments need the API.')}
       />
     </div>
   )
@@ -121,7 +131,7 @@ export function Payments() {
       <MobileCardHeader
         title={invoice.id}
         code
-        trailing={<InvoiceStatusBadge status={invoice.status} />}
+        trailing={<InvoiceStatusBadge status={invoice.status} late={invoiceIsLate(invoice)} />}
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>
       <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>
@@ -134,6 +144,7 @@ export function Payments() {
       <div className="border-t border-border pt-2.5">
         <InvoiceRowActions
           invoice={invoice as unknown as PayableInvoice}
+          lifecycle={lifecycle}
           onRecordPayment={setPaying}
           labelled
         />
@@ -167,6 +178,7 @@ export function Payments() {
           }
         />
 
+        <UnappliedCardPayments />
         {statCards}
 
         {error ? (
@@ -196,6 +208,7 @@ export function Payments() {
           />
         )}
 
+        {lifecycle.dialog}
         {paying ? (
           <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
         ) : null}
@@ -238,6 +251,7 @@ export function Payments() {
         }
       />
 
+      <UnappliedCardPayments />
       {statCards}
 
       {error ? (
@@ -267,6 +281,7 @@ export function Payments() {
         />
       )}
 
+      {lifecycle.dialog}
       {paying ? (
         <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
       ) : null}
@@ -351,8 +366,8 @@ function StatCard({
   value: string
   /** Outstanding money is orange — it's the number that needs chasing. */
   tone?: 'warning'
-  /** Said out loud when the figure is less exact than it looks. */
-  note?: string
+  /** What the figure leaves out, or the part of it that is late. */
+  note?: ReactNode
 }) {
   const { t } = usePreferences()
   return (

@@ -5,13 +5,13 @@
  *  through two people who are not the technician:
  *
  *    requested ──approve──▶ approved ──issue──▶ issued
- *        └──────decline──▶ declined
+ *        └──────decline──▶ declined ◀──decline──┘ (until it is issued)
  *
  *  - **The approver** is whoever holds a role the organization lists under
- *    `inventory.partRequestApproverRoles` (D-096). Unset, nobody can approve —
- *    the catalog carries no default, so the route says the decision is open
- *    rather than picking an approver on the organization's behalf. The person
- *    who raised a request can never decide it, whatever their role.
+ *    `inventory.partRequestApproverRoles` (D-096). A new organization starts
+ *    with owner, manager and storekeeper (`parts`) and may change the list.
+ *    Unset, nobody can approve and the route says the decision is open. The
+ *    person who raised a request can never decide it, whatever their role.
  *  - **The storekeeper** issues an approved request through the inventory
  *    ledger (`inventory:e`): the issue is an `out` movement against the part,
  *    under the same row lock, stock rule and segregation-of-duties check as
@@ -27,14 +27,17 @@ import { roleId } from '../rbac'
 export const jobPartRequestStatus = z.enum(['requested', 'approved', 'declined', 'issued'])
 export type JobPartRequestStatus = z.infer<typeof jobPartRequestStatus>
 
-/** The request lifecycle. Every move is a named action with its own controls —
+/** The request lifecycle. An approved request can still be declined while its
+ *  part is on the shelf: the part may have left the catalogue, or the wording
+ *  may name another part than the SKU, and without this it could be neither
+ *  issued nor closed. Every move is a named action with its own controls —
  *  the approver's role and independence, the storekeeper's stock movement —
  *  so nothing here is reachable by a plain edit. */
 export const JOB_PART_REQUEST_STATUS_TRANSITIONS: Readonly<
   Record<JobPartRequestStatus, readonly JobPartRequestStatus[]>
 > = {
   requested: ['approved', 'declined'],
-  approved: ['issued'],
+  approved: ['issued', 'declined'],
   declined: [],
   issued: [],
 }
@@ -79,6 +82,7 @@ export const jobPartRequestIssue = z
  *  out: a customer or supplier deciding a workshop's stock issue is not a
  *  configuration, it is a breach. */
 export const partRequestApproverRole = roleId.exclude(['customer', 'supplier'])
+export type PartRequestApproverRole = z.infer<typeof partRequestApproverRole>
 
 /** The org-decision key that names the approver roles (D-096). */
 export const PART_REQUEST_APPROVER_ROLES_KEY = 'inventory.partRequestApproverRoles' as const
@@ -95,6 +99,9 @@ export const jobPartRequestRow = z.object({
   requestedBy: z.string(),
   description: z.string(),
   partSku: z.string().nullable(),
+  /** The catalogue part the technician picked; null when they picked none, or
+   *  when the request is older than the record of it. */
+  partId: z.string().nullable(),
   qty: z.number().int(),
   reason: z.string(),
   decidedBy: z.string().nullable(),
@@ -106,3 +113,19 @@ export const jobPartRequestRow = z.object({
   createdAt: z.string().nullable(),
 })
 export type JobPartRequestRow = z.infer<typeof jobPartRequestRow>
+
+/** One part issued to a job (`GET /jobs/:id/issued-parts`): the request, and
+ *  how many of its units no approved estimate line covers. Zero means the
+ *  quote covers it; anything above it may go unbilled. No price. */
+export const issuedPartRow = jobPartRequestRow.extend({ notOnEstimateQty: z.number().nonnegative() })
+export type IssuedPartRow = z.infer<typeof issuedPartRow>
+
+/** What an approver or a storekeeper should know before acting on an open
+ *  request. Warnings only: neither refuses the action. */
+export const jobPartRequestWarnings = z.object({
+  /** The job has no approved estimate, so the part may never be billed. */
+  noApprovedEstimate: z.boolean(),
+  /** Codes of the job's other open or issued requests for the same SKU. */
+  duplicateCodes: z.array(z.string()),
+})
+export type JobPartRequestWarnings = z.infer<typeof jobPartRequestWarnings>

@@ -33,7 +33,7 @@ import { isoDate, ulid } from '../primitives'
 import { appRow } from './common'
 
 /** What the document is attached to. A vehicle today; a driver from MM-01. */
-export const expirySubjectKind = z.enum(['vehicle', 'driver'])
+export const expirySubjectKind = z.enum(['vehicle', 'driver', 'certificate'])
 export type ExpirySubjectKind = z.infer<typeof expirySubjectKind>
 
 /** The document kinds this system tracks. The vehicle three are recorded here;
@@ -45,6 +45,8 @@ export const expiryDocumentKind = z.enum([
   'periodic_inspection',
   'driving_licence',
   'iqama',
+  /* A staff certificate HR recorded; its subject is the certificate itself. */
+  'certificate',
 ])
 export type ExpiryDocumentKind = z.infer<typeof expiryDocumentKind>
 
@@ -147,6 +149,13 @@ export interface ExpiringItem {
   documentId: string
   /** `YYYY-MM-DD`. */
   expiryDate: string
+  /** The item's own reminder lead times, when it has them (a certificate
+   *  type's reminder). Omitted, the tenant's configured list applies. */
+  leadTimes?: readonly number[]
+  /** Alert once for this date: any threshold already fired silences the rest. */
+  once?: boolean
+  /** The branch the alert belongs to; omitted means organization-wide. */
+  branchId?: string | null
 }
 
 /** An alert the engine is about to raise, before it is given an id. */
@@ -192,9 +201,10 @@ export function planExpiryAlerts(input: {
   for (const item of input.items) {
     const daysLeft = daysUntilExpiry(item.expiryDate, input.today)
     const key = expiryFiredKey(item)
+    if (item.once && fired.has(key)) continue
     const pending = pendingThresholds({
       daysLeft,
-      leadTimes: input.leadTimes,
+      leadTimes: item.leadTimes ?? input.leadTimes,
       fired: fired.get(key) ?? [],
     })
     for (const thresholdDays of pending) {
@@ -295,6 +305,11 @@ export const vehicleDocumentRow = appRow({
   daysLeft: z.number().int(),
   severity: expirySeverity,
   expired: z.boolean(),
+  /** When a text about this paper was last sent to the owner (BOARD-014), as
+   *  accepted by the messaging provider. Null when none was. */
+  lastRemindedAt: z.string().nullable(),
+  /** What a reminder about it says, in Arabic and then English. */
+  reminderText: z.string(),
 })
 
 export type VehicleDocumentRow = z.infer<typeof vehicleDocumentRow>

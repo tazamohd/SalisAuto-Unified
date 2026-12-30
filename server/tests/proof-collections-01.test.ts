@@ -66,7 +66,7 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
+/** Columns under a per-org unique index (src/db/schema/) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
 const UNIQUE_FIELDS = new Set([
@@ -421,7 +421,7 @@ describe('collection proof: fleets', () => {
 })
 
 const jobsBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"customerName":"Proof-004","vehicleLabel":"Proof-005","service":"maintenance","status":"pending","stage":"checkin","priority":"medium"})
+  const v: Record<string, unknown> = withParents({"customerName":"Proof-004","vehicleLabel":"Proof-005","vehiclePlate":"ABJ 5","service":"maintenance","status":"pending","stage":"checkin","priority":"medium"})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'

@@ -1,6 +1,7 @@
 import { RepositoryError, type EntityMeta } from './types'
 import type { ObdReadingRow } from './rows'
-import { accessToken, apiUrl, request, type ErrorBody } from './http'
+import type { InspectionMeasurement } from './rows-inspection'
+import { errorWording, accessToken, apiUrl, request, type ErrorBody } from './http'
 import type {
   AgingQuery,
   AgingReport,
@@ -8,76 +9,14 @@ import type {
   GeneralLedgerQuery,
   PartnerLedgerQuery,
   PartnerLedgerReport,
+  ReviewSummary,
   TrialBalancePeriod,
   TrialBalancePeriodQuery,
 } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. Bespoke
- * live-only APIs: approvals, history, audit log, finance and CRM totals,
+ * live-only APIs: history, audit log, finance and CRM totals,
  * organization, integrations, customer approval, workshop analytics. */
-
-/* --------------------------------------------------------- approval queue */
-
-/** One pending decision in the unified queue, as `GET /approvals` presents it
- *  (F-029). Uniform across sources: a `kind` discriminates estimate /
- *  requisition / purchase order / insurance claim, but the fields a screen
- *  renders are the same. The row carries `amountHalalas` and `module` so the
- *  client's own `canApprove` reads honestly, plus the server's standing so the
- *  two cannot disagree, and `approvePath`/`rejectPath` so a mixed queue posts
- *  each decision to the endpoint that actually decides it. */
-export interface ApprovalItem extends EntityMeta {
-  kind: 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
-  module: string
-  entityId: string
-  reference: string
-  title: string
-  /** Whoever the document is with — customer, supplier, requester, policy. */
-  party: string
-  /** What it is about — vehicle, department. Empty where the source has none. */
-  subject: string
-  amountHalalas: number
-  amount: string
-  submittedBy: string | null
-  status: string
-  submittedAt: string
-  approvePath: string
-  /** Null where the source has no reject endpoint (a purchase order). */
-  rejectPath: string | null
-  approval: {
-    canApprove: boolean
-    ceilingHalalas: number | null
-    withinCeiling: boolean
-    isSubmitter: boolean
-  }
-}
-
-export interface ApprovalQueue {
-  rows: ApprovalItem[]
-  summary: {
-    count: number
-    pendingHalalas: number
-    byModule: Record<string, { count: number; totalHalalas: number }>
-    /** Beside `byModule`, because requisitions and purchase orders share the
-     *  `procurement` module and a badge per source needs them apart. */
-    byKind: Record<string, { count: number; totalHalalas: number }>
-  }
-}
-
-/** The unified approval queue the ApprovalInbox reads. Live only: it aggregates
- *  pending records across modules under the caller's scope, which the fixtures
- *  cannot reproduce without inventing an approval standing. */
-export interface ApprovalsApi {
-  list(): Promise<ApprovalQueue>
-}
-
-export function createApprovalsApi(baseUrl: string): ApprovalsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list() {
-      return request<ApprovalQueue>(`${root}/approvals`)
-    },
-  }
-}
 
 /* --------------------------------------------------------- audit history */
 
@@ -157,6 +96,8 @@ export interface AuditLogEntry {
 export interface AuditLogQuery {
   category?: 'auth' | 'data' | 'system'
   q?: string
+  /** Include the routine session renewals, which are left out by default. */
+  sessionRenewals?: boolean
   limit?: number
 }
 
@@ -168,7 +109,7 @@ export interface AuditLogApi {
   list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
   /** `GET /audit-log/export` as CSV text. Needs `audit:x`; the server records
    *  the export in the trail itself. */
-  exportCsv(query?: Pick<AuditLogQuery, 'category' | 'q'>): Promise<string>
+  exportCsv(query?: Omit<AuditLogQuery, 'limit'>): Promise<string>
 }
 
 export function createAuditLogApi(baseUrl: string): AuditLogApi {
@@ -178,6 +119,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       if (query.limit) url.searchParams.set('limit', String(query.limit))
       const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
       return entries
@@ -186,6 +128,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       const url = apiUrl(`${root}/audit-log/export`)
       if (query.category) url.searchParams.set('category', query.category)
       if (query.q) url.searchParams.set('q', query.q)
+      if (query.sessionRenewals) url.searchParams.set('sessionRenewals', 'true')
       /* Text, not JSON, so this cannot go through `request()`; the token and
        * the error envelope are handled the same way it would be. */
       const headers = new Headers({ accept: 'text/csv' })
@@ -201,7 +144,7 @@ export function createAuditLogApi(baseUrl: string): AuditLogApi {
       if (!response.ok) {
         let message = `Export failed with status ${response.status}.`
         try {
-          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+          message = errorWording((JSON.parse(text) as ErrorBody).error, message)
         } catch {
           /* Not an envelope; keep the status line. */
         }
@@ -222,18 +165,59 @@ export interface ReportRange {
   to?: string
 }
 
+/** Notes and cash of a period, each by its own date: a note by the day it was
+ *  issued, money by the day it was paid. In integer halalas. */
+export interface PeriodActivity {
+  creditNoteCount: number
+  creditNoteHalalas: number
+  debitNoteCount: number
+  debitNoteHalalas: number
+  /** Invoiced plus debit notes less credit notes. Not recognized revenue,
+   *  which only the ledger reports. */
+  netInvoicedHalalas: number
+  /** The three cash figures are null for a role that may not read payments. */
+  receivedHalalas: number | null
+  /** Money paid back, and payments that were cancelled. */
+  refundedHalalas: number | null
+  /** Received less refunded. */
+  collectedHalalas: number | null
+}
+
 /** The period totals `GET /invoices/summary` computes — what SalesReports and
  *  the invoice dashboards display. Every figure is integer halalas the server
  *  summed over the whole tenant scope, never a page the client added up. */
 export interface InvoiceSummary {
   range: { from: string | null; to: string | null }
+  /** The dated period's own notes and cash. Null when the request named no
+   *  dates or picked one status. `paidHalalas` below is different: everything
+   *  ever paid on the invoices issued in the period, whenever it was paid. */
+  period?: PeriodActivity | null
   count: number
   invoicedHalalas: number
   subtotalHalalas: number
+  /** VAT on the invoices alone. */
   vatHalalas: number
+  /** Output VAT as the VAT return nets it: plus debit notes, less credit
+   *  notes. Null when the request picked one status, which a note has not. */
+  outputVatHalalas?: number | null
   discountHalalas: number
   paidHalalas: number
   outstandingHalalas: number
+  /** Statuses listed in `byStatus` but not added into the totals above: with
+   *  no status filter, the ones that are not a sale (draft, pending clearance,
+   *  rejected, cancelled). Empty when a single status was asked for. */
+  excludedStatuses?: string[]
+  /** How many invoices still carry money owed — the payable statuses
+   *  (unpaid, partly paid, overdue). The headline above is what was *billed*;
+   *  this is what is still *owed*, and it is a different set. */
+  payableCount?: number
+  /** What those invoices still owe, in halalas. */
+  payableOutstandingHalalas?: number
+  /** How many of them are late, by the one shared overdue rule (the due date
+   *  has passed and the invoice can still be paid), on the organization's day. */
+  overdueCount?: number
+  /** What the late ones owe, in halalas. */
+  overdueHalalas?: number
   byStatus: {
     status: string
     count: number
@@ -429,30 +413,11 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
 
 /* ------------------------------------------------- customer feedback totals */
 
-/** One star and how many reviews gave it. Every star 1..5 is always present, so
- *  a star nobody gave reads zero rather than being missing from the chart. */
-export interface FeedbackStar {
-  rating: number
-  count: number
-}
-
-/** `GET /crm/reports/feedback-summary` — the review totals (§A10).
- *
- *  The rows themselves come from the `feedback` collection; only the counts and
- *  the mean live here, because the list caps `pageSize` at 200 and a mean taken
- *  over the page a screen happens to hold is not the workshop's mean.
- *
- *  `avgRatingTenths` is integer tenths, never a float, and `null` rather than 0
- *  when nothing has been reviewed — the same shape the technician leaderboard
- *  uses. `repliesTracked` is false: no reply, responder or replied-at column
- *  exists, so a response rate is not computable rather than zero. */
-export interface FeedbackSummary {
-  reviews: number
-  withComment: number
-  avgRatingTenths: number | null
-  distribution: readonly FeedbackStar[]
-  repliesTracked: boolean
-}
+/** `GET /crm/reports/feedback-summary` — the review totals (§A10): the counts,
+ *  the mean and the share of customers who rated, over the last 90 days.
+ *  They live on the server because a list holds one page, and a mean taken over
+ *  a page is not the workshop's mean. */
+export type FeedbackSummary = ReviewSummary
 
 /* ------------------------------------------------ staff productivity totals */
 
@@ -642,6 +607,10 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
  *  authorising the spend. */
 export interface EstimateCustomerSignBody {
   challengeId: string
+  /** The version and total the customer was shown. The server refuses (409
+   *  `version_conflict`) once the estimate has moved on. */
+  version: number
+  totalHalalas: number
   signatureShape: 'drawn' | 'typed'
   signatureSvgPath?: string
   fullName?: string
@@ -678,10 +647,21 @@ export interface ApprovalLinkIssued {
   /** Present when the link was sent to the customer: the channel, and what the
    *  messaging boundary answered — an acceptance at best, never a delivery. */
   delivery?: { channel: 'sms' | 'whatsapp'; outcome: ApprovalLinkDeliveryOutcome } | null
+  /** Whether the one-time code the link asks for can be texted. False: the
+   *  customer can read the estimate there but cannot sign it. */
+  codeAvailable?: boolean
 }
 
 /** Mirrors `approvalLinkDeliveryOutcome` in `packages/contract/src/entities/approval.ts`. */
-export type ApprovalLinkDeliveryOutcome = 'accepted' | 'sent_mock' | 'unavailable' | 'opted_out' | 'no_phone' | 'failed'
+export type ApprovalLinkDeliveryOutcome =
+  | 'accepted'
+  | 'sent_mock'
+  | 'unavailable'
+  | 'channel_unavailable'
+  | 'test_blocked'
+  | 'opted_out'
+  | 'no_phone'
+  | 'failed'
 
 /** The totals of a partial selection, as `POST /public/estimates/:token/quote` computes them. */
 export interface PublicQuote {
@@ -693,6 +673,17 @@ export interface PublicQuote {
 /** The shape `GET /public/estimates/:token` returns. Enough for the
  *  customer-approval page to render the estimate context, line items, the
  *  totals the server computed, and the version bound to this link. */
+export interface PublicEstimateFinding {
+  id: string
+  item: string
+  itemAr: string | null
+  /** What the advisor wrote for the customer. */
+  note: string | null
+  measurements: InspectionMeasurement[]
+  /** Read one with `PublicEstimateApi.photo`. */
+  photoIds: string[]
+}
+
 export interface PublicEstimate {
   estimate: {
     id: string
@@ -705,8 +696,10 @@ export interface PublicEstimate {
     totalHalalas: number
     notes: string | null
     validUntil: string | null
+    /** The job card's number; null when the estimate has no job card. */
+    jobCode?: string | null
   }
-  customer: { name: string; phone: string | null }
+  customer: { name: string }
   vehicle: { label: string; plate: string | null }
   advisor: { name: string }
   lines: Array<{
@@ -717,9 +710,11 @@ export interface PublicEstimate {
     qty: number
     unitPriceHalalas: number
     lineTotalHalalas: number
-    urgency?: string
-    note?: string | null
-    noteAr?: string | null
+    /** From the worst inspection finding behind the line; null when none was
+     *  released to the customer. */
+    urgency?: 'critical' | 'due' | 'advisory' | null
+    /** The findings behind the line that the advisor released. */
+    findings?: PublicEstimateFinding[]
     sort: number
   }>
   hoursLeft: number
@@ -741,10 +736,11 @@ export interface PublicSignResult {
   action: 'approve' | 'reject' | 'request_changes'
   /** On `approve` this is still the pre-sign status (normally `sent`): the
    *  customer's acceptance is not the workshop's approval. */
-  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  estimateStatus?: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
   /** The estimate total after the sign — on a partial acceptance, the total of
-   *  the accepted lines. */
-  totalHalalas: number
+   *  the accepted lines. Both are absent when a repeat of the same answer
+   *  is told what is already recorded. */
+  totalHalalas?: number
   evidenceId: string
 }
 
@@ -804,7 +800,12 @@ export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
  *  503 (`external_dependency_unavailable`) until a provider is configured. */
 export interface PublicEstimateApi {
   load(token: string): Promise<PublicEstimate>
-  requestOtp(token: string): Promise<PublicOtpRequested>
+  /** One inspection photo's bytes. Refused once the link is used or
+   *  has expired. */
+  photo(token: string, photoId: string): Promise<Blob>
+  /** `acceptedLineIds`: the ticked lines, when not all are, so the text names
+   *  the total the customer is about to sign for. */
+  requestOtp(token: string, acceptedLineIds?: string[]): Promise<PublicOtpRequested>
   /** `challengeId` is the one `requestOtp` returned — the server verifies the
    *  code against that challenge and this estimate only. */
   verifyOtp(
@@ -817,6 +818,14 @@ export interface PublicEstimateApi {
   quote(token: string, acceptedLineIds: readonly string[]): Promise<PublicQuote>
 }
 
+/** A code that did not verify is answered 401 or 410 with `{ verified: false }`:
+ *  a verdict for the screen to word, not a failed request. */
+const isCodeVerdict = (status: number, body: unknown): boolean =>
+  (status === 401 || status === 410) &&
+  typeof body === 'object' &&
+  body !== null &&
+  (body as { verified?: unknown }).verified === false
+
 export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
   const root = baseUrl.replace(/\/$/, '')
   const est = (token: string) => `${root}/public/estimates/${encodeURIComponent(token)}`
@@ -824,16 +833,22 @@ export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
     async load(token) {
       return request<PublicEstimate>(est(token))
     },
-    async requestOtp(token) {
+    async photo(token, photoId) {
+      const response = await fetch(`${est(token)}/photos/${encodeURIComponent(photoId)}`)
+      if (!response.ok) throw new Error(`photo refused: ${response.status}`)
+      return response.blob()
+    },
+    async requestOtp(token, acceptedLineIds) {
       return request<PublicOtpRequested>(`${est(token)}/request-otp`, {
         method: 'POST',
-        body: '{}',
+        body: JSON.stringify(acceptedLineIds ? { acceptedLineIds } : {}),
       })
     },
     async verifyOtp(token, challengeId, code) {
       return request(`${est(token)}/verify-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(token, body) {
@@ -862,11 +877,7 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
       return request(`${estimate(estimateId)}/verify-approval-otp`, {
         method: 'POST',
         body: JSON.stringify({ challengeId, code }),
-        acceptBody: (status, body) =>
-          (status === 401 || status === 410) &&
-          typeof body === 'object' &&
-          body !== null &&
-          (body as { verified?: unknown }).verified === false,
+        acceptBody: isCodeVerdict,
       })
     },
     async sign(estimateId, body) {
@@ -890,6 +901,9 @@ export interface WorkshopReport {
     total: number
     byStatus: { status: string; count: number }[]
     byStage: { stage: string; count: number }[]
+    /** The cards at the estimate stage by who they wait for; the three add up
+     *  to that stage's count. Null for a role that may not read estimates. */
+    atEstimate: { notSent: number; withCustomer: number; withShop: number } | null
     serviceMix: { service: string; count: number }[]
   }
   qc: {
@@ -909,9 +923,10 @@ export interface WorkshopReport {
   }[]
   diagnostics: {
     rateBps: number
-    subtotalHalalas: number
-    taxHalalas: number
-    totalHalalas: number
+    /** The money is null for a role the prices are hidden from. */
+    subtotalHalalas: number | null
+    taxHalalas: number | null
+    totalHalalas: number | null
   }
 }
 

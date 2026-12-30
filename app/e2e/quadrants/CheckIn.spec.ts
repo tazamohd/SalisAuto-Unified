@@ -16,9 +16,8 @@ import { expectNoEndpointText } from '../not-available'
  *  because that is the name the gate looks for.
  *
  *  SCOPE. Both compositions — the desktop board at 1280 and the phone board at
- *  390. Bay, promised time, "save draft", the customer-signed checkbox, the six
- *  named photo tiles and the damage diagram are all deliberately absent; see
- *  WAVE-0.
+ *  390. The six named photo tiles are deliberately absent, because nothing
+ *  stores an angle; see WAVE-0.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -77,9 +76,9 @@ test.describe('CheckIn — desktop', () => {
 
       // The odometer is the only free-text identity-or-reading input the board
       // keeps: plate, VIN, vehicle and customer are read back, not edited,
-      // because nothing here writes a vehicle record. So exactly one textbox
-      // (the odometer) and one textarea (the concern).
-      await expect(form.getByRole('textbox')).toHaveCount(2)
+      // because nothing here writes a vehicle record. So the odometer, the
+      // concern, the promised time, and the name beside the signature.
+      await expect(form.getByRole('textbox')).toHaveCount(4)
 
       // The fuel gauge is a radiogroup of five — one choice of five, which is
       // what the board draws and what `role="radio"` says. Counted, not named.
@@ -88,18 +87,14 @@ test.describe('CheckIn — desktop', () => {
       await expect(gauge.getByRole('radio')).toHaveCount(5)
 
       // The board's Assignment panel has three controls: a technician select,
-      // a bay select and a promised-time input. Only the technician is real
-      // (`POST /jobs/:id/assign`); bay has no column and promised time has no
-      // column, and both are *inputs* on this board, so shipping them would
-      // mean accepting a value and dropping it.
-      //
-      // At most one select, therefore — never two. Not exactly one, because
-      // the technician select only appears when the register holds rows the
-      // server can address by id, and a demo build's seeded technicians carry
-      // no `_id`: the panel then shows its empty state rather than a picker
-      // whose options cannot be submitted. Either way a second select would
-      // mean a bay had been invented.
+      // a bay select and a promised-time input. Technician and bay are real
+      // (`POST /jobs/:id/assign`, `PUT /jobs/:id/bay`) and need a server, so
+      // this build shows neither. The damage panel's own selects open only from
+      // "Add mark".
       expect(await form.locator('select').count()).toBeLessThanOrEqual(1)
+      // The promised time, empty until somebody promises one, and the pad.
+      await expect(form.locator('input[type="datetime-local"]')).toHaveValue('')
+      await expect(form.getByRole('application')).toHaveCount(1)
       await expectNoEndpointText(page)
     } finally {
       await context.close()
@@ -116,7 +111,7 @@ test.describe('CheckIn — desktop', () => {
       expect(body).not.toMatch(/JTNB11HK0N3045217/)
       expect(body).not.toMatch(/48,210|41,980/)
       expect(body).not.toMatch(/SAR|ر\.س/)
-      // No promised time, so no clock time anywhere on the form.
+      // Nothing promised, so no clock time anywhere on the form.
       expect(body).not.toMatch(/\d{1,2}:\d{2}\s?(AM|PM)/i)
 
       // The odometer field starts empty — a reading nobody took must not be

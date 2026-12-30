@@ -12,7 +12,7 @@
  *     and recommended topology, where nginx or Caddy forwards `/api/` to the
  *     API — leave it EMPTY: no origin is reachable cross-origin, so the
  *     policy stays exactly as narrow as the deployment. A cross-origin API
- *     (`deploy/staging/README.md` §7 option b) names its exact https origin
+ *     (`deploy/stack/README.md` §7 option b) names its exact https origin
  *     here, runs `npm run gen:headers`, and sets `CORS_ORIGINS` on the API;
  *     `scripts/check-api-config.mjs` fails the build if a build's
  *     `VITE_API_URL` and this list disagree in either direction.
@@ -40,6 +40,16 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 /** The cross-origin API origins the shipped CSP may call. Empty for every
  *  same-origin deployment — which is the default and the recommendation. */
 export const API_CSP_ORIGINS = []
+
+/** The origins the packaged apps' web views send as `Origin` (Capacitor's
+ *  defaults: `capacitor://localhost` on iOS, and `https://localhost` on Android
+ *  with `androidScheme: 'https'`, capacitor.config.ts). The API's
+ *  `CORS_ORIGINS` has to list both for a live app to reach it.
+ *
+ *  They are not CSP sources: the web security headers never reach the packaged
+ *  app, so a native build (`SALIS_BUILD_TARGET=native`) adds nothing to
+ *  `API_CSP_ORIGINS` and the web policy is not widened for it. */
+export const NATIVE_APP_ORIGINS = ['capacitor://localhost', 'https://localhost']
 
 /** Lowest precedence first; later reads overwrite earlier ones, then the
  *  process environment overwrites everything. */
@@ -86,6 +96,7 @@ export function resolveApiConfig(env = process.env) {
 
   const api = read('VITE_API_URL')
   const kind = read('SALIS_BUILD_KIND')
+  const target = read('SALIS_BUILD_TARGET')
 
   let apiOrigin = null
   if (api) {
@@ -103,6 +114,7 @@ export function resolveApiConfig(env = process.env) {
     buildKind: kind?.value,
     buildKindSource: kind?.source ?? 'unset',
     apiOrigin,
+    buildTarget: target?.value,
     cspOrigins: API_CSP_ORIGINS,
   }
 }

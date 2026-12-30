@@ -545,6 +545,11 @@ export interface OpenPayablesOrder {
  *  `openOrders` is what the organization has **committed**; `capturedPayments`
  *  is what has actually been **captured**. They are different documents'
  *  figures and are never subtracted from one another.
+ *
+ *  `openPurchaseOrders` is the other question: the orders whose goods have
+ *  not all arrived. A received order is not among them, though it may still
+ *  owe its money — so this block and `openOrders` are not the same set, and
+ *  a screen that means "still to come" reads this one.
  */
 export interface OpenPayablesReport {
   asOf: string
@@ -554,6 +559,11 @@ export interface OpenPayablesReport {
     taxHalalas: number
     totalHalalas: number
     truncated: boolean
+  }
+  /** The open purchase orders — the ones whose goods have not all arrived. */
+  openPurchaseOrders: {
+    count: number
+    totalHalalas: number
   }
   capturedPayments: { count: number; totalHalalas: number }
   capture: {
@@ -757,6 +767,11 @@ export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscript
 export interface OrgDecisionRow {
   key: string
   module: string
+  /** Every module whose grants open this key: the first is the one that
+   *  governs it, the rest open it as well. A setting the organization owns
+   *  rather than one department owns is opened by more than one module, and
+   *  the reader has to be told which grants open it. */
+  modules?: string[]
   /** The `[D]` id in project-control/DECISIONS.md. */
   decision: string
   description: string

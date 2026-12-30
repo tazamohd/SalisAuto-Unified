@@ -48,6 +48,7 @@ describe('the existing entries are unchanged', () => {
     ["fetch(`${base}/auth/verify-otp`)", 'auth/verify-otp'],
     ["fetch(`${base}/auth/request-otp`)", 'auth/request-otp'],
     ["fetch(`${base}/public/leads`)", 'public/leads'],
+    ['submitPublicLead({ name, email, source })', 'public/leads'],
     ['enrolPasskey()', 'auth/biometric/enrol'],
     ['completeSso(code)', 'auth/sso'],
   ])('%s → %s', (src, label) => {

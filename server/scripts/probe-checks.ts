@@ -1,4 +1,4 @@
-import { WRITERS } from '../src/writers'
+import { WRITERS } from '../src/writers/writers'
 const a: any = WRITERS['appointments'].create
 const sd = a.shape.scheduledDate
 const c0 = sd._def.checks[0]

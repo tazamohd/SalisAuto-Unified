@@ -1,16 +1,15 @@
-/** Helpers shared by the pack-AC routes (BLK-013 wave 2). */
-import type { SQL } from 'drizzle-orm'
+/** Helpers shared by the pack-AC routes (BLK-013 wave 2).
+ *
+ *  HTTP helpers only. The raw-SQL read these routes once shared (`rows`) is
+ *  gone from here: each module's repository keeps its own (for example
+ *  `modules/service-bays/service-bays.repository.ts`). */
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ModuleId } from '@salis/contract'
 import type { z } from 'zod'
-import type { Principal, Tx } from '../../db/tenant'
+import type { Principal } from '../../db/tenant'
 import { badRequest } from '../../http/errors'
 import { collectionByKey, type CollectionDef } from '../../registry'
 import { hasPermission, requirePermission, type GrantAction } from '../../security/permissions'
-
-export async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
-}
 
 /** The driver returns bigint sums as strings and counts as numbers. */
 export function num(value: number | string | null | undefined): number {

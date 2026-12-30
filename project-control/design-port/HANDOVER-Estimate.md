@@ -1,5 +1,8 @@
 # Handover — Estimate, and the state of the pilot
 
+> **Superseded.** This is the brief written before `Estimate` was ported. The screen as it stands is
+> described in `WAVE-0.md`, *Screens — Estimate* (reworked 2026-12-24, BOARD-010).
+
 Task-specific handover. Read this, then `PLAN.md` (the live plan) and `WAVE-0.md` (the ledger and
 the wave's rails). You should not need the conversation that produced any of them.
 

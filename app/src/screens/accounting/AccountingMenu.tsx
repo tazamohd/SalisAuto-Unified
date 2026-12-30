@@ -38,13 +38,15 @@ export const ACCOUNTING_MENU: readonly MenuItem[] = [
 /** Horizontal section menu across the top of an accounting screen.
  *
  *  Items the role cannot open are absent rather than disabled, the same rule
- *  the sidebar applies through `canScreen`. The active section is always kept:
- *  the reader is already on it. Links wrap on a narrow screen instead of
+ *  the sidebar applies through `canScreen`. That includes the active section:
+ *  a screen can sit under a section whose own landing screen the reader may
+ *  not open (reception on Daily close), and a link there would only lead to
+ *  /unauthorized. Links wrap on a narrow screen instead of
  *  scrolling, so no section hides off the edge. */
 export function AccountingMenu({ active }: { active: AccountingMenuKey }) {
   const { t } = usePreferences()
   const { canScreen } = useSession()
-  const items = ACCOUNTING_MENU.filter((item) => item.key === active || canScreen(item.screen))
+  const items = ACCOUNTING_MENU.filter((item) => canScreen(item.screen))
 
   return (
     <nav aria-label={t('Accounting menu')} className="w-full border-b border-border bg-card">

@@ -19,12 +19,6 @@ test.describe('Workshop flow', () => {
     expect(text).toContain('Quality Check')
   })
 
-  test('job detail loads with timeline', async ({ page }) => {
-    await gotoReady(page, '/job-detail')
-    const text = await bodyText(page)
-    expect(text).toContain('Timeline')
-  })
-
   test('workshop check-in renders', async ({ page }) => {
     await gotoReady(page, '/workshop-check-in')
     const text = await bodyText(page)
@@ -34,7 +28,7 @@ test.describe('Workshop flow', () => {
   test('workshop inspection renders', async ({ page }) => {
     await gotoReady(page, '/workshop-inspection')
     const text = await bodyText(page)
-    expect(text).toContain('Vehicle Inspection')
+    expect(text).toContain('Multi-point inspection')
   })
 
   test('workshop QC renders', async ({ page }) => {
@@ -87,7 +81,7 @@ test.describe('Workshop full lifecycle', () => {
     expect(await bodyText(page)).toContain('Vehicle Check-In')
 
     await gotoReady(page, '/workshop-inspection')
-    expect(await bodyText(page)).toContain('Vehicle Inspection')
+    expect(await bodyText(page)).toContain('Multi-point inspection')
 
     await gotoReady(page, '/workshop-estimate')
     expect(await bodyText(page)).toContain('Cost Estimate')

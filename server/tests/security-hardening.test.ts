@@ -17,7 +17,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt, SignJWT } from 'jose'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_IDS, ROLE_META, type RoleId } from '@salis/contract'
@@ -26,7 +26,7 @@ import { hashPassword } from '../src/auth'
 import { withAuthPlane } from '../src/auth/context'
 import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
 import { createDb, type DbHandle } from '../src/db/client'
-import { users, userSessions } from '../src/db/schema'
+import { userLoginDevices, users, userSessions } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { assertSeedAllowed } from '../scripts/seed'
@@ -286,6 +286,17 @@ describe('login orgSlug is the organization slug (S0-T12)', () => {
      * this one creates on purpose. */
     await withAuthPlane(handle.db, async (tx) => {
       await tx.delete(userSessions).where(eq(userSessions.orgId, SEED.otherOrgId))
+      /* Likewise the devices they signed in from (0183: ON DELETE RESTRICT).
+       * `r_user` (0111) shows a sign-in history only to its owner, platform
+       * included, so each user's rows are deleted as that user. */
+      const neighbours = (await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.orgId, SEED.otherOrgId))) as { id: string }[]
+      for (const neighbour of neighbours) {
+        await tx.execute(sql`select set_config('app.user_id', ${neighbour.id}, true)`)
+        await tx.delete(userLoginDevices).where(eq(userLoginDevices.userId, neighbour.id))
+      }
       await tx.delete(users).where(eq(users.orgId, SEED.otherOrgId))
     })
   })

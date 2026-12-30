@@ -26,6 +26,7 @@ import type { Database } from '../db/client'
 import type { Tx } from '../db/tenant'
 import { withAuthPlane } from './context'
 import type { AuthConfig } from './config'
+import { ApiError } from '../http/errors'
 
 export const OTP_LENGTH = 6
 
@@ -45,9 +46,19 @@ export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite' | 'approval'
 /** What a bound challenge is proof of. A customer's signature on one estimate;
  *  the policyholder confirming they are on the line before PDPL consent is
  *  recorded on one repair case; or the policyholder signing off a finished
- *  repair (`routes/repair-cases.ts`). Separate purposes so no code can be
- *  spent as another. */
-export type OtpPurpose = 'estimate_approval' | 'repair_case_consent' | 'repair_case_signoff'
+ *  repair (`routes/repair-cases.ts`); or a customer proving they hold their
+ *  phone before setting or changing their PIN, or trusting a device for PIN
+ *  sign-in (`customer_pin`, subject = the account's user id —
+ *  `auth/customer-pin.ts`); or a member of staff proving they hold the phone
+ *  they want to sign in with (`sign_in_number`, subject = the account's user
+ *  id — `auth/sign-in-number.ts`). Separate purposes so no code can be spent
+ *  as another. */
+export type OtpPurpose =
+  | 'estimate_approval'
+  | 'repair_case_consent'
+  | 'repair_case_signoff'
+  | 'customer_pin'
+  | 'sign_in_number'
 
 /** The channels a *login* code lives on. `verifyChallenge` without an explicit
  *  channel is restricted to these, so `/auth/verify-otp` can never match an
@@ -56,7 +67,14 @@ const LOGIN_CHANNELS: readonly OtpChannel[] = ['email', 'sms']
 
 /** Why a code is being sent — picks the wording of the message, never the
  *  security of the code. */
-export type OtpMessagePurpose = 'login' | 'registration' | 'approval' | 'verification'
+export type OtpMessagePurpose =
+  | 'login'
+  | 'registration'
+  | 'verification'
+  | 'approval'
+  | 'repair_consent'
+  | 'repair_signoff'
+  | 'sign_in_change'
 
 /** How a code to a *phone* travels. The row channel stays `sms` whichever is
  *  used — a phone code is a phone code, and `verifyChallenge`'s login-channel
@@ -75,6 +93,9 @@ export interface OtpMessage {
    *  (`OTP_SMS_CHANNEL`) applies. Ignored for every non-phone channel. */
   via?: PhoneDelivery
   purpose?: OtpMessagePurpose
+  /** With `purpose: 'approval'`: the total being approved, VAT included, and
+   *  the workshop asking. The registered text names both. */
+  approval?: { totalHalalas: number; workshop: string }
   /** The language the message goes out in; the transport's default when
    *  absent (`MESSAGING_DEFAULT_LOCALE`). */
   locale?: 'ar' | 'en'
@@ -96,6 +117,10 @@ export interface OtpTransport {
    *  would throw `TransportUnavailable` without attempting anything; omitted
    *  means the transport carries every channel it is configured for. */
   canSend?(channel: OtpChannel, via?: PhoneDelivery): boolean
+  /** Throws when this environment may not message `destination` at all — a test
+   *  environment held to its list of numbers. Omitted, any destination may be
+   *  tried. `send` refuses the same ones; this is how a caller asks first. */
+  assertRecipient?(channel: OtpChannel, destination: string): void
   /** The person entered the code sent to `destination` correctly. Lets a
    *  code-delivery provider (Twilio Verify) mark its verification approved.
    *  Optional, advisory, and must never throw: `reportCodeUsed` calls it
@@ -121,13 +146,23 @@ export class TransportUnavailable extends Error {
 }
 
 /** Refuses up front, before anything is written, when no provider could carry a
- *  code on `channel`. Callers that write a challenge and then send — the send
+ *  code on `channel`, or when this environment may not message `destination`
+ *  (null: not a usable address, which the caller answers itself). Callers that write a challenge and then send — the send
  *  must stay outside the transaction, since a live send opens its own ledger
- *  transaction on the pool — use this so a deployment with no provider does not
+ *  transaction on the pool — use this so a refusal known in advance does not
  *  leave behind a challenge whose `created_at` starts the resend cooldown for a
- *  code that was never sent. */
-export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): void {
-  if (canDeliver(transport, channel, via)) return
+ *  code that was never sent, and hides the reason behind "too soon" on the next
+ *  press. */
+export function assertCanDeliver(
+  transport: OtpTransport,
+  channel: OtpChannel,
+  destination: string | null,
+  via?: PhoneDelivery,
+): void {
+  if (canDeliver(transport, channel, via)) {
+    if (destination !== null) transport.assertRecipient?.(channel, destination)
+    return
+  }
   const what = channel === 'sms' && via ? via : channel
   throw new TransportUnavailable(
     `No messaging provider on this deployment can deliver ${what} codes. ` +
@@ -135,8 +170,23 @@ export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel, v
   )
 }
 
+/** Whether a code could reach `destination` on `channel`: a provider carries
+ *  the channel and this environment may message that address. The same answer
+ *  `assertCanDeliver` gives, for callers that report it instead of refusing.
+ *  Null (no usable address) is false. */
+export function canDeliverTo(transport: OtpTransport, channel: OtpChannel, destination: string | null): boolean {
+  if (destination === null) return false
+  try {
+    assertCanDeliver(transport, channel, destination)
+    return true
+  } catch (error) {
+    if (error instanceof TransportUnavailable || error instanceof ApiError) return false
+    throw error
+  }
+}
+
 /** Whether `transport` has a provider to try for `channel` (and, for a phone,
- *  `via`). The same test `assertCanDeliver` refuses on, as a boolean. */
+ *  `via`). Says nothing about a particular destination. */
 export function canDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): boolean {
   return transport.configured && transport.canSend?.(channel, via) !== false
 }

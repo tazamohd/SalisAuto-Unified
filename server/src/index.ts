@@ -1,14 +1,17 @@
 /** Process entry point. */
 import { assertNotSuperuser, createDb } from './db/client'
-import { env } from './env'
+import { loadConfig } from './platform/config'
 import { buildApp } from './app'
 
 async function main(): Promise<void> {
-  const config = env()
+  /* Every configuration group is validated here, before a connection is
+   * opened: a bad integration or AI variable stops the boot at this line
+   * rather than partway through building the app. */
+  const { env: config, integrations, ai } = loadConfig()
   const handle = createDb(config.DATABASE_URL, config.DATABASE_POOL_MAX)
   await assertNotSuperuser(handle.db)
 
-  const app = await buildApp({ db: handle.db, env: config })
+  const app = await buildApp({ db: handle.db, env: config, integrationConfig: integrations, aiConfig: ai })
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'shutting down')

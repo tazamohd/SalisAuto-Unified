@@ -23,12 +23,14 @@
  *  - When the SMS provider is unconfigured the OTP step renders the honest
  *    §40 "SMS not connected" state — never a fake success.
  *
- *  Left out of the board, because nothing the link returns holds them: the
- *  job card number (the link carries the estimate's own code), the inspection
- *  photo, the measured pad thickness and its gauge, the technician's quoted
- *  remark and name, the extra time and new ready-by, and the "expected
- *  invoice total" (the job's whole bill — the link knows only this
- *  estimate's figures, so the navy total is the selected work's). */
+ *  A line added from an inspection shows what was found: how urgent it is, the
+ *  photos, any reading taken, and the advisor's words for the customer. A line with no
+ *  released finding shows none of that, rather than a guess.
+ *
+ *  Left out of the board: the gauge (no new or minimum thickness is stored),
+ *  the technician's name (the words are the advisor's), the extra time and new
+ *  ready-by (no line records its time), and the "expected invoice total" (the
+ *  navy total is the selected work's, which is what is being signed for). */
 import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
@@ -51,12 +53,12 @@ import {
   type PublicSignInput,
   type PublicSignResult,
 } from '@/data/repository'
+import { codeStillAnswerable, codeVerdictText, type CodeVerdict } from '@/lib/code-verdict'
+import { bilingualReason, refusalText } from '@/lib/refusal-text'
 import { isExternalDependency } from '@/screens/workshop/api'
-
-/** Where the board's back arrow and "Back to tracking" go: the customer app's
- *  service tracking (`CustomerJob.dc.html`). A visitor from an SMS with no
- *  customer session is sent to sign in by that route's own guard. */
-const TRACKING_ROUTE = '/customer-app/service-tracking'
+import { EstimateContext } from './estimate-context'
+import { FindingBlock } from './estimate-findings'
+import { Frame, TRACKING_ROUTE } from './estimate-frame'
 
 /** The declined-job reason codes, mirrored from `declinedJobReasonCategory`
  *  (`packages/contract/src/entities/declined-job.ts`) because this layer does
@@ -78,7 +80,9 @@ type DeclineReasonCode = (typeof DECLINE_REASON_CODES)[number]['code']
 
 type Decision = PublicSignInput['action']
 
-const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
+type LineUrgency = NonNullable<PublicEstimate['lines'][number]['urgency']>
+
+const URGENCY_TINT: Record<LineUrgency, { bg: string; fg: string; label: string }> = {
   critical: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
   due: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', label: 'Due now' },
   advisory: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)', label: 'Advisory' },
@@ -91,7 +95,7 @@ type OtpState =
   | { kind: 'sent'; destination: string }
   | { kind: 'verifying' }
   | { kind: 'verified'; challengeId: string }
-  | { kind: 'rejected'; reason: string }
+  | ({ kind: 'rejected' } & CodeVerdict)
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
@@ -102,7 +106,7 @@ type Outcome =
   | { kind: 'failed'; message: string }
 
 export function EstimateApproval() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
   const token = params.get('token')
 
@@ -115,7 +119,9 @@ export function EstimateApproval() {
   const [declineReason, setDeclineReason] = useState('')
   const [declineCode, setDeclineCode] = useState<DeclineReasonCode | null>(null)
   const [changesReason, setChangesReason] = useState('')
-  const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [challenge, setChallenge] = useState<{ id: string; covers: string } | null>(null)
+  /** Counts the codes asked for: a new number starts the code step again. */
+  const [codeRound, setCodeRound] = useState(0)
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' })
 
   const load = useQuery<PublicEstimate, RepositoryError>({
@@ -129,7 +135,21 @@ export function EstimateApproval() {
     mutationFn: async (body) => publicEstimateApi!.sign(token as string, body),
     onMutate: () => setOutcome({ kind: 'submitting' }),
     onSuccess: (result) => setOutcome({ kind: 'signed', result }),
-    onError: (error) => setOutcome({ kind: 'failed', message: error.message || t('Something went wrong.') }),
+    onError: (error) => {
+      if (error.field === 'challengeId') {
+        /* The link no longer holds the code proven here (another was verified
+         * since, in a second tab say). Back to the code step, or the page
+         * would keep offering a send that cannot succeed. */
+        setChallenge(null)
+        setCodeRound((round) => round + 1)
+        setOutcome({ kind: 'failed', message: t('Your code is no longer valid. Send a new one, then send your decision again.') })
+        return
+      }
+      /* The server's reason is what the customer acts on, so it is shown even
+       * where it wrote only one language. */
+      const reason = error instanceof RepositoryError && error.code !== 'network' ? error.message : undefined
+      setOutcome({ kind: 'failed', message: bilingualReason(error, rtl) ?? (reason || refusalText(error, t, rtl)) })
+    },
   })
 
   /* A partial selection is priced by the server (`/quote`), with the same
@@ -192,7 +212,7 @@ export function EstimateApproval() {
   if (outcome.kind === 'signed' || estimate.estimate.status === 'approved' || estimate.estimate.status === 'rejected') {
     return (
       <Frame code={estimate.estimate.code}>
-        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} />
+        <SignedView estimate={estimate} result={outcome.kind === 'signed' ? outcome.result : null} selectionTotal={partialIds ? quote.data?.totalHalalas : undefined} />
       </Frame>
     )
   }
@@ -210,6 +230,14 @@ export function EstimateApproval() {
     : included.length > 0
       ? (quote.data ?? null)
       : { subtotalHalalas: 0, taxHalalas: 0, totalHalalas: 0 }
+
+  /* The code's text names the total being approved, so a code covers the
+   * ticked lines it was asked for: ticking others asks for a new one. Declining
+   * or asking for changes approves no amount, and any verified code will do. */
+  const partial = partialIds && partialIds.length > 0 ? partialIds : undefined
+  const selection = partial?.join(',') ?? 'all'
+  const covers = decision === null || decision === 'approve' ? selection : (challenge?.covers ?? selection)
+  const challengeId = challenge?.covers === covers ? challenge.id : null
 
   const signatureReady =
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
@@ -260,7 +288,9 @@ export function EstimateApproval() {
         ? t('Approve')
         : allSelected
           ? `${t('Approve')} · ${formatSar(totals.totalHalalas)}`
-          : `${t('Approve')} ${formatSar(totals.totalHalalas)} of ${formatSar(estimate.estimate.totalHalalas)}`
+          : t('Approve {accepted} of {total}')
+              .replace('{accepted}', formatSar(totals.totalHalalas))
+              .replace('{total}', formatSar(estimate.estimate.totalHalalas))
       : decision === 'reject'
         ? t('Send my decline')
         : decision === 'request_changes'
@@ -270,6 +300,7 @@ export function EstimateApproval() {
   return (
     <Frame
       code={estimate.estimate.code}
+      jobCode={estimate.estimate.jobCode}
       footer={
         <>
           {missing !== null ? <p className="m-0 text-center text-xs text-orange-ink">{missing}</p> : null}
@@ -297,6 +328,7 @@ export function EstimateApproval() {
       <EstimateContext estimate={estimate} />
 
       <LinesList
+        token={token as string}
         estimate={estimate}
         excludedIds={excludedIds}
         onToggleLine={(lineId) =>
@@ -385,55 +417,22 @@ export function EstimateApproval() {
         onTypedConsentChange={setTypedConsent}
       />
 
-      <OtpFlow token={token} onReady={setChallengeId} />
+      <OtpFlow
+        key={`${codeRound}:${covers}`}
+        token={token}
+        acceptedLineIds={partial}
+        onReady={(id) => setChallenge({ id, covers })}
+      />
     </Frame>
   )
 }
 
 /* ------------------------------------------------------------------ frame */
 
-/** The board's page: a navy title bar with the back arrow and a two-line
- *  heading, one scrolling column, and an optional action bar pinned at the
- *  foot. The page is outside every app shell, so it draws its own. */
-function Frame({ code, footer, children }: { code?: string; footer?: ReactNode; children: ReactNode }) {
-  const { t, rtl } = usePreferences()
-  return (
-    <div className="min-h-dvh bg-page text-body">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
-        <header className="sticky top-0 z-10 flex items-center gap-2 bg-salis-navy pb-3 pe-4 ps-2 pt-[calc(0.75rem+var(--safe-top,0px))] text-white">
-          <Link
-            to={TRACKING_ROUTE}
-            aria-label={t('Back')}
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-white no-underline hover:text-white hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
-          >
-            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
-          </Link>
-          <h1 className="m-0 flex min-w-0 flex-1 flex-col text-[17px] font-bold">
-            <span className="truncate">{t('Estimate approval')}</span>
-            {code ? (
-              <span dir="ltr" translate="no" className="truncate text-start font-mono text-xs font-normal text-white/70">
-                {code}
-              </span>
-            ) : null}
-          </h1>
-        </header>
-
-        <main className="flex flex-1 animate-fade-up flex-col gap-3.5 p-4 motion-reduce:animate-none">{children}</main>
-
-        {footer ? (
-          <div className="sticky bottom-0 flex flex-col gap-1.5 border-t border-border bg-card px-4 pb-[calc(0.75rem+var(--safe-bottom,0px))] pt-3">
-            {footer}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
 /* ------------------------------------------------------------------ pieces */
 
 function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onRetry: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const code = (error?.code ?? '').toString()
   const title =
     code === 'link_expired'
@@ -447,20 +446,27 @@ function LinkStateError({ error, onRetry }: { error: RepositoryError | null; onR
   return (
     <ErrorState
       title={title}
-      description={error?.message ?? t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')}
+      /* These three have their own title. */
+      description={
+        error && !['link_expired', 'link_used', 'not_found'].includes(code)
+          ? refusalText(error, t, rtl)
+          : t('The link may have been used or revoked. Ask the advisor to issue a fresh one.')
+      }
       onRetry={onRetry}
     />
   )
 }
 
-function SignedView({ estimate, result }: { estimate: PublicEstimate; result: PublicSignResult | null }) {
+function SignedView({ estimate, result, selectionTotal }: { estimate: PublicEstimate; result: PublicSignResult | null; selectionTotal?: number }) {
   const { t } = usePreferences()
-  const status = result?.estimateStatus ?? estimate.estimate.status
+  /* A repeated send is answered without the status and total, so the page
+   * falls back to what the customer was shown when they decided. */
+  const status = result?.estimateStatus ?? (result?.action === 'reject' ? 'rejected' : estimate.estimate.status)
   const action = result?.action ?? (status === 'approved' ? 'approve' : 'reject')
   /* A customer `approve` is the customer's acceptance; the workshop still
    * authorises the work, so the page says "accepted", not "approved", and
    * shows the total of the lines actually accepted. */
-  const total = result?.totalHalalas ?? estimate.estimate.totalHalalas
+  const total = result?.totalHalalas ?? (result?.action === 'approve' ? selectionTotal : undefined) ?? estimate.estimate.totalHalalas
   const title =
     action === 'approve'
       ? t('Estimate accepted')
@@ -469,9 +475,9 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
         : t('Change requested')
   const description =
     action === 'approve'
-      ? t('Thank you. Your advisor will confirm the work and schedule the repair. A signed PDF will be emailed to you.')
+      ? t('Thank you. Your advisor will confirm the work and schedule the repair.')
       : action === 'reject'
-        ? t('Your vehicle is scheduled for collection. Nothing has been charged.')
+        ? t('Your decision has been sent to the workshop. Nothing has been charged.')
         : t('The advisor will be in touch with a revised estimate.')
   const icon = action === 'approve' ? 'Check' : action === 'reject' ? 'X' : 'MessageSquare'
   const tone =
@@ -509,60 +515,18 @@ function Stat({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-/** Who and what the estimate is for, and how long the link holds. */
-function EstimateContext({ estimate }: { estimate: PublicEstimate }) {
-  const { t } = usePreferences()
-  return (
-    <section
-      aria-label={t('Estimate')}
-      className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted"
-    >
-      <p className="m-0 text-[14px] font-semibold text-heading">
-        {estimate.vehicle.label}
-        {estimate.vehicle.plate ? (
-          <>
-            {' · '}
-            <span dir="ltr" className="font-mono text-xs text-muted">
-              {estimate.vehicle.plate}
-            </span>
-          </>
-        ) : null}
-      </p>
-      <p className="m-0">
-        {t('Advisor')} · <span className="text-body">{estimate.advisor.name}</span>
-      </p>
-      <p className="m-0">
-        {estimate.estimate.validUntil ? (
-          <>
-            {t('Valid until')} <span dir="ltr">{new Date(estimate.estimate.validUntil).toLocaleDateString()}</span>
-            {' · '}
-            <span className="font-semibold text-orange-ink">
-              {estimate.hoursLeft > 0 ? t(`${estimate.hoursLeft} hours left`) : t('Expired')}
-            </span>
-          </>
-        ) : (
-          <span className="font-semibold text-orange-ink">{t('No expiry set')}</span>
-        )}
-      </p>
-      <p className="m-0">
-        {t('Version')} {estimate.estimate.version}
-        {' · '}
-        {t('Link expires')} <span dir="ltr">{new Date(estimate.expiresAt).toLocaleDateString()}</span>
-      </p>
-    </section>
-  )
-}
-
 /** The board's item card, once per line: the work, its urgency chip, the
  *  note, and its price. The tick at the start lets the customer defer a line;
  *  with more than one line, "Select all" and "Critical only" sit above. */
 function LinesList({
+  token,
   estimate,
   excludedIds,
   onToggleLine,
   onSelectAll,
   onSelectCritical,
 }: {
+  token: string
   estimate: PublicEstimate
   excludedIds: Set<string>
   onToggleLine: (id: string) => void
@@ -570,6 +534,9 @@ function LinesList({
   onSelectCritical: () => void
 }) {
   const { t, rtl } = usePreferences()
+  /* Worth offering only when it would keep some work and leave some out. */
+  const critical = estimate.lines.filter((line) => line.urgency === 'critical').length
+  const canPickCritical = critical > 0 && critical < estimate.lines.length
   return (
     <>
       {estimate.lines.length > 1 ? (
@@ -579,16 +546,17 @@ function LinesList({
             <Button variant="secondary" size="sm" onClick={onSelectAll}>
               {t('Select all')}
             </Button>
-            <Button variant="secondary" size="sm" onClick={onSelectCritical} className="text-orange-ink">
-              {t('Critical only')}
-            </Button>
+            {canPickCritical ? (
+              <Button variant="secondary" size="sm" onClick={onSelectCritical} className="text-orange-ink">
+                {t('Critical only')}
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : null}
       {estimate.lines.map((line) => {
         const excluded = excludedIds.has(line.id)
-        const tint = URGENCY_TINT[line.urgency ?? 'advisory'] ?? URGENCY_TINT.advisory
-        const note = rtl && line.noteAr ? line.noteAr : line.note
+        const tint = line.urgency ? URGENCY_TINT[line.urgency] : null
         return (
           <section
             key={line.id}
@@ -618,13 +586,15 @@ function LinesList({
                 </h2>
                 {line.kind === 'labour' ? <span className="text-xs text-muted">{t('Labour')}</span> : null}
               </div>
-              <Badge background={tint.bg} color={tint.fg}>
-                {t(tint.label)}
-              </Badge>
+              {tint ? (
+                <Badge background={tint.bg} color={tint.fg}>
+                  {t(tint.label)}
+                </Badge>
+              ) : null}
             </div>
-            {note ? (
-              <p className="m-0 rounded-lg bg-page px-3 py-2.5 text-[13px] leading-relaxed text-body">{note}</p>
-            ) : null}
+            {(line.findings ?? []).map((finding) => (
+              <FindingBlock key={finding.id} token={token} finding={finding} />
+            ))}
             <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
               <span dir="ltr">
                 {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
@@ -660,14 +630,12 @@ function SignatureCard({
     <Card className="rounded-xl p-4">
       <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t('Your signature')}</p>
       <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
-        {t(
-          'Signing confirms you authorise the ticked work at the price shown. A signed PDF is emailed to you and attached to the job card.',
-        )}
+        {t('Signing confirms you authorise the ticked work at the price shown.')}
       </p>
       <Tabs value={mode} onChange={(value) => onModeChange(value as 'drawn' | 'typed')} variant="pill" className="mb-1">
         <TabList>
           <Tab id="drawn">{t('Draw')}</Tab>
-          <Tab id="typed">{t('Type')}</Tab>
+          <Tab id="typed">{t('Type your name')}</Tab>
         </TabList>
         <TabPanel id="drawn">
           <SignaturePad onChange={onDrawnPathChange} hint={t('Sign here')} />
@@ -835,8 +803,16 @@ function DecisionGroup({
 
 /* ----------------------------------------------------- OTP flow */
 
-function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: string) => void }) {
-  const { t } = usePreferences()
+function OtpFlow({
+  token,
+  acceptedLineIds,
+  onReady,
+}: {
+  token: string
+  acceptedLineIds?: string[]
+  onReady: (challengeId: string) => void
+}) {
+  const { t, rtl } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the request opened. Verification names it: a code is bound
@@ -846,17 +822,21 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
 
   async function request() {
     setOtp({ kind: 'requesting' })
+    setCode('')
     try {
-      const res = await publicEstimateApi!.requestOtp(token)
+      const res = await publicEstimateApi!.requestOtp(token, acceptedLineIds)
       setPendingChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        const err = cause as RepositoryError
-        setOtp({ kind: 'unavailable', message: err.message })
+        setOtp({
+          kind: 'unavailable',
+          message:
+            bilingualReason(cause, rtl) ??
+            t('Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.'),
+        })
       } else {
-        const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
-        setOtp({ kind: 'error', message })
+        setOtp({ kind: 'error', message: refusalText(cause, t, rtl) })
       }
     }
   }
@@ -866,28 +846,31 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
     setOtp({ kind: 'verifying' })
     try {
       const res = await publicEstimateApi!.verifyOtp(token, pendingChallengeId, code)
-      if ('verified' in res && res.verified) {
+      if (res.verified) {
         setOtp({ kind: 'verified', challengeId: res.challengeId })
         onReady(res.challengeId)
       } else {
-        setOtp({ kind: 'rejected', reason: 'reason' in res ? res.reason : t('The code did not match.') })
+        setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
-      setOtp({ kind: 'error', message })
+      setOtp({ kind: 'error', message: refusalText(cause, t, rtl) })
     }
   }
+
+  /* A code that expired or ran out of attempts cannot be typed again: the step
+   * goes back to sending one. */
+  const deadCode = otp.kind === 'rejected' && !codeStillAnswerable(otp)
 
   return (
     <Card className="rounded-xl p-4">
       <p className="m-0 mb-1 text-[15px] font-bold text-heading">{t("Confirm it's you")}</p>
       <p className="m-0 mb-3 text-xs leading-relaxed text-muted">
-        {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || otp.kind === 'rejected'
+        {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'verified' || (otp.kind === 'rejected' && !deadCode)
           ? t('Enter the 6-digit code we sent you.')
           : t('We will send a one-time code to the phone on file.')}
       </p>
 
-      {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' ? (
+      {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' || deadCode ? (
         <Button
           variant="secondary"
           size="md"
@@ -906,7 +889,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
         </p>
       ) : null}
 
-      {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'rejected' ? (
+      {otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && !deadCode) ? (
         <>
           <Input
             value={code}
@@ -928,8 +911,13 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
             <Icon name="Check" size={14} />
             {otp.kind === 'verifying' ? t('Verifying...') : t('Verify and sign')}
           </Button>
-          {otp.kind === 'rejected' ? <p className="m-0 mt-2 text-xs text-orange-ink">{otp.reason}</p> : null}
         </>
+      ) : null}
+
+      {otp.kind === 'rejected' ? (
+        <p role="alert" className="m-0 mt-2 text-xs text-orange-ink">
+          {codeVerdictText(otp, t)}
+        </p>
       ) : null}
 
       {otp.kind === 'verified' ? (

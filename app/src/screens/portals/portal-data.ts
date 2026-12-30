@@ -21,8 +21,31 @@ export function isDone(job: JobRow): boolean {
   return job.st === 'completed' || job.st === 'delivered'
 }
 
+/** A card with work still ahead of it: neither finished nor cancelled. */
+export function isStillOpen(job: JobRow): boolean {
+  return !isDone(job) && job.st !== 'cancelled'
+}
+
 export function isInProgress(job: JobRow): boolean {
   return !isDone(job) && job.st === 'in_progress'
+}
+
+/** A job card the technician may still work on: not finished, and not
+ *  cancelled.
+ *
+ *  One rule, in one place, for every technician screen that lists the cards
+ *  they can act on. These screens used to decide in the browser and the rules
+ *  were not the same: the job timer tested a status word the API never uses
+ *  ('done', where the API says 'completed'), so a finished card was still
+ *  offered for a timer, while the parts request took only 'pending' and
+ *  'in_progress'.
+ *
+ *  This is the server's own assigned rule (4.3.1: assigned = every card not
+ *  in completed, delivered or cancelled) read through `isDone`, which treats
+ *  a card finished by its status or by its stage (delivery and past) the same
+ *  way, and leaves the cancelled cards out. */
+export function isOpen(job: JobRow): boolean {
+  return !isDone(job) && job.st !== 'cancelled'
 }
 
 /** Local calendar date as the API's `scheduledDate` stores it (YYYY-MM-DD). */
@@ -30,17 +53,6 @@ export function todayIso(now = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
-}
-
-/** `"9:00 AM"` → `540`. Mirrors `minuteOfDay` in `packages/contract` — the app
- *  deliberately has no dependency on that package (agent 05's call), so the
- *  arithmetic is restated here and the server remains the authority. */
-export function minuteOf(label: string): number {
-  const match = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(label.trim())
-  if (!match) return 0
-  const hour12 = Number(match[1]) % 12
-  const minutes = Number(match[2])
-  return (match[3] === 'PM' ? hour12 + 12 : hour12) * 60 + minutes
 }
 
 /** The technician job-detail route for a job code. */

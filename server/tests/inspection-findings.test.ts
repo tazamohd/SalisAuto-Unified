@@ -14,6 +14,7 @@ import { eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
+import { ARRIVAL_WALKAROUND, INSPECTION_MEDIA_MAX_BYTES } from '@salis/contract'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { customers, users } from '../src/db/schema'
@@ -210,7 +211,8 @@ describe('creating a finding', () => {
 
   it("refuses a role that holds create but not edit on job cards", async () => {
     /* frontdesk is `vc` on jobcards — creates a job card at check-in, cannot
-     * edit one — so it must not be able to record a finding either. */
+     * edit one — so it cannot record a finding either, the arrival walkaround
+     * apart (below). */
     const jobId = await freshJobForTech('DVHC-CREATE-4', TECH_USER)
     const frontdesk = await token('frontdesk', FRONTDESK)
     const response = await post(`/job-cards/${jobId}/inspection-findings`, frontdesk, {
@@ -235,6 +237,129 @@ describe('creating a finding', () => {
       item: 'Belt condition',
     })
     expect(response.statusCode).toBe(400)
+  })
+})
+
+/** The front desk holds `jobcards:c` and not `e`. Product owner, 2026-12-23:
+ *  it may photograph a vehicle as it arrives, and nothing beyond that. */
+describe('the front desk at check-in', () => {
+  const PHOTO = Buffer.from('bytes-of-an-arrival-photo')
+  const WALKAROUND = { ...ARRIVAL_WALKAROUND, severity: 'ok' }
+
+  async function jobAt(stage: string): Promise<string> {
+    const id = ulid()
+    await asPlatform((tx) => tx.execute(sql`
+      insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
+      values (${id}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`FD-${id.slice(-8)}`}, 'Arrival Fixture', 'Toyota Camry', 'general', 'pending', ${stage})
+    `))
+    return id
+  }
+  const setStage = (id: string, stage: string) =>
+    asPlatform((tx) => tx.execute(sql`update job_cards set stage = ${stage} where id = ${id}`))
+  const mediaCount = async (findingId: string) => {
+    const rows = await asPlatform((tx) =>
+      tx.execute(sql`select count(*)::int as n from inspection_media where finding_id = ${findingId}`))
+    return (rows as unknown as { n: number }[])[0]!.n
+  }
+
+  it('records the arrival walkaround and its photos', async () => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const created = await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)
+    expect(created.statusCode, created.body).toBe(201)
+    const id = (created.json() as { _id: string })._id
+    const uploaded = await uploadMedia(`/inspection-findings/${id}/media?stage=before`, desk, PHOTO, 'a.jpg', 'image/jpeg')
+    expect(uploaded.statusCode, uploaded.body).toBe(201)
+    expect(await mediaCount(id)).toBe(1)
+  })
+
+  it.each([
+    ['another finding', { category: 'Brakes', item: 'Front pads' }],
+    ['a verdict', { severity: 'urgent' }],
+    ['a note', { customerNote: 'Needs new pads' }],
+    ['an internal note', { internalNote: 'x' }],
+    ['a reading', { measurements: [{ key: 'pad_thickness', hundredths: 250 }] }],
+    ['its own wording in Arabic', { itemAr: 'نص آخر' }],
+  ])('may not record %s', async (_label, extra) => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const response = await post(`/job-cards/${jobId}/inspection-findings`, desk, { ...WALKAROUND, ...extra })
+    expect(response.statusCode, response.body).toBe(403)
+  })
+
+  it('stops when the card leaves check-in, for the record and for its photos', async () => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const id = ((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).json() as { _id: string })._id
+    await setStage(jobId, 'inspection')
+
+    expect((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).statusCode).toBe(403)
+    const late = await uploadMedia(`/inspection-findings/${id}/media`, desk, PHOTO, 'a.jpg', 'image/jpeg')
+    expect(late.statusCode).toBe(403)
+    expect(await mediaCount(id)).toBe(0)
+  })
+
+  it('may not add video, an "after" photo, or a photo to someone else’s finding', async () => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const advisor = await token('advisor', ADVISOR)
+    const id = ((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).json() as { _id: string })._id
+    const other = ((await post(`/job-cards/${jobId}/inspection-findings`, advisor, { category: 'Brakes', item: 'Pads' })).json() as { _id: string })._id
+
+    const refused = await Promise.all([
+      uploadMedia(`/inspection-findings/${id}/media`, desk, PHOTO, 'a.mp4', 'video/mp4'),
+      uploadMedia(`/inspection-findings/${id}/media?stage=after`, desk, PHOTO, 'a.jpg', 'image/jpeg'),
+      uploadMedia(`/inspection-findings/${other}/media`, desk, PHOTO, 'a.jpg', 'image/jpeg'),
+    ])
+    expect(refused.map((response) => response.statusCode)).toEqual([403, 403, 403])
+    expect(await mediaCount(id) + await mediaCount(other)).toBe(0)
+  })
+
+  it('is held to the photo size while the upload is read, not the video one', async () => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const id = ((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).json() as { _id: string })._id
+    const ceiling = INSPECTION_MEDIA_MAX_BYTES.photo
+    const send = (bytes: number) =>
+      uploadMedia(`/inspection-findings/${id}/media`, desk, Buffer.alloc(bytes, 1), 'a.jpg', 'image/jpeg')
+
+    expect((await send(ceiling)).statusCode).toBe(201)
+    const over = await send(ceiling + 1024 * 1024)
+    expect(over.statusCode, over.body).toBe(413)
+    expect(await mediaCount(id)).toBe(1)
+  })
+
+  it('still cannot change a finding or mark a photo', async () => {
+    const jobId = await jobAt('checkin')
+    const desk = await token('frontdesk', FRONTDESK)
+    const id = ((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).json() as { _id: string })._id
+    const media = ((await uploadMedia(`/inspection-findings/${id}/media`, desk, PHOTO, 'a.jpg', 'image/jpeg')).json() as { _id: string })._id
+    expect((await patch(`/inspection-findings/${id}`, desk, { severity: 'urgent' })).statusCode).toBe(403)
+    expect((await patch(`/inspection-media/${media}`, desk, { annotations: [] })).statusCode).toBe(403)
+  })
+
+  it('gives a role without create or edit nothing', async () => {
+    const jobId = await jobAt('checkin')
+    const callcenter = await token('callcenter', FRONTDESK)
+    expect((await post(`/job-cards/${jobId}/inspection-findings`, callcenter, WALKAROUND)).statusCode).toBe(403)
+  })
+
+  it('answers 404, not 403, for a card that is not there or is another tenant’s', async () => {
+    const jobId = await jobAt('checkin')
+    const { SignJWT } = await import('jose')
+    const elsewhere = await new SignJWT({ role: 'frontdesk', org_id: ulid(), branch_id: ulid() })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(ulid())
+      .setIssuer(env.JWT_ISSUER)
+      .setAudience(env.JWT_AUDIENCE)
+      .setIssuedAt()
+      .setExpirationTime('15m')
+      .sign(new TextEncoder().encode(env.JWT_SECRET as string))
+    const desk = await token('frontdesk', FRONTDESK)
+    const id = ((await post(`/job-cards/${jobId}/inspection-findings`, desk, WALKAROUND)).json() as { _id: string })._id
+
+    expect((await post(`/job-cards/${jobId}/inspection-findings`, elsewhere, WALKAROUND)).statusCode).toBe(404)
+    expect((await uploadMedia(`/inspection-findings/${id}/media`, elsewhere, PHOTO, 'a.jpg', 'image/jpeg')).statusCode).toBe(404)
   })
 })
 

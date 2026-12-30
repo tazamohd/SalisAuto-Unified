@@ -49,7 +49,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
     isLive: true,
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
     get financeReports() {
-      return { invoicesSummary: async () => h.summary }
+      /* One day's figures ("Invoiced today") are not the whole register's. */
+      return {
+        invoicesSummary: async (range: { from?: string }) =>
+          range.from ? { ...(h.summary as object), invoicedHalalas: 0, outstandingHalalas: 0 } : h.summary,
+      }
     },
   } as unknown as typeof import('@/data/repository')
 })

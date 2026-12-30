@@ -75,7 +75,8 @@ function inScope<T>(rows: readonly T[], scope: string): readonly T[] {
 export function DiagnosticReport() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { can } = useSession()
+  const { can, fieldHidden } = useSession()
+  const pricesHidden = fieldHidden('Estimate prices')
   /* The job card this report is about. The URL names it — `?jobCardId=`,
    * the same key every job-scoped collection in the workshop uses
    * (`inspectionFindings`, `estimates`), with the workshop's own `?id=`
@@ -192,7 +193,7 @@ export function DiagnosticReport() {
       ),
     },
     { header: 'Qty', cell: (part) => <span className="font-mono">{part.qty}</span> },
-    { header: 'Unit price', cell: (part) => <Money sar={part.price} className="text-[12.5px] text-heading" /> },
+    ...(pricesHidden ? [] : [{ header: 'Unit price', cell: (part: Part) => <Money sar={part.price} className="text-[12.5px] text-heading" /> }]),
   ]
 
   /* The parts table is the same on both layouts: below 860px ~DataTable~
@@ -203,7 +204,7 @@ export function DiagnosticReport() {
       columns={partsColumns}
       rows={partRows as Part[]}
       rowKey={(part, index) => part._id ?? `${part.part}-${index}`}
-      empty={<EmptyState icon="Package" title={t('No parts listed')} />}
+      empty={<EmptyState icon="Package" title={t('No parts listed')} description={t('Parts appear here once they are added.')} />}
       mobileCard={(part) => (
         <>
           <MobileCardHeader
@@ -227,10 +228,12 @@ export function DiagnosticReport() {
             }
           />
           <MobileCardRow label={t('Qty')} value={<span className="font-mono">{part.qty}</span>} />
-          <MobileCardRow
-            label={t('Unit price')}
-            value={<Money sar={part.price} className="text-[12.5px] text-heading" />}
-          />
+          {pricesHidden ? null : (
+            <MobileCardRow
+              label={t('Unit price')}
+              value={<Money sar={part.price} className="text-[12.5px] text-heading" />}
+            />
+          )}
         </>
       )}
     />
@@ -302,7 +305,11 @@ export function DiagnosticReport() {
           </div>
           {findingRows.length === 0 ? (
             <div className="p-4">
-              <EmptyState icon="SearchCheck" title={t('No findings recorded')} />
+              <EmptyState
+                icon="SearchCheck"
+                title={t('No findings recorded')}
+                description={t('Findings appear here once they are recorded.')}
+              />
             </div>
           ) : (
             <MobileList>
@@ -352,7 +359,11 @@ export function DiagnosticReport() {
           </div>
           {labourRows.length === 0 ? (
             <div className="p-4">
-              <EmptyState icon="Clock" title={t('No labour lines yet')} />
+              <EmptyState
+                icon="Clock"
+                title={t('No labour lines yet')}
+                description={t('Labour appears here once it is added.')}
+              />
             </div>
           ) : (
             <MobileList>
@@ -360,7 +371,8 @@ export function DiagnosticReport() {
                 <MobileCard key={line._id ?? `${line.task}-${index}`}>
                   <MobileCardHeader title={rtl ? line.ar || line.task : line.task} />
                   <p className="m-0 text-[11px] text-muted">
-                    {line.hrs} {t('hr')} × <Money sar={line.rate} bare className="text-muted" />
+                    {line.hrs} {t('hr')}
+                    {pricesHidden ? null : <> × <Money sar={line.rate} bare className="text-muted" /></>}
                   </p>
                 </MobileCard>
               ))}
@@ -493,7 +505,11 @@ export function DiagnosticReport() {
             </div>
             {findingRows.length === 0 ? (
               <div className="p-4">
-                <EmptyState icon="SearchCheck" title={t('No findings recorded')} />
+                <EmptyState
+                  icon="SearchCheck"
+                  title={t('No findings recorded')}
+                  description={t('Findings appear here once they are recorded.')}
+                />
               </div>
             ) : (
               <ul className="m-0 flex list-none flex-col p-0">
@@ -554,7 +570,11 @@ export function DiagnosticReport() {
             </div>
             {labourRows.length === 0 ? (
               <div className="p-4">
-                <EmptyState icon="Clock" title={t('No labour lines yet')} />
+                <EmptyState
+                  icon="Clock"
+                  title={t('No labour lines yet')}
+                  description={t('Labour appears here once it is added.')}
+                />
               </div>
             ) : (
               <ul className="m-0 flex list-none flex-col p-0">
@@ -571,7 +591,8 @@ export function DiagnosticReport() {
                         {rtl ? line.ar || line.task : line.task}
                       </p>
                       <p className="mt-px text-[11px] text-muted">
-                        {line.hrs} {t('hr')} × <Money sar={line.rate} bare className="text-muted" />
+                        {line.hrs} {t('hr')}
+                    {pricesHidden ? null : <> × <Money sar={line.rate} bare className="text-muted" /></>}
                       </p>
                     </div>
                   </li>

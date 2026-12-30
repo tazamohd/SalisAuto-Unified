@@ -66,7 +66,7 @@ const withParents = (body: Record<string, unknown>) => {
   return out
 }
 
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
+/** Columns under a per-org unique index (src/db/schema/) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
 const UNIQUE_FIELDS = new Set([
@@ -79,7 +79,7 @@ const UNIQUE_FIELDS = new Set([
 const SCHED_FIELDS = ['bay', 'scheduledDate', 'timeLabel', 'startMinute', 'durationMins', 'period']
 
 const appointmentsBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"scheduledDate":"2026-09-30","timeLabel":"9:00 AM","startMinute":0,"durationMins":5,"customerName":"Proof-006","vehicleLabel":"Proof-007","plate":"ABC 1234","serviceLabel":"Proof-008","bay":"B1","status":"awaiting"})
+  const v: Record<string, unknown> = withParents({"scheduledDate":"2026-09-30","timeLabel":"9:00 AM","startMinute":0,"durationMins":5,"customerName":"Proof-006","vehicleLabel":"Proof-007","plate":"ABJ 1","serviceLabel":"Proof-008","bay":"B1","status":"awaiting"})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'
@@ -305,7 +305,7 @@ describe('collection proof: delivery-signoffs', () => {
 })
 
 const partsBody = (n: number) => {
-  const v: Record<string, unknown> = withParents({"name":"Proof-009","sku":"Proof-010","priceHalalas":0,"reorderLevel":0,"backorderable":false,"openingStock":0})
+  const v: Record<string, unknown> = withParents({"name":"Proof-009","sku":"Proof-010","priceHalalas":0,"costHalalas":0,"reorderLevel":0,"backorderable":false,"openingStock":0})
   for (const k of Object.keys(v)) {
     if (k === 'bay') v[k] = BAYS[n % BAYS.length]
     else if (k === 'timeLabel') v[k] = n % 2 === 0 ? '9:00 AM' : '10:30 AM'

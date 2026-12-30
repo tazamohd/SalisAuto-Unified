@@ -132,6 +132,30 @@ for (const entry of label) {
   }
 }
 
+// The manifest inside the iOS app says the same as the label.
+const manifest = readFileSync(join(APP, 'ios/App/App/PrivacyInfo.xcprivacy'), 'utf8')
+const squash = (value) => value.replace(/_/g, '').toLowerCase()
+const declared = [
+  ...manifest.matchAll(
+    /<key>NSPrivacyCollectedDataType<\/key>\s*<string>NSPrivacyCollectedDataType(\w+)<\/string>\s*<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<(true|false)\/>/g
+  ),
+].map((m) => `${squash(m[1])}:${m[2]}`)
+const expected = label.map(
+  (e) => `${squash(e.category)}:${e.data_protections.includes('DATA_LINKED_TO_YOU')}`
+)
+if (JSON.stringify(declared.sort()) !== JSON.stringify(expected.sort())) {
+  note('privacy: PrivacyInfo.xcprivacy does not declare the same data types as app_privacy_details.json')
+}
+if (!/<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(manifest)) {
+  note('privacy: PrivacyInfo.xcprivacy must declare NSPrivacyTracking false')
+}
+if (!readFileSync(join(APP, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8').includes('PrivacyInfo.xcprivacy in Resources')) {
+  note('privacy: PrivacyInfo.xcprivacy is not in the Xcode resources, so it is never bundled')
+}
+if (!readFileSync(join(APP, 'ios/App/App/Info.plist'), 'utf8').includes('<key>ITSAppUsesNonExemptEncryption</key>')) {
+  note('export compliance: Info.plist does not declare ITSAppUsesNonExemptEncryption')
+}
+
 // ── 3. "Not collected" stays true ───────────────────────────────────────────
 
 const pkg = JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8'))

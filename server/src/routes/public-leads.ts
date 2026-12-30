@@ -34,19 +34,17 @@
  *  platform operator's promotion belongs to the tenant, not to the operator's
  *  home tenant).
  */
-import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { writeAudit } from '../audit/audit'
 import { notePlatformRead } from '../audit/platform-reads'
-import { leads, publicLeads } from '../db/schema'
-import type { Tx } from '../db/tenant'
+import { publicLeads } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { metaOf, parseListQuery, principalOf } from '../http/context'
 import { notFound, ruleViolated } from '../http/errors'
 import { findOne, listRows } from '../query'
 import { collectionByKey, type CollectionDef } from '../registry'
 import { requirePermission } from '../security/permissions'
+import { findLead, insertLeadFromIntake, loadIntake, markIntakePromoted } from '../services/public-leads-service'
 import { meta } from '../present'
 import { presentRow, type RouteDeps } from './collections'
 
@@ -99,20 +97,6 @@ const publicLeadDef: CollectionDef = {
     promotedLeadId: row.promotedLeadId ?? null,
     promotedAt: isoOrNull(row.promotedAt as Date | string | null | undefined),
   }),
-}
-
-type IntakeRow = typeof publicLeads.$inferSelect
-
-async function loadIntake(tx: Tx, id: string, options: { forUpdate?: boolean } = {}): Promise<IntakeRow> {
-  const base = tx
-    .select()
-    .from(publicLeads)
-    .where(and(eq(publicLeads.id, id), isNull(publicLeads.deletedAt)))
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Public lead')
-  return row
 }
 
 export function registerPublicLeadRoutes(app: FastifyInstance, deps: RouteDeps): void {
@@ -172,11 +156,7 @@ export function registerPublicLeadRoutes(app: FastifyInstance, deps: RouteDeps):
       /* Idempotent: a lead already promoted returns the CRM lead it became
        * rather than creating a second one — a replay is a no-op, not a 409. */
       if (intake.promotedLeadId) {
-        const [existing] = await tx
-          .select()
-          .from(leads)
-          .where(and(eq(leads.id, intake.promotedLeadId), isNull(leads.deletedAt)))
-          .limit(1)
+        const existing = await findLead(tx, intake.promotedLeadId)
         if (existing) {
           return {
             status: 200,
@@ -203,39 +183,11 @@ export function registerPublicLeadRoutes(app: FastifyInstance, deps: RouteDeps):
         )
       }
 
-      const leadId = ulid()
-      const [created] = await tx
-        .insert(leads)
-        .values({
-          id: leadId,
-          /* The intake's own organization, not the actor's: a platform operator
-           * promoting a tenant's lead must not file it in their home tenant. */
-          orgId: intake.orgId,
-          branchId: principal.scope === 'platform' ? null : principal.branchId,
-          name: intake.name,
-          company: intake.company,
-          /* No money from a web form — the pipeline's value is what the sales
-           * team learns later, never a number a visitor typed. */
-          valueHalalas: 0,
-          source: intake.source ?? 'Website',
-          stage: 'new',
-          leadDate: new Date().toISOString().slice(0, 10),
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
+      const created = await insertLeadFromIntake(tx, intake, principal)
       if (!created) throw notFound('Lead')
+      const leadId = created.id
 
-      const [updated] = await tx
-        .update(publicLeads)
-        .set({
-          status: 'promoted',
-          promotedLeadId: leadId,
-          promotedAt: new Date(),
-          updatedBy: principal.userId,
-        })
-        .where(eq(publicLeads.id, intake.id))
-        .returning()
+      const updated = await markIntakePromoted(tx, intake.id, leadId, principal)
 
       await writeAudit(tx, {
         actor: principal,

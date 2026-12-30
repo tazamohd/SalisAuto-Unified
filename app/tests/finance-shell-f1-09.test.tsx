@@ -22,8 +22,8 @@ import { renderWithProviders } from './helpers/render'
  *  - Configuration is real tabs over endpoints, not a grid of fixed cards. */
 
 const { downloadCsv } = vi.hoisted(() => ({ downloadCsv: vi.fn() }))
-vi.mock('@/screens/accounting/reporting', async () => {
-  const actual = await vi.importActual<typeof import('@/screens/accounting/reporting')>('@/screens/accounting/reporting')
+vi.mock('@/lib/csv', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/csv')>('@/lib/csv')
   return { ...actual, downloadCsv }
 })
 

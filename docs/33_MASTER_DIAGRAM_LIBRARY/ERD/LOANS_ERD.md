@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # LOANS ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 2 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 2 tables
 
 ### LOANS
 
@@ -37,7 +37,6 @@ erDiagram
     date paid_date
     varchar status
   }
-  loan_contracts ||--o{ loan_repayments : "org_id"
   loan_contracts ||--o{ loan_repayments : "loan_contract_id"
 ```
 

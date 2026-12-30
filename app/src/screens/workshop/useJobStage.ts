@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/ui/Toast'
@@ -6,6 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
 import { isRefusal, transitionFailureMessage, transitionJob } from './api'
 import { nextStageOf, railLabelFor, type JobRow, type JobStage } from './stages'
 import type { JobCheckInIntake } from '@contract'
@@ -19,6 +20,11 @@ export interface StageAdvanceOptions {
   /** The check-in's structured fields — read by the server on
    *  `checkin → inspection` alone, stored on the card with the move. */
   intake?: JobCheckInIntake
+  /** The reason the move goes ahead with records missing (`jobcards:d`). */
+  exception?: string
+  /** Called with the server's refusal, for the screen that has a field to offer
+   *  in answer to it (a lower odometer reading). The message is shown anyway. */
+  onRefused?: (cause: unknown) => void
 }
 
 /** What every stage screen in the workshop loop shares.
@@ -50,8 +56,8 @@ export interface JobStageValue {
   /** True when the refusal is final — a role, a rule, a duty conflict. Retrying
    *  the same request with the same person will be refused again. */
   refused: boolean
-  /** False when the screen was opened with no `?id=`: the card shown is only
-   *  the first one, so nothing may be saved against it. */
+  /** False when the screen was opened with no `?id=`: there is no card, or in
+   *  the demo build only the first one for reference, so nothing may be saved. */
   chosen: boolean
   /** There is a card to act on and a server to act against: `?id=` was given
    *  and this build has an API behind it. Role-independent - the half of the
@@ -80,9 +86,10 @@ export interface JobStageValue {
 /** Resolves the job card from `?id=`, and turns a stage move into a request.
  *
  *  `?id=` carries the business code the design shows (`A3F8B2C1`). Without one
- *  the first card is *shown*, so the screen still reads as it did in the
- *  prototypes, but `chosen` is false and nothing may be saved: a stage screen
- *  opened bare used to move whichever card happened to be first.
+ *  there is no card: a stage screen opened bare used to act on whichever card
+ *  happened to be first (API-043). `ChosenJob` offers the cards to pick from.
+ *  Only the demo build, which has no server to save to, still shows its first
+ *  card for reference, with `chosen` false.
  *
  *  The card is fetched by that id (`GET /jobs/:id`, which resolves the code),
  *  not looked up in `useCollection('jobs')`: that is page 1 of 25, and a card
@@ -90,7 +97,7 @@ export interface JobStageValue {
  *  The page-1 `jobs` list this hook used to expose had no consumer and is
  *  gone with it. */
 export function useJobStage(): JobStageValue {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
@@ -98,10 +105,19 @@ export function useJobStage(): JobStageValue {
   const [params] = useSearchParams()
 
   const requested = params.get('id')
-  const jobs = useRecord('jobs', requested)
+  const jobs = useRecord('jobs', requested, { orFirst: !isLive })
   const [status, setStatus] = useState<StageStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)
+  /* A move that finishes after the user opened another card must not pull them
+   * off it. */
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const job = jobs.data as JobRow | undefined
 
@@ -112,11 +128,12 @@ export function useJobStage(): JobStageValue {
       setError(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason, options.intake)
+        await transitionJob(job._id ?? job.id, to, options.reason, options.intake, ...(options.exception ? [options.exception] : []))
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
-        const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+        options.onRefused?.(cause)
+        const message = bilingualReason(cause, rtl) ?? t(transitionFailureMessage(cause, 'The stage could not be changed.'))
         setError(message)
         toast.show({ title: t(railLabelFor(to)), description: message, error: true })
         return false
@@ -130,12 +147,12 @@ export function useJobStage(): JobStageValue {
       if (job.vehicleId) await client.invalidateQueries({ queryKey: queryKeys.entity('vehicles', job.vehicleId) })
       setStatus('idle')
       toast.show({ title: t(railLabelFor(to)), description: job.id })
-      if (options.then) {
+      if (options.then && mounted.current) {
         navigate(`${options.then}?id=${encodeURIComponent(job.id)}`)
       }
       return true
     },
-    [client, job, navigate, requested, t, toast]
+    [client, job, navigate, requested, rtl, t, toast]
   )
 
   /* A card named in the URL and a build with a server behind it: the two
@@ -166,7 +183,8 @@ export function useJobStage(): JobStageValue {
    *  accepted `c` for this move since P1-5; only the screen had not caught up,
    *  so a real receptionist could not complete a check-in at all. */
   const mayAdvanceTo = (to: JobStage | undefined): boolean => {
-    if (!to) return false
+    /* A cancelled card moves nowhere, for anyone. */
+    if (!to || job?.st === 'cancelled') return false
     if (to === 'delivery' || to === 'closed') return can('jobcards', 'a')
     if (to === 'inspection' && job?.stage === 'checkin') {
       return can('jobcards', 'c') || can('jobcards', 'e')

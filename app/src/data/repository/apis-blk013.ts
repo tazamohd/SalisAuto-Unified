@@ -54,6 +54,9 @@ export interface OrgSettingsValues {
   /** Whole km a reading may fall below a vehicle's highest before it counts as
    *  an odometer rollback (CC-04). Null reads as zero. Org-level only. */
   odometerRollbackToleranceKm: number | null
+  /** The efficiency a technician is expected to reach, in whole percent. Null
+   *  is "no target set". Org-level only. */
+  technicianEfficiencyTargetPct: number | null
 }
 
 export interface OrgSettingsRow extends OrgSettingsValues {
@@ -378,6 +381,12 @@ export interface PayablesSummary {
     canEdit: boolean
     canPost: boolean
     canPay: boolean
+    /** Support is acting as this user, so the server takes no payment whatever
+     *  the role holds. Absent from a server that predates it. */
+    payBlockedByImpersonation?: boolean
+    /** Drafts (`_id`) the caller recorded or edited, which segregation of
+     *  duties bars it from posting. Absent from a server that predates it. */
+    authoredDraftIds?: readonly string[]
     canVoid: boolean
   }
 }

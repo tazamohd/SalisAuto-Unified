@@ -68,7 +68,7 @@ async function draft(): Promise<{ _id: string; taxHalalas: number }> {
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     payload: {
       customerName: 'VAT Return Customer',
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
     },
   })
@@ -344,6 +344,34 @@ describe('input VAT from posted supplier bills', () => {
     })
     expect(res.statusCode, res.body).toBe(200)
     expect((res.json() as TaxReturn).inputVatHalalas).toBe(9_000)
+  })
+
+  /* RAC9: net 40.00, VAT 6.00, recorded by the accountant, posted by the
+   * owner, who holds accounting:a and neither c nor e. */
+  it('rises by exactly the bill’s VAT, with account 1400, when the owner posts the accountant’s bill', async () => {
+    const accountant = await harness.token('accountant')
+    const owner = await harness.token('owner')
+    const supplierId = await supplier(owner)
+    const day = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10)
+    const period = `?from=${day}&to=${day}`
+    const inputVatAccount = async () => {
+      const res = await harness.app.inject({ method: 'GET', url: '/api/v1/accounting/coa?pageSize=200', ...auth(owner) })
+      expect(res.statusCode, res.body).toBe(200)
+      const row = (res.json() as { rows: { code: string; balanceHalalas: number }[] }).rows.find((a) => a.code === '1400')
+      return row?.balanceHalalas ?? 0
+    }
+
+    const id = await bill(accountant, supplierId, day, 600)
+    const before = { vat: (await taxReturn(period)).inputVatHalalas ?? 0, account: await inputVatAccount() }
+
+    /* Whoever recorded the bill may not post it, and a refusal moves nothing. */
+    const own = await inject('POST', `/accounting/supplier-bills/${id}/post`, accountant)
+    expect(own.statusCode, own.body).toBe(403)
+    expect((await taxReturn(period)).inputVatHalalas).toBe(before.vat)
+
+    await postBill(owner, id)
+    expect((await taxReturn(period)).inputVatHalalas).toBe(before.vat + 600)
+    expect(await inputVatAccount()).toBe(before.account + 600)
   })
 })
 /* ── end pack S ── */

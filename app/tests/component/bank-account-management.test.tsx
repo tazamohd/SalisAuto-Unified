@@ -42,7 +42,12 @@ function summary(): BankAccountSummaryView {
         netMovementHalalas: 95000,
         matchedNetMovementHalalas: 100000,
         unmatchedNetMovementHalalas: -5000,
+        firstStatementDate: '2026-09-01',
         lastStatementDate: '2026-09-05',
+        openingBalanceHalalas: null,
+        openingAsOf: null,
+        movementSinceOpeningHalalas: null,
+        balanceHalalas: null,
       },
       {
         account: 'Al Rajhi Reserve',
@@ -54,7 +59,12 @@ function summary(): BankAccountSummaryView {
         netMovementHalalas: 500000,
         matchedNetMovementHalalas: 0,
         unmatchedNetMovementHalalas: 500000,
+        firstStatementDate: '2026-09-10',
         lastStatementDate: '2026-09-10',
+        openingBalanceHalalas: null,
+        openingAsOf: null,
+        movementSinceOpeningHalalas: null,
+        balanceHalalas: null,
       },
     ],
     totals: {
@@ -76,8 +86,10 @@ function liveApi(bankAccounts: FinanceTotalsApi['bankAccounts']): FinanceTotalsA
     bankAccounts,
     expenses: vi.fn(),
     warranties: vi.fn(),
+    recordExpense: vi.fn(),
     approveExpense: vi.fn(),
     payExpense: vi.fn(),
+    setOpeningBalance: vi.fn(),
   }
 }
 
@@ -106,7 +118,7 @@ describe('BankAccountManagement (live)', () => {
     expect(screen.getAllByText('Bank Accounts').length).toBeGreaterThan(0)
   })
 
-  it('shows the server totals in the KPIs and claims movement, not a balance', async () => {
+  it('shows the server totals in the KPIs, and no balance where no opening balance is recorded', async () => {
     state.api = liveApi(vi.fn().mockResolvedValue(summary()))
     renderWithProviders(<BankAccountManagement />, { role: 'owner' })
     await screen.findByText('Al Rajhi Reserve')
@@ -114,10 +126,14 @@ describe('BankAccountManagement (live)', () => {
     expect(screen.getAllByText('Unreconciled').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Statement Lines').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Net Movement').length).toBeGreaterThan(0)
-    expect(
-      screen.getByText('Imported statement movement — not a verified bank available balance.'),
-    ).toBeInTheDocument()
+    expect(screen.getAllByText(
+      'A balance is shown only for an account with a recorded opening balance. Imported movement alone is not a bank balance.',
+    ).length).toBeGreaterThan(0)
     expect(screen.queryByText('Net Balance')).not.toBeInTheDocument()
+    /* Neither fixture account has an opening balance, so neither shows a
+     * figure under Balance: the label says why, once for each. */
+    expect(screen.getAllByText('No opening balance')).toHaveLength(2)
+    expect(screen.queryByText('Overdrawn')).not.toBeInTheDocument()
   })
 
   it('takes the movement from the server\'s whole-scope total, not from the rows it was given', async () => {
@@ -142,9 +158,9 @@ describe('BankAccountManagement (live)', () => {
     expect(screen.queryByText('Available Balance')).not.toBeInTheDocument()
     expect(screen.queryByText('Bank Balance')).not.toBeInTheDocument()
     expect(screen.queryByText('Current Balance')).not.toBeInTheDocument()
-    expect(
-      screen.getByText('Imported statement movement — not a verified bank available balance.'),
-    ).toBeInTheDocument()
+    expect(screen.getAllByText(
+      'A balance is shown only for an account with a recorded opening balance. Imported movement alone is not a bank balance.',
+    ).length).toBeGreaterThan(0)
   })
 
   it('shows the read failure with a retry', async () => {

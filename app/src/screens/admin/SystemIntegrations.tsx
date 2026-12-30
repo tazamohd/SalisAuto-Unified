@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -25,6 +25,7 @@ import {
   type IntegrationEventView,
   type LocalizedText,
 } from '@/data/repository'
+import { CardPaymentSetup } from './CardPaymentSetup'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
 const CENTER_KEY = ['integration-center'] as const
@@ -112,6 +113,9 @@ export function SystemIntegrations() {
     queryFn: () => integrationCenterApi!.list(),
     enabled: integrationCenterApi !== null,
   })
+
+  /** Card payment is set up account by account, in `CardPaymentSetup`. */
+  const isCard = (row: IntegrationCenterView) => row.providerKey === 'card_gateway'
 
   const trail = useQuery({
     queryKey: ['integration-center', 'events', openKey],
@@ -457,6 +461,17 @@ export function SystemIntegrations() {
     )
   }
 
+  const details = (row: IntegrationCenterView) =>
+    isCard(row) ? (
+      <CardPaymentSetup />
+    ) : (
+      <>
+        <div className={isMobile ? undefined : 'mt-3'}>{controls(row)}</div>
+        {credentials(row)}
+        {history(row)}
+      </>
+    )
+
   return (
     <div className={shell}>
       {header}
@@ -505,10 +520,9 @@ export function SystemIntegrations() {
                     }
                     trailing={<IntegrationStatusBadge status={row.status} />}
                   />
-                  <MobileCardRow value={evidence(row)} />
-                  {controls(row)}
-                  {credentials(row)}
-                  {history(row)}
+                  {/* Not a MobileCardRow: that cuts a sentence short. */}
+                  {isCard(row) ? null : <div className="text-[13px] text-body">{evidence(row)}</div>}
+                  {details(row)}
                 </MobileCard>
               ) : (
                 <div key={row.providerKey} data-provider={row.providerKey} className="rounded-lg border border-border p-4">
@@ -519,14 +533,12 @@ export function SystemIntegrations() {
                       </span>
                       <div className="flex flex-col gap-1">
                         <p className="text-sm font-semibold text-heading">{name(row)}</p>
-                        {evidence(row)}
+                        {isCard(row) ? null : evidence(row)}
                       </div>
                     </div>
                     <IntegrationStatusBadge status={row.status} />
                   </div>
-                  <div className="mt-3">{controls(row)}</div>
-                  {credentials(row)}
-                  {history(row)}
+                  {details(row)}
                 </div>
               ),
             )}

@@ -9,6 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import { auditLog, payments } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
+import { recordBefore } from './stage-records'
+import { testPlate } from './plates'
 
 let harness: Harness
 
@@ -319,7 +321,7 @@ describe('invoices and payments', () => {
       url: '/api/v1/invoices',
       ...json(token, {
         customerName: 'Ahmed Al-Rashid',
-        dueDate: '2026-09-01',
+        dueDate: '2031-12-31',
         lines: [
           { description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas },
         ],
@@ -340,7 +342,7 @@ describe('invoices and payments', () => {
     const token = await harness.token('accountant')
     const payload = {
       customerName: 'Idempotent Customer',
-      dueDate: '2026-09-02',
+      dueDate: '2031-12-31',
       lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }],
     }
     const headers = {
@@ -378,7 +380,7 @@ describe('invoices and payments', () => {
       headers,
       payload: {
         customerName: 'A',
-        dueDate: '2026-09-03',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'fee', qty: 1, unitPriceHalalas: 1_000 }],
       },
     })
@@ -388,7 +390,7 @@ describe('invoices and payments', () => {
       headers,
       payload: {
         customerName: 'B',
-        dueDate: '2026-09-03',
+        dueDate: '2031-12-31',
         lines: [{ description: 'x', kind: 'fee', qty: 1, unitPriceHalalas: 9_000 }],
       },
     })
@@ -471,7 +473,7 @@ describe('invoices and payments', () => {
       url: '/api/v1/invoices',
       ...json(token, {
         customerName: 'Neighbour Customer',
-        dueDate: '2026-09-01',
+        dueDate: '2031-12-31',
         lines: [{ description: 'Oil change', kind: 'labour', qty: 1, unitPriceHalalas: 50_000 }],
       }),
     })
@@ -714,7 +716,7 @@ describe('workshop stage machine', () => {
       url: '/api/v1/jobs',
       ...json(token, {
         customerName: 'Ahmed Al-Rashid',
-        vehicleLabel: 'Toyota Camry 2022',
+        vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
         service: 'maintenance',
       }),
     })
@@ -731,7 +733,7 @@ describe('workshop stage machine', () => {
     const legal = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/jobs/${id}/transition`,
-      ...json(token, { to: 'inspection' }),
+      ...json(token, { to: 'inspection', ...(await recordBefore(harness.app, token, id, 'inspection')) }),
     })
     expect(legal.statusCode, legal.body).toBe(200)
     expect(legal.json().stage).toBe('inspection')
@@ -748,7 +750,7 @@ describe('workshop stage machine', () => {
       url: '/api/v1/jobs',
       ...json(token, {
         customerName: 'Layla Haddad',
-        vehicleLabel: 'Nissan Patrol 2021',
+        vehiclePlate: testPlate(), vehicleLabel: 'Nissan Patrol 2021',
         service: 'maintenance',
       }),
     })

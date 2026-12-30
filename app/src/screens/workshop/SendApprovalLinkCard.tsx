@@ -4,24 +4,19 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import {
-  approvalLinks,
-  type ApprovalLinkDeliveryOutcome,
-  type ApprovalLinkIssued,
-} from '@/data/repository'
+import { approvalLinks, type ApprovalLinkIssued } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { transitionFailureMessage } from './api'
-
-/** What staff are told after sending an approval link. Never "delivered": the
- *  provider's acceptance is the most this deployment can know. */
-const APPROVAL_LINK_OUTCOME_TEXT: Record<ApprovalLinkDeliveryOutcome, string> = {
-  accepted: 'Sent. The provider accepted the message.',
-  sent_mock: 'Sent through the test messaging transport; no real message left the system.',
-  unavailable: 'Messaging is not set up for this garage. Copy the link and send it yourself.',
-  opted_out: 'The customer turned off estimate messages on this channel. Copy the link instead.',
-  no_phone: 'The customer record has no phone number. Copy the link instead.',
-  failed: 'The message could not be sent. Copy the link instead.',
-}
+import {
+  DRAFT_STATE_TEXT,
+  LINK_CHANNEL_LABEL,
+  LinkDestination,
+  MessagesNotConnected,
+  draftStateAfter,
+  useLinkChannels,
+  type LinkChannel,
+} from './approval-link-channels'
+import { APPROVAL_LINK_OUTCOME_TEXT, CODE_UNAVAILABLE_TEXT, approvalLinkDeliveryKind } from './approval-link-delivery'
 
 /** Staff-only remote link dispatch (`estimates:e`), shown alongside the
  *  in-person OTP flow. The customer still opens the link, requests and enters
@@ -31,31 +26,50 @@ const APPROVAL_LINK_OUTCOME_TEXT: Record<ApprovalLinkDeliveryOutcome, string> = 
 export function SendApprovalLinkCard({
   targetId,
   loadingEstimate,
+  draft = false,
+  customerPhone,
   onIssued,
 }: {
   targetId?: string
   loadingEstimate: boolean
+  /** The estimate is still a draft; creating the link marks it sent. */
+  draft?: boolean
+  /** The number the message goes to. Only its last four digits are shown. */
+  customerPhone?: string | null
   onIssued?: () => void
 }) {
   const { t } = usePreferences()
-  const [channel, setChannel] = useState<'whatsapp' | 'sms'>('whatsapp')
+  const { offered, channel, setChannel } = useLinkChannels(approvalLinks !== null)
+  const connected = offered.length > 0
   const [sending, setSending] = useState(false)
   const [issued, setIssued] = useState<ApprovalLinkIssued | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copyStatus, setCopyStatus] = useState<'copied' | 'fallback' | null>(null)
   const linkInputRef = useRef<HTMLInputElement>(null)
 
-  async function sendLink() {
-    if (!approvalLinks || !targetId) return
+  /** `via`: the picker's channel for a first send, the failed attempt's own
+   *  channel for Try again (FIX-011), `null` to create the link and send
+   *  nothing. Answers the link, or null when it was refused. */
+  async function sendLink(via: LinkChannel | null = channel): Promise<ApprovalLinkIssued | null> {
+    if (!approvalLinks || !targetId) return null
     setSending(true)
     setError(null)
     setCopyStatus(null)
     try {
-      const result = await approvalLinks.issue(targetId, { channel })
+      const result = await approvalLinks.issue(targetId, via ? { channel: via } : undefined)
       setIssued(result)
       onIssued?.()
+      return result
     } catch (cause) {
-      setError(transitionFailureMessage(cause, t('Could not send the approval link')))
+      const state = draft ? draftStateAfter(cause) : null
+      /* An unanswered request may have gone through, so it is not reported
+       * as "nothing was saved". */
+      const reason =
+        state === 'unknown'
+          ? `${t('Could not send the approval link')}.`
+          : transitionFailureMessage(cause, t('Could not send the approval link'))
+      setError(state ? `${reason} ${t(DRAFT_STATE_TEXT[state])}` : reason)
+      return null
     } finally {
       setSending(false)
     }
@@ -73,8 +87,15 @@ export function SendApprovalLinkCard({
     }
   }
 
-  const deliveryAccepted =
-    issued?.delivery?.outcome === 'accepted' || issued?.delivery?.outcome === 'sent_mock'
+  async function createAndCopy() {
+    const result = await sendLink(null)
+    if (result) await copyLink(result.url)
+  }
+
+  const deliveryKind = issued?.delivery ? approvalLinkDeliveryKind(issued.delivery.outcome) : null
+  const deliveryAccepted = deliveryKind === 'sent'
+  /** The channel a failed send went out on, when a second attempt may work. */
+  const retryChannel = issued?.delivery && deliveryKind === 'retry' ? issued.delivery.channel : null
 
   return (
     <Card className="p-4">
@@ -88,29 +109,33 @@ export function SendApprovalLinkCard({
       {approvalLinks ? (
         <div className="mt-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-2.5">
-            <label className="flex min-w-[120px] flex-1 flex-col gap-1 text-xs font-semibold text-heading">
-              {t('Send by')}
-              <Select
-                size="sm"
-                value={channel}
-                onChange={(e) => setChannel(e.target.value === 'sms' ? 'sms' : 'whatsapp')}
-                disabled={sending}
-              >
-                <option value="whatsapp">{t('WhatsApp')}</option>
-                <option value="sms">{t('SMS')}</option>
-              </Select>
-            </label>
+            {offered.length > 1 ? (
+              <label className="flex min-w-[120px] flex-1 flex-col gap-1 text-xs font-semibold text-heading">
+                {t('Send by')}
+                <Select
+                  size="sm"
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value === 'whatsapp' ? 'whatsapp' : 'sms')}
+                  disabled={sending}
+                >
+                  {offered.map((option) => (
+                    <option key={option} value={option}>{t(LINK_CHANNEL_LABEL[option])}</option>
+                  ))}
+                </Select>
+              </label>
+            ) : null}
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => void sendLink()}
+              onClick={() => void (connected ? sendLink() : createAndCopy())}
               loading={sending}
               disabled={!targetId || loadingEstimate}
             >
-              <Icon name="Send" size={14} />
-              {t('Send approval link')}
+              <Icon name={connected ? 'Send' : 'Copy'} size={14} />
+              {connected ? t('Send approval link') : t('Copy link')}
             </Button>
           </div>
+          {connected ? <LinkDestination channel={channel} phone={customerPhone} /> : <MessagesNotConnected />}
 
           {error ? (
             <p role="alert" className="m-0 text-xs text-salis-orange-ink">
@@ -136,12 +161,37 @@ export function SendApprovalLinkCard({
                   }
                 >
                   <Icon
-                    name={deliveryAccepted ? 'CheckCircle' : 'Info'}
+                    name={deliveryAccepted ? 'CheckCircle' : 'AlertTriangle'}
                     size={15}
                     className="mt-0.5 flex-shrink-0"
                   />
                   <span>{t(APPROVAL_LINK_OUTCOME_TEXT[issued.delivery.outcome])}</span>
                 </p>
+              ) : null}
+
+              {issued.codeAvailable === false ? (
+                <p role="note" className="m-0 flex items-start gap-1.5 text-xs text-salis-orange-ink">
+                  <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0" />
+                  <span>{t(CODE_UNAVAILABLE_TEXT)}</span>
+                </p>
+              ) : null}
+
+              {retryChannel ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void sendLink(retryChannel)}
+                    loading={sending}
+                    disabled={!targetId || loadingEstimate}
+                  >
+                    <Icon name="RefreshCw" size={14} />
+                    {t('Try again')}
+                  </Button>
+                  <span className="text-xs text-muted">
+                    {t('Sending again issues a new link, and the current one stops working.')}
+                  </span>
+                </div>
               ) : null}
 
               <div className="flex flex-wrap items-center gap-2">

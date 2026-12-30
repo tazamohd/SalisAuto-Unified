@@ -34,6 +34,8 @@
  *  so neither is clamped.
  */
 
+import { addDays, weekStartOf } from './time-clock'
+
 /** Minutes a garage will accept as an expected duration for one job card. The
  *  upper bound is a day of clock time; a longer job is recorded as the work it
  *  is, not as one expectation nobody can read. Mirrored by the
@@ -254,4 +256,144 @@ export function technicianKpis(input: TechnicianKpiInputs): TechnicianKpis {
     attendanceBps: attendanceBps(input.attendedMinutes, input.scheduledMinutes),
     avgRatingTenths: avgRatingTenths(input.ratingSum, input.ratedJobs),
   }
+}
+
+/* ── PR K: the per-technician KPI series ───────────────────────────────────
+ *
+ *  Days are the organization's own calendar days. A shift or a punch counts on
+ *  the day it started, even when it ends past midnight (the `workDate`
+ *  convention `staff_schedules` and `time_clock_entries` already use). Billed
+ *  minutes count on the day the invoice was issued.
+ *
+ *    available   = a day's published shift minutes; on a day worked with no
+ *                  published shift, the attendance policy's standard day;
+ *                  unknown (null) when that is not configured either
+ *    utilisation = billed / available
+ *    billed to clocked = billed / clocked
+ */
+
+export interface KpiDayInput {
+  /** `YYYY-MM-DD` in the organization's zone. */
+  date: string
+  clockedMinutes: number
+  billedMinutes: number
+  /** Published shift minutes; 0 when there is no published shift that day. */
+  scheduledMinutes: number
+}
+
+export interface KpiFigures {
+  clockedMinutes: number
+  billedMinutes: number
+  /** Null when the technician has no employee record to hold a roster. */
+  scheduledMinutes: number | null
+  availableMinutes: number | null
+  utilisationBps: number | null
+  billedToClockedBps: number | null
+}
+
+export interface KpiBucket extends KpiFigures {
+  /** First and last day of the bucket, clipped to the requested range. */
+  start: string
+  end: string
+}
+
+export function kpiFigures(
+  days: readonly KpiDayInput[],
+  dayMinutes: number | null,
+  rostered: boolean,
+): KpiFigures {
+  let clocked = 0
+  let billed = 0
+  let scheduled = 0
+  let available = 0
+  let unknown = false
+  for (const day of days) {
+    clocked += day.clockedMinutes
+    billed += day.billedMinutes
+    scheduled += day.scheduledMinutes
+    if (day.scheduledMinutes > 0) available += day.scheduledMinutes
+    else if (day.clockedMinutes > 0) {
+      if (dayMinutes === null) unknown = true
+      else available += dayMinutes
+    }
+  }
+  /* One day of unknown length makes the whole total unknown: a partial
+   * denominator would overstate utilisation. */
+  const availableMinutes = unknown || available === 0 ? null : available
+  return {
+    clockedMinutes: clocked,
+    billedMinutes: billed,
+    scheduledMinutes: rostered ? scheduled : null,
+    availableMinutes,
+    utilisationBps: availableMinutes === null ? null : bps(billed, availableMinutes),
+    billedToClockedBps: bps(billed, clocked),
+  }
+}
+
+/** Every day of `from`..`to`, folded into day or week buckets. A day with no
+ *  records is still in its bucket, as zeroes. `days` outside the range are
+ *  ignored. */
+export function kpiSeries(input: {
+  from: string
+  to: string
+  bucket: 'day' | 'week'
+  /** 0 = Sunday … 6 = Saturday. */
+  weekStartsOn: number
+  dayMinutes: number | null
+  rostered: boolean
+  days: readonly KpiDayInput[]
+}): { buckets: KpiBucket[]; totals: KpiFigures } {
+  const byDate = new Map(input.days.map((day) => [day.date, day]))
+  const groups = new Map<string, KpiDayInput[]>()
+  const all: KpiDayInput[] = []
+  for (let date = input.from; date <= input.to; date = addDays(date, 1)) {
+    const day = byDate.get(date) ?? { date, clockedMinutes: 0, billedMinutes: 0, scheduledMinutes: 0 }
+    const key = input.bucket === 'day' ? date : weekStartOf(date, input.weekStartsOn)
+    const group = groups.get(key)
+    if (group) group.push(day)
+    else groups.set(key, [day])
+    all.push(day)
+  }
+  return {
+    buckets: [...groups.values()].map((group) => ({
+      start: group[0]!.date,
+      end: group[group.length - 1]!.date,
+      ...kpiFigures(group, input.dayMinutes, input.rostered),
+    })),
+    totals: kpiFigures(all, input.dayMinutes, input.rostered),
+  }
+}
+
+/* ── The technician board's one suggestion (BOARD-050) ─────────────────── */
+
+/** Completed jobs of one service before a technician's speed on it is worth a
+ *  suggestion, and how far under the expected time it must be. */
+export const FASTER_SERVICE_MIN_JOBS = 10
+export const FASTER_SERVICE_MIN_BPS = 1_000
+
+export interface ServiceTiming {
+  service: string
+  jobs: number
+  expectedMinutes: number
+  netMinutes: number
+}
+
+export interface FasterService {
+  service: string
+  jobs: number
+  /** How far the net time is under the expected time. */
+  fasterBps: number
+}
+
+/** The service a technician finishes furthest under its expected time, or null
+ *  when none has enough jobs and a wide enough margin. */
+export function fasterService(timings: readonly ServiceTiming[]): FasterService | null {
+  let best: FasterService | null = null
+  for (const row of timings) {
+    if (row.jobs < FASTER_SERVICE_MIN_JOBS) continue
+    const fasterBps = bps(row.expectedMinutes - row.netMinutes, row.expectedMinutes)
+    if (fasterBps === null || fasterBps < FASTER_SERVICE_MIN_BPS) continue
+    if (best === null || fasterBps > best.fasterBps) best = { service: row.service, jobs: row.jobs, fasterBps }
+  }
+  return best
 }

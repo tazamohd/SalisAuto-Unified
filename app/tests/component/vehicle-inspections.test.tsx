@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { VehicleInspections } from '@/screens/workshop/VehicleInspections'
 import { repository, type CollectionKey, type Collection } from '@/data/repository'
 import { seedFixtureRows } from '@/data/repository/mock'
@@ -56,6 +56,34 @@ describe('VehicleInspections (fixture build)', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Unsafe').length).toBeGreaterThan(0)
     })
+  })
+
+  it('lists a check marked not applicable, counts it in no tile and offers it no review', async () => {
+    const shared = {
+      jobCardId: 'A3F8B2C1',
+      category: 'Tires & Wheels',
+      categoryAr: null,
+      itemAr: null,
+      internalNote: null,
+      customerNote: null,
+      estimateLineId: null,
+      recordedBy: null,
+      reviewStatus: 'recorded',
+    }
+    await seedFinding({ ...shared, item: 'Tire Pressure', severity: 'monitor' })
+    await seedFinding({ ...shared, item: 'Wheel Alignment', severity: 'na' })
+    renderWithProviders(<VehicleInspections />, { role: 'technician' })
+
+    const row = (await screen.findByText('Wheel Alignment')).closest('tr')!
+    expect(within(row).getByText('N/A')).toBeInTheDocument()
+    const listed = screen.getAllByRole('row').length - 1
+    const tile = (name: string) => screen.getByRole('group', { name })
+    await waitFor(() => expect(within(tile('Total Findings')).getByText(String(listed - 1))).toBeInTheDocument())
+    const failed = screen.getAllByText(/^(Monitor|Attention|Urgent|Unsafe)$/).filter((n) => n.closest('td')).length
+    expect(within(tile('Failed')).getByText(String(failed))).toBeInTheDocument()
+
+    fireEvent.click(row)
+    expect(await screen.findByText('Nothing for you to do at this stage.')).toBeInTheDocument()
   })
 
   describe('Vehicles Inspected tile', () => {

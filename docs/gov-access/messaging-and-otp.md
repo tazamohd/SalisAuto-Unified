@@ -13,6 +13,8 @@ matter; inbound messaging is row **G-18** and is a different dependency.
 | SMS send | `server/src/integrations/messaging.ts:319` | `POST {smsBase}/rest/SMS/messages`, form-encoded, via `callProvider('Unifonic', …)` |
 | WhatsApp template send | `server/src/integrations/messaging.ts:340` | `POST {waBase}/v1/messages`, headers `PublicId` / `Secret` |
 | Twilio SMS send | `server/src/integrations/messaging.ts:394` | `POST {TWILIO_API_BASE}/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic auth (`MESSAGING_TRANSPORT=twilio`, SMS only) |
+| Msegat SMS send | `msegatClient` in `server/src/integrations/messaging.ts` | `POST {MSEGAT_API_BASE}/sendsms.php`, JSON body (`MESSAGING_TRANSPORT=msegat`, SMS only) |
+| WhatsApp code send, Twilio | `twilioWhatsAppCodes` in `server/src/integrations/messaging.ts` | Same `Messages.json` call with `whatsapp:` addresses and an approved template (`WHATSAPP_CODES_TRANSPORT=twilio`, one-time codes only) |
 | One-time code | `server/src/integrations/messaging.ts:455-467` | SMS or WhatsApp template, chosen by `OTP_SMS_CHANNEL` |
 | Refusal | `server/src/integrations/messaging.ts:114`, `:334`, `:458`, `:461` | `MessagingUnavailable` → 503 `external_dependency_unavailable`, naming the missing keys |
 | Delivery-report webhook | `server/src/routes/messaging.ts:51` | HMAC-SHA256 over the raw body under `MESSAGING_WEBHOOK_SECRET`, header `x-unifonic-signature` |
@@ -35,6 +37,73 @@ still returns the honest 503 above and the screen opens no session. Component an
 tests cover the flow; live SMS delivery remains unverified until the owner actions below
 are completed.
 
+### Alternatives to a texted code (owner request 2026-12-05)
+
+The OTP flows above are unchanged and always available. Three additions let a customer
+receive fewer codes, and none of them sends one more than it saves:
+
+- **Passkey.** A customer enrols one through the existing `/auth/biometric/enrol` (staff
+  and customers share it) — a customer only with a fresh `customer_pin` code, so a stolen
+  session cannot add its own authenticator — and signs in with `/auth/biometric/challenge` + `/verify`. A
+  passkey also signs an estimate in the signed-in portal
+  (`/estimates/:id/passkey-sign/options` → `/passkey-sign`), against a challenge bound to
+  that estimate, its version and its total. Needs `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN`;
+  unset, every passkey route answers 503 naming them.
+- **PIN.** 4–6 digits, argon2id-hashed. Set at sign-up beside the code
+  (`/public/customers/verify-otp` with `pin`), or later with a fresh code
+  (`/auth/customer/pin/request-otp` → `PUT /auth/customer/pin`). Signs an estimate while
+  signed in (`/estimates/:id/sign-with-pin`). Signs in **only on a device that has already
+  answered a code** (`/auth/customer/pin/sign-in` needs the device token as well as the
+  PIN). Five wrong tries lock it for fifteen minutes; the third lock revokes every device
+  and the PIN needs setting again with a code. Trivial PINs (`1111`, `1234`) are refused.
+- **Staff on the customer's behalf.** Owner, manager or advisor records the customer's
+  consent with a written reason (`/estimates/:id/sign-on-behalf`), never on a draft, and
+  never the same person who approves it. No message is sent.
+
+The PIN-change code is one more consumer of the same transport, bound to its own purpose
+(`customer_pin`), so it cannot sign an estimate or log anyone in. It also authorizes a
+customer's passkey enrolment. The public approval link
+stays OTP-only. The endpoint contract is `docs/gov-access/otp-alternatives-api.md`.
+
+A staff member's own sign-in number is another consumer, under its own purpose
+(`sign_in_number`) with the existing `verification` text. On the profile page the person
+proves their password, the code goes to the new number, and `users.phone` is written only
+when that code comes back (`/auth/sign-in-number/*`). With no SMS service the request is
+refused before anything is written. An administrator cannot set a number for someone else.
+
+Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` /
+`TWILIO_FROM`, with `OTP_TRANSPORT=live`) needs no code change to carry these codes: it is
+a deployment configuration step, and the owner actions below still apply to it.
+
+### Msegat (owner's choice, 2026-12-26)
+
+`MESSAGING_TRANSPORT=msegat` with `MSEGAT_USERNAME`, `MSEGAT_API_KEY` and
+`MSEGAT_SENDER`. Written from Msegat's published guide
+(<https://www.msegat.com/en/api/docs/>); no request has been made to a real account.
+Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.5. Open questions for the owner:
+
+1. Is the sender name active on the account? Registration needs the attested letter.
+2. Which fixed public IP address does the production API send from? Msegat refuses
+   every send (`M0037`) until that address is registered, or the option is turned off.
+3. Msegat's own regulatory status, its data region and how long it keeps message bodies
+   are not recorded here and were not verified (the two sections below apply to it).
+4. Is delivery status wanted? Msegat has no callback in its guide, only a status query;
+   polling it is not built.
+
+### WhatsApp codes through Twilio (2026-12-28)
+
+`WHATSAPP_CODES_TRANSPORT=twilio` carries one-time codes over WhatsApp beside whichever
+provider carries SMS. Written from Twilio's published guide; no request has been made to a
+real account. Go-live steps: `docs/17_API_INTEGRATION/PROVIDERS.md` §4.6. Open questions
+for the owner:
+
+1. Is the Saudi sender registered on the Twilio account, and has Meta verified the business?
+2. Are the Arabic and English code templates approved, with an expiry equal to
+   `OTP_TTL_MINUTES`?
+3. Twilio's and Meta's data regions and message retention are not recorded here and were
+   not verified (the two sections below apply to them).
+4. Is delivery status wanted? Twilio offers a status callback; receiving it is not built.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time
@@ -46,6 +115,11 @@ are completed.
 - Per-number rate limit: `MESSAGING_PER_NUMBER_PER_HOUR` (default 5) across OTP,
   campaigns **and email** — one budget, enforced under a per-number advisory lock. Only a
   SHA-256 of each number and a masked form are stored.
+- Outside `APP_ENV=production` a live client sends only to `MESSAGING_TEST_RECIPIENTS`
+  and refuses every other number before the provider is called; blank means none, and
+  production refuses to boot with it set (`server/src/integrations/test-recipients.ts`).
+  This covers SMS and WhatsApp sent by the API in `server/`. It does not cover email, or
+  the separate Twilio Verify sender `python/app/verify_service.py`.
 - No card data, no credentials in the message body; an OTP is a code and an expiry.
 
 ### Credentials, by name only
@@ -54,12 +128,16 @@ are completed.
 `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET`, `WHATSAPP_PROVIDER_URL`,
 `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET`, `WHATSAPP_OTP_TEMPLATE`,
 `WHATSAPP_CAMPAIGN_TEMPLATE`, `OTP_SMS_CHANNEL`, `MESSAGING_PER_NUMBER_PER_HOUR`,
-`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`. Twilio: `TWILIO_ACCOUNT_SID`,
+`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`, `MESSAGING_TEST_RECIPIENTS` (test
+environments only). Twilio: `TWILIO_ACCOUNT_SID`,
 `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`, and optionally
 `TWILIO_VERIFY_SERVICE_SID` / `TWILIO_VERIFY_API_BASE` — with a Verify service set,
 one-time codes go out through `POST {TWILIO_VERIFY_API_BASE}/v2/Services/{VA…}/Verifications`
 as custom codes (the server still generates and checks them), and an accepted code is
-reported back as `Status=approved`.
+reported back as `Status=approved`. Msegat: `MSEGAT_USERNAME`, `MSEGAT_API_KEY`,
+`MSEGAT_SENDER`, and optionally `MSEGAT_API_BASE`. WhatsApp codes through Twilio:
+`WHATSAPP_CODES_TRANSPORT`, `TWILIO_WHATSAPP_FROM`, `TWILIO_WHATSAPP_OTP_CONTENT_SID_AR`,
+`TWILIO_WHATSAPP_OTP_CONTENT_SID_EN` (`docs/17_API_INTEGRATION/PROVIDERS.md` §4.6).
 
 ## KSA authorization evidence the owner must obtain and record
 
@@ -97,8 +175,11 @@ provider (`AI_SUB_PROCESSOR` / `AI_SUB_PROCESSOR_REGION`, `server/src/ai/config.
 — and confirm the provider's retention for message bodies.
 
 The message bodies themselves are ours to control: the product sends the code, the
-campaign body the caller supplied, and the customer name. No vehicle or financial data
-is sent today, and that should stay a deliberate rule rather than an accident.
+campaign body the caller supplied, and the customer name. Since December 2026 the
+estimate-approval code also names the estimate's total and the workshop, so the customer
+sees what the code agrees to, and the estimate-link text names the estimate's number. That
+is the only financial data sent, and no vehicle data is; both should stay deliberate rules
+rather than accidents.
 
 ## Owner actions, in order
 
@@ -108,9 +189,9 @@ is sent today, and that should stay a deliberate rule rather than an accident.
    both languages; record the approved template names.
 3. Configure the delivery-report callback to the deployment's
    `/api/v1/webhooks/messaging/unifonic`, signed with `MESSAGING_WEBHOOK_SECRET`.
-4. Set `MESSAGING_TRANSPORT=unifonic` and `OTP_TRANSPORT=live`; restart; read
+4. Set `MESSAGING_TRANSPORT=unifonic` (for Msegat, `msegat`; steps 2 and 3 do not apply to it) and `OTP_TRANSPORT=live`; restart; read
    `GET /diagnostics/integrations` and confirm `messaging` and `otp_sms`.
-5. Send one test OTP to a staff phone in Arabic and in English, and confirm the
+5. Send one test OTP to a staff phone, compare it with its registered template, and confirm the
    delivery report moves the row to `delivered`.
 6. Record the sender approval and the template approvals in the deployment's evidence
    store, so the next audit does not have to ask.

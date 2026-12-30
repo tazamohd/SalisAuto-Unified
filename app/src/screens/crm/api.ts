@@ -16,14 +16,13 @@
  *
  *  Neither is a registered collection, so — exactly as `screens/workshop/api.ts`
  *  documents — there is no base URL that turns `createHttpRepository` into them.
- *  This module makes the call itself and reads the bearer token from
- *  `getAccessToken`, the one source `repository.ts` attaches to every request,
- *  so a live action carries the caller's identity instead of returning a 401.
- *  `setCrmAccessTokenProvider` remains for the tests, which override the reader
- *  directly so the request shape, the gating and the error mapping are proven
- *  without a session.
+ *  Each is named by its path and sent with `apiCall` (`data/api-call.ts`),
+ *  through the same `request()`, bearer token and error envelope the
+ *  collections use, so a live action carries the caller's identity instead of
+ *  a 401.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type {
   FleetMetricsRow,
   FleetRenewBody,
@@ -33,103 +32,34 @@ import type {
   LeadConvertBody,
 } from '../../../../packages/contract/src/index'
 
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the calls that cannot go through the
- *  repository. See the module note. */
-export function setCrmAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
+/* The canonical bilingual refusal (D1) — same words the forms' notices use,
+ * so an Arabic session is refused in Arabic. */
+function fixtureRefusal(): RepositoryError {
   return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId },
+    'unsupported',
+    "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+    {
+      messages: {
+        en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+        ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
+      },
+    },
   )
 }
 
-function authHeaders(): Headers {
-  const headers = new Headers({ accept: 'application/json', 'content-type': 'application/json' })
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
 async function post<TResult>(path: string, body: unknown): Promise<TResult> {
-  if (!isLive) {
-    /* The canonical bilingual refusal (D1) — same words the forms' notices
-     * use, so an Arabic session is refused in Arabic. */
-    throw new RepositoryError(
-      'unsupported',
-      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
-      {
-        messages: {
-          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
-          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
-        },
-      },
-    )
-  }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  if (!isLive) throw fixtureRefusal()
+  return apiCall<TResult>('POST', path, { body })
 }
 
 /** A read that is not a collection read. The fleet contract's history and its
  *  metrics are not registered collections — they are assembled by the server
  *  from four tables — so there is no repository query key to lean on and the
- *  call is made here, with the caller's bearer token, exactly like the
- *  actions above. */
+ *  call is made here, exactly like the actions above. Same refusal as `post`
+ *  for the reads that bypass the repository. */
 async function get<TResult>(path: string): Promise<TResult> {
-  if (!isLive) {
-    /* Same refusal as `post`, for the reads that bypass the repository. */
-    throw new RepositoryError(
-      'unsupported',
-      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
-      {
-        messages: {
-          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
-          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
-        },
-      },
-    )
-  }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'GET',
-      headers: authHeaders(),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  if (!isLive) throw fixtureRefusal()
+  return apiCall<TResult>('GET', path)
 }
 
 /** Converts a lead to an opportunity. `ref` is the ULID or the lead's own id.

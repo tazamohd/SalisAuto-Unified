@@ -56,13 +56,16 @@ export interface FuelLogRow extends EntityMeta {
  *
  *  The dates are the raw `YYYY-MM-DD` the server stored, not a display
  *  string, so a screen can compare a licence's expiry with today without
- *  parsing a formatted date. */
+ *  parsing a formatted date.
+ *
+ *  The licence and iqama fields are null for a role that cannot change
+ *  vehicles. */
 export interface DriverRow extends EntityMeta {
   name: string
-  licenceNumber: string
-  licenceExpiresOn: string
+  licenceNumber: string | null
+  licenceExpiresOn: string | null
   /** Where the licence stands against today, computed by the server on read. */
-  licenceState: 'valid' | 'expiring' | 'expired'
+  licenceState: 'valid' | 'expiring' | 'expired' | null
   licenceDaysRemaining: number | null
   iqamaNumber: string | null
   iqamaExpiresOn: string | null
@@ -113,8 +116,8 @@ export interface DeclinedJobRow extends EntityMeta {
   reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
   reasonNotes: string | null
   safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
-  value: string
-  valueHalalas: number
+  value: string | null // both null for a role `Estimate prices` hides
+  valueHalalas: number | null
   status:
     | 'declined'
     | 'follow_up_scheduled'
@@ -148,7 +151,8 @@ export interface CannedJobRow extends EntityMeta {
   category: string | null
   description: string | null
   active: boolean
-  priceHalalas: number
+  /** Null for a role the prices are hidden from. */
+  priceHalalas: number | null
   lineCount: number
 }
 
@@ -549,7 +553,7 @@ export interface EmployeeRow extends EntityMeta {
   title: string
   departmentId: string | null
   hireDate: string
-  status: 'active' | 'on_leave' | 'terminated'
+  status: 'pending' | 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
   /** BLK-013 pack U: the login this employee signs in with, or null. */
@@ -791,13 +795,25 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
   vin?: string | null
   mileageKm?: number
   customerId?: string | null
+  /** Typed in by staff, null until somebody does (migration 0223). */
+  engine?: string | null
+  gearbox?: string | null
+  colour?: string | null
+  fuel?: string | null
+  engineOil?: string | null
+  tyreSize?: string | null
 }
 
 /** Columns `GET /customers` serves that the design fixture never carried
  *  (F-020), same story as `VehicleRow`. `totalSpentHalalas` is the halalas
  *  figure `spent` is formatted from — see `customerRow` in
  *  `packages/contract`. */
-export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
+export type CustomerRow = WithMeta<Omit<(typeof T.CUSTOMERS)[number], 'last'>> & {
+  /** The design's words for the last visit ("2 weeks ago"), in the fixture
+   *  build only: the API sends `lastVisitAt`. Read both with `useLastVisit`. */
+  last?: string
+  /** When the latest job card was opened (ISO), or null for no visit yet. */
+  lastVisitAt?: string | null
   email?: string | null
   type?: 'individual' | 'fleet'
   totalSpentHalalas?: number
@@ -809,10 +825,13 @@ export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
  *  from, and every column here is absent entirely from the design fixture
  *  either way (F-020) — `Inventory.tsx` and `ProcurementPurchaseOrder.tsx`
  *  each re-declared this same set by hand as a local `PartExtras`. */
-export type PartRow = WithMeta<(typeof T.PARTS)[number]> & {
+export type PartRow = WithMeta<Omit<(typeof T.PARTS)[number], 'price'>> & {
+  /** Null for a role that is not given prices ("Estimate prices"), the same
+   *  as `priceHalalas`: not known, never zero. */
+  price: string | null
   reserved?: number
   available?: number
-  priceHalalas?: number
+  priceHalalas?: number | null
   costHalalas?: number | null
   backorderable?: boolean
   /** The `warehouseZones.code` this part is racked in, or null when it has not
@@ -867,7 +886,28 @@ export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
   customerId?: string | null
   /** The series this booking is one date of, or null for a one-off (MM-10). */
   seriesId?: string | null
+  /** `APT-26-00001`; null on a booking made before 0204 numbered them. */
+  number?: string | null
+  /** The desk's note. Null for a customer, who is not shown it. */
+  notes?: string | null
+  /** The services picked from the workshop's list; empty when the service was
+   *  typed, and then `svc` is all there is. */
+  services?: readonly { serviceId: string; label: string; labelAr: string | null; durationMins: number | null }[]
+  /** What those services came to when booked, before VAT; null when none of
+   *  them had a price. */
+  estimateHalalas?: number | null
 }
+
+/** One service the workshop offers at booking (0204). `services` serves the
+ *  same rows as `[icon, label]` pairs. */
+export type ServiceCatalogRow = WithMeta<{
+  icon: string
+  label: string
+  labelAr: string | null
+  durationMins: number | null
+  /** Before VAT. */
+  priceHalalas: number | null
+}>
 
 /** The VAT breakdown and document chain `GET /invoices` serves beside the
  *  design's `amount`/`due` strings (F-029, F-020). */
@@ -880,16 +920,23 @@ export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
   balanceHalalas?: number
   jobCardId?: string | null
   estimateId?: string | null
+  /** The due date as a calendar day, `YYYY-MM-DD`; `due` is it drawn for an
+   *  English reader. */
+  dueDate?: string | null
 } & InvoiceAccountingFacts
 
 /** The VAT breakdown and approval chain `GET /estimates` serves beside the
  *  design's `amount` string (F-029, F-020). */
-export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
-  subtotalHalalas?: number
-  taxHalalas?: number
-  discountHalalas?: number
-  totalHalalas?: number
+export type EstimateRow = Omit<WithMeta<(typeof T.ESTIMATES)[number]>, 'amount'> & {
+  /** Null, with the four figures below, for a role that may not see prices. */
+  amount: string | null
+  subtotalHalalas?: number | null
+  taxHalalas?: number | null
+  discountHalalas?: number | null
+  totalHalalas?: number | null
   jobCardId?: string | null
+  /** The customer its invoice bills, who may not be the job card's. */
+  customerId?: string | null
   submittedBy?: string | null
   approvedBy?: string | null
   customerSignedAt?: string | null

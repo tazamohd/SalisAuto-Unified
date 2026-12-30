@@ -16,9 +16,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { presetOrgDecisions, startHarness, SEED, type Harness } from './harness'
+import { recordBefore } from './stage-records'
 import { withTenant } from '../src/db/tenant'
 import { publicPrincipal } from '../src/services/approval-link-service'
-import { autoAdvanceJob } from '../src/routes/stage-gates'
+import { autoAdvanceJob } from '../src/modules/stage-gates/stage-gates.service'
+import { testPlate } from './plates'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -44,20 +46,24 @@ function send(method: 'GET' | 'POST' | 'PATCH', url: string, token: string, body
 const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
 const stageOf = async (jobId: string) => ((await send('GET', `/jobs/${jobId}`, owner)).json() as { stage: string }).stage
 
+/** The move, with the records its gate needs made first. */
+const moveRecorded = async (jobId: string, to: string) =>
+  send('POST', `/jobs/${jobId}/transition`, owner, { to, ...(await recordBefore(harness.app, owner, jobId, to)) })
+
 /** A job card opened and walked to `stage` along legal edges, with the gates
  *  each edge needs satisfied the way a garage would satisfy them. */
 async function jobAt(stage: 'inspection' | 'estimate' | 'repair' | 'qc' | 'delivery'): Promise<{ jobId: string; customerName: string }> {
   const customerName = `Gate customer ${ulid()}`
   const created = await send('POST', '/jobs', owner, {
     customerName,
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'repair',
   })
   expect(created.statusCode, created.body).toBe(201)
   const jobId = (created.json() as { _id: string })._id
-  expect((await move(jobId, 'inspection')).statusCode).toBe(200)
+  expect((await moveRecorded(jobId, 'inspection')).statusCode).toBe(200)
   if (stage === 'inspection') return { jobId, customerName }
-  expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+  expect((await moveRecorded(jobId, 'estimate')).statusCode).toBe(200)
   if (stage === 'estimate') return { jobId, customerName }
 
   const estimateId = await estimateFor(jobId, customerName)
@@ -130,7 +136,7 @@ async function signOffDelivery(jobId: string, customerName: string): Promise<voi
 }
 
 async function issuedInvoiceFor(jobId: string, customerName: string): Promise<string> {
-  const created = await send('POST', '/invoices', owner, { jobCardId: jobId, customerName, dueDate: '2026-12-31', lines: [LINE] })
+  const created = await send('POST', '/invoices', owner, { jobCardId: jobId, customerName, dueDate: '2031-12-31', lines: [LINE] })
   expect(created.statusCode, created.body).toBe(201)
   const invoiceId = (created.json() as { _id: string })._id
   const issued = await send('POST', `/invoices/${invoiceId}/issue`, owner)
@@ -229,7 +235,7 @@ describe('inspection → estimate waits for findings under review (D-214)', () =
       set review_status = 'supervisor_approved', supervisor_decided_by = ${SEED.systemUserId}, supervisor_decided_at = now()
       where job_card_id = ${jobId}
     `
-    expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+    expect((await moveRecorded(jobId, 'estimate')).statusCode).toBe(200)
   })
 })
 
@@ -260,6 +266,96 @@ describe('repair → qc waits for the work to stop (D-216)', () => {
 
     await finishAllLines(jobId)
     expect((await move(jobId, 'qc')).statusCode).toBe(200)
+  })
+
+  it('names the work the customer declined, and drops it once it is quoted again and approved', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const refused = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, { ...LINE, description: 'Rear pads' }],
+    })
+    expect(refused.statusCode, refused.body).toBe(201)
+    const refusedId = (refused.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${refusedId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const rejected = await send('POST', `/estimates/${refusedId}/reject`, manager, { reason: 'Only the front ones' })
+    expect(rejected.statusCode, rejected.body).toBe(200)
+
+    type Declined = { declined: { description: string }[] }
+    const names = async () =>
+      ((await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as Declined).declined.map((row) => row.description)
+    expect((await names()).sort()).toEqual(['Brake pads', 'Rear pads'])
+
+    /* The next estimate asks for the brake pads alone, and is approved. */
+    const estimateId = await estimateFor(jobId, customerName)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+    expect(await names()).toEqual(['Rear pads'])
+  })
+
+  it('takes a line staff decline off the work, and still names the refusal', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const made = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, { ...LINE, description: 'Rear pads' }],
+    })
+    expect(made.statusCode, made.body).toBe(201)
+    const estimateId = (made.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const lines = ((await send('GET', `/estimates/${estimateId}/lines`, owner)).json() as {
+      rows: { id: string; description: string }[]
+    }).rows
+    const rear = lines.find((line) => line.description === 'Rear pads')!
+    const no = await send('POST', `/estimates/${estimateId}/lines/${rear.id}/decline`, manager, { reasonCategory: 'cost' })
+    expect(no.statusCode, no.body).toBe(201)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const read = async () =>
+      (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as {
+        rows: { description: string }[]
+        declined: { description: string }[]
+      }
+    /* The technician is asked for the approved line only, and told about the
+     * refusal. */
+    expect((await read()).rows.map((row) => row.description)).toEqual([LINE.description])
+    expect((await read()).declined.map((row) => row.description)).toEqual(['Rear pads'])
+
+    /* The same words on a line that was already there do not answer for it. */
+    await admin`update declined_jobs set description = ${LINE.description} where estimate_line_id = ${rear.id}`
+    expect((await read()).declined.map((row) => row.description)).toEqual([LINE.description])
+  })
+
+  it('drops the refusal when the customer changes their mind and the line goes back on', async () => {
+    const { jobId, customerName } = await jobAt('estimate')
+    const rearLine = { ...LINE, description: 'Rear pads' }
+    const made = await send('POST', '/estimates', owner, {
+      jobCardId: jobId,
+      customerName,
+      vehicleLabel: 'Toyota Camry 2022',
+      lines: [LINE, rearLine],
+    })
+    const estimateId = (made.json() as { _id: string })._id
+    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
+    const { rows } = (await send('GET', `/estimates/${estimateId}/lines`, owner)).json() as {
+      rows: { id: string; description: string }[]
+    }
+    const rear = rows.find((line) => line.description === 'Rear pads')!
+    expect((await send('POST', `/estimates/${estimateId}/lines/${rear.id}/decline`, manager, {})).statusCode).toBe(201)
+    const back = await send('PATCH', `/estimates/${estimateId}`, owner, { lines: [LINE, rearLine] })
+    expect(back.statusCode, back.body).toBe(200)
+    await signAsCustomer(estimateId)
+    expect((await send('POST', `/estimates/${estimateId}/approve`, manager, {})).statusCode).toBe(200)
+
+    const work = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as {
+      rows: { description: string }[]
+      declined: unknown[]
+    }
+    expect(work.rows.map((row) => row.description).sort()).toEqual(['Brake pads', 'Rear pads'])
+    expect(work.declined).toEqual([])
   })
 
   it('lets a line be taken back, and only marks lines while the card is at repair', async () => {
@@ -365,7 +461,7 @@ describe('quality check is recorded before the card leaves it (D-219)', () => {
   it('refuses a pass with an item not passed, an item missing, or a return with no reason', async () => {
     const { jobId } = await jobAt('qc')
     const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
-    expect(items.length).toBe(6)
+    expect(items.length).toBe(7)
 
     const partial = await send('POST', `/jobs/${jobId}/qc-result`, manager, {
       result: 'pass',
@@ -382,6 +478,51 @@ describe('quality check is recorded before the card leaves it (D-219)', () => {
       items: items.map((item) => ({ key: item.key, passed: false })),
     })
     expect(noReason.statusCode).toBe(400)
+  })
+
+  it('keeps the road test with the check, and refuses an odometer below the check-in reading', async () => {
+    const { jobId } = await jobAt('qc')
+    await admin`update job_cards set odometer_km = 48210 where id = ${jobId}`
+    const { items } = (await send('GET', '/workshop/qc-checklist', manager)).json() as { items: { key: string }[] }
+    const pass = (extra: Record<string, unknown>) =>
+      send('POST', `/jobs/${jobId}/qc-result`, manager, {
+        result: 'pass',
+        items: items.map((item) => ({ key: item.key, passed: true })),
+        ...extra,
+      })
+
+    const below = await pass({ roadTestM: 6400, odometerAfterKm: 48209 })
+    expect(below.statusCode, below.body).toBe(422)
+    expect(below.json()).toMatchObject({ error: { field: 'odometerAfterKm' } })
+    expect((await pass({ roadTestM: 0 })).statusCode).toBe(400)
+    expect((await pass({ roadTestM: 6450 })).statusCode).toBe(400)
+    expect((await pass({ odometerAfterKm: -1 })).statusCode).toBe(400)
+
+    const recorded = await pass({ roadTestM: 6400, odometerAfterKm: 48216, notes: 'No squeal under braking' })
+    expect(recorded.statusCode, recorded.body).toBe(201)
+    expect(recorded.json()).toMatchObject({ roadTestM: 6400, odometerAfterKm: 48216, notes: 'No squeal under braking' })
+
+    const { rows } = (await send('GET', `/quality-control?filter[jobCardId]=${jobId}`, manager)).json() as {
+      rows: { roadTestM: number; odometerAfterKm: number }[]
+    }
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ roadTestM: 6400, odometerAfterKm: 48216 })
+    // Named, not only identified: the screen shows who checked the car. (The
+    // harness signs tokens for people it does not store, so name a real one.)
+    const [user] = await admin`select id, name from users where id = ${SEED.techUserId}`
+    await admin`update quality_control set inspected_by = ${user!.id} where job_card_id = ${jobId}`
+    const again = (await send('GET', `/quality-control?filter[jobCardId]=${jobId}`, manager)).json() as {
+      rows: { inspectedByName: string }[]
+    }
+    expect(again.rows[0]!.inspectedByName).toBe(user!.name)
+
+    // The reading stays on the check; the vehicle's own history is not moved.
+    expect(await admin`select 1 from odometer_readings where job_card_id = ${jobId} and km = 48216`).toHaveLength(0)
+  })
+
+  it('has no figure, not a zero, when no road test was recorded', async () => {
+    const { jobId } = await jobAt('qc')
+    expect((await recordQc(jobId, 'pass')).json()).toMatchObject({ roadTestM: null, odometerAfterKm: null })
   })
 
   it('checks the garage’s own list when it has set one', async () => {

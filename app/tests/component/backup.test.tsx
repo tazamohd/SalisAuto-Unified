@@ -62,10 +62,10 @@ describe.each(SCREENS)('%s', (_name, load) => {
     for (const fake of ['GB', 'MB', 'AWS', 'S3', 'Next backup']) expect(container.textContent).not.toContain(fake)
   })
 
-  it('no drill recorded: shows the release blocker', async () => {
+  it('no drill recorded: says so', async () => {
     live.api = { list: vi.fn().mockResolvedValue(EMPTY), record: vi.fn() }
     await mount()
-    expect(await screen.findByText('No drill recorded — release blocker')).toBeInTheDocument()
+    expect(await screen.findByText('No restore drill recorded yet')).toBeInTheDocument()
     expect(screen.getByText('No restore drill recorded')).toBeInTheDocument()
   })
 
@@ -79,14 +79,14 @@ describe.each(SCREENS)('%s', (_name, load) => {
     expect(screen.getByText('pg-full-2026-09-19')).toBeInTheDocument()
     expect(screen.getByText('184,220')).toBeInTheDocument()
     expect(screen.getByText('21m 0s')).toBeInTheDocument()
-    expect(screen.queryByText(/release blocker/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^No restore drill/)).not.toBeInTheDocument()
   })
 
   it('records a drill without a performer field — the server stamps the caller', async () => {
     const record = vi.fn().mockResolvedValue(PASS)
     live.api = { list: vi.fn().mockResolvedValue(EMPTY), record }
     await mount()
-    await screen.findByText('No drill recorded — release blocker')
+    await screen.findByText('No restore drill recorded yet')
     fireEvent.change(screen.getByLabelText('When the drill ran'), { target: { value: '2026-09-20T09:30' } })
     await userEvent.type(screen.getByLabelText('Backup identifier'), 'pg-full-2026-09-19')
     await userEvent.type(screen.getByLabelText('Restore target'), 'staging')

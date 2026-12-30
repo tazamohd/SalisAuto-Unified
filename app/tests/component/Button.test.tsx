@@ -33,6 +33,21 @@ describe('Button', () => {
     expect(c).toBe(a)
   })
 
+  it('draws the blue variant solid with its busy ring in the white label colour', () => {
+    renderWithProviders(
+      <Button variant="blue" loading>
+        Confirm
+      </Button>
+    )
+    const button = screen.getByRole('button', { name: 'Confirm' })
+    expect(button.className).toContain('bg-salis-blue')
+    expect(button.className).toContain('text-white')
+    // The ring is currentColor: a blue ring here would vanish into the fill.
+    const ring = button.querySelector('.animate-spin')
+    expect(ring).not.toBeNull()
+    expect(ring?.className).not.toContain('text-salis-blue')
+  })
+
   it('paints disabled as a colour change rather than a fade', () => {
     renderWithProviders(<Button disabled>Send</Button>)
     const button = screen.getByRole('button', { name: 'Send' })

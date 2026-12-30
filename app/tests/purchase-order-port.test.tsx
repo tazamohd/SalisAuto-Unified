@@ -62,6 +62,13 @@ function fakeApi(): ProcurementApi {
   } as unknown as ProcurementApi
 }
 
+/** An expected date the order may carry.
+ *
+ *  Far enough ahead that the day the suite runs on cannot turn it into a date
+ *  before the order — the form refuses those, and that refusal has a test of
+ *  its own below. */
+const EXPECTED_DATE = '2099-12-31'
+
 const sar = (halalas: number) =>
   `${(halalas / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`
 
@@ -109,6 +116,26 @@ describe('PurchaseOrder — the board on desktop', () => {
     expect(decrease).toBeDisabled()
   })
 
+  it('refuses an expected delivery date before the order date', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseOrder api={fakeApi()} />, {
+      role: 'procurement',
+      route: '/purchase-order?supplier=sup-ulid-1',
+    })
+
+    /* An order raised today cannot be expected to have arrived yesterday.
+     * The rule is the contract's, so the form and the server refuse the same
+     * dates. */
+    const expected = await screen.findByLabelText(/^Expected Delivery/)
+    await user.clear(expected)
+    await user.type(expected, '2020-01-01')
+    await user.click(screen.getByRole('button', { name: 'Raise Order' }))
+
+    expect(
+      await screen.findByText('The expected delivery date is before the order date.'),
+    ).toBeInTheDocument()
+  })
+
   it('preselects the supplier the Suppliers screen linked with, and shows its contact', async () => {
     renderWithProviders(<PurchaseOrder api={fakeApi()} />, {
       role: 'procurement',
@@ -130,7 +157,7 @@ describe('PurchaseOrder — the board on desktop', () => {
     expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-far')
 
     await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), EXPECTED_DATE)
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
     expect(vi.mocked(api.raisePurchaseOrder).mock.calls[0]![0]).toMatchObject({
@@ -148,7 +175,7 @@ describe('PurchaseOrder — the board on desktop', () => {
     await waitFor(() => expect(api.getSupplier).toHaveBeenCalledWith('sup-ulid-gone'))
 
     await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), EXPECTED_DATE)
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
     expect((await screen.findAllByText('Choose a supplier from the directory.')).length).toBeGreaterThan(0)
     expect(raise).not.toHaveBeenCalled()

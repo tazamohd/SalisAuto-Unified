@@ -9,7 +9,8 @@
  *  because nothing consulted the contract at creation time.
  *
  *  The gate (`@salis/contract` `canUseContract` / `checkContractUsable`,
- *  enforced by `server/src/fleet-contract.ts` on the invoice, estimate and
+ *  enforced by `assertFleetContractUsable` in
+ *  `server/src/modules/fleets/fleets.service.ts` on the invoice, estimate and
  *  job-card create routes) closes that: a transaction for a fleet customer —
  *  linked through `customers.fleet_id` — is refused `422 rule_violated` unless
  *  the fleet's contract is `active` and today sits inside
@@ -22,6 +23,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { startHarness, type Harness } from './harness'
 import { client, expectStatus, idemKey } from './route-client'
+import { testPlate } from './plates'
 
 let harness: Harness
 let api: ReturnType<typeof client>
@@ -123,7 +125,7 @@ const transactions = {
     api('advisor').post('/api/v1/jobs', undefined, {
       customerName: customer.name,
       customerId: customer.id,
-      vehicleLabel: 'Toyota Hiace 2023',
+      vehiclePlate: testPlate(), vehicleLabel: 'Toyota Hiace 2023',
       service: 'maintenance',
     }),
 } as const
@@ -131,7 +133,7 @@ const transactions = {
 type TxKind = keyof typeof transactions
 
 describe('Business rules — SALIS §12', () => {
-  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised', () => {
+  describe('Rule 2 — a fleet service contract must be eligible when a transaction is raised (checkContractUsable)', () => {
     /* V5-26-FOLLOWUP · FLEET-CONTRACT-ELIGIBILITY */
     it('refuses an invoice against an expired fleet contract and accepts one against an active, in-term contract', async () => {
       const expired = await fleetCustomer(EXPIRED)
@@ -182,7 +184,7 @@ describe('Business rules — SALIS §12', () => {
       const expired = await fleetCustomer(EXPIRED)
       const vehicle = expectStatus(
         await api('manager').post('/api/v1/vehicles', undefined, {
-          plate: `FLT ${String(1000 + seq).slice(-4)}`,
+          plate: `KLT ${String(1000 + seq).slice(-4)}`,
           makeModel: 'Toyota Hiace 2023',
           customerId: expired.id,
         }),

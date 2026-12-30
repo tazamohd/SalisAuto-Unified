@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -12,6 +13,7 @@ import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { MAX_PAGE_SIZE, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { invoiceMoney } from '@/screens/finance/money'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -47,6 +49,14 @@ const monthOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
 
 export function ClientPortalStatement() {
+  return (
+    <CustomerOwnPortal>
+      <ClientPortalStatementRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function ClientPortalStatementRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const [month, setMonth] = useState(() => monthOf(new Date()))
@@ -89,7 +99,7 @@ export function ClientPortalStatement() {
     { header: 'VAT 15%', kind: 'money', cell: (invoice) => invoiceMoney(invoice).taxHalalas },
     { header: 'Total', kind: 'money', cell: (invoice) => invoiceMoney(invoice).totalHalalas },
     { header: 'Balance', kind: 'money', cell: (invoice) => invoiceMoney(invoice).balanceHalalas },
-    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge value={invoice.status} /> },
+    { header: 'Status', cell: (invoice) => <InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} /> },
   ]
 
   const print = (
@@ -172,7 +182,7 @@ export function ClientPortalStatement() {
           }}
           mobileCard={(invoice) => (
             <>
-              <MobileCardHeader title={invoice.id} code trailing={<InvoiceStatusBadge value={invoice.status} />} />
+              <MobileCardHeader title={invoice.id} code trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />} />
               <MobileCardRow label={t('Issued')}>
                 <span dir="ltr" className="font-mono">
                   {invoice.issuedAt?.slice(0, 10) ?? dash}

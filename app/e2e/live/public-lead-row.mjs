@@ -16,7 +16,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
 const require = createRequire(fileURLToPath(new URL('../../../server/package.json', import.meta.url)))
-const postgres = require('postgres')
+const postgres = require('postgres').default
 
 const marker = process.argv[2]
 const url = process.env.DATABASE_ADMIN_URL ?? process.env.LIVE_DB_ADMIN_URL

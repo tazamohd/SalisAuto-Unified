@@ -90,12 +90,13 @@ test.describe('JobCardDetail — desktop', () => {
       // Plate, VIN, Odometer, Technician, Expected done. Counted rather than
       // named, because the labels are translated.
       //
-      // Five is the assertion that matters: the board draws six cells and the
-      // sixth is a bay, which has no column on `job_cards`. A sixth cell
-      // appearing here would mean one had been invented — and a bay number is
+      // The board's «Tech · Bay» is one cell: the bay sits under the
+      // technician when the bay board says the card holds one. This build has
+      // no bay board, so the second line must be absent — a bay number is
       // exactly the plausible-looking value no static gate can catch.
       const figures = page.locator('dl').first().locator('> div')
       await expect(figures).toHaveCount(5)
+      await expect(figures.nth(3).locator('dd')).toHaveCount(1)
 
       // The board's "Promised" cell renders CC-08's `etaAt`, which the demo
       // rows do not carry, so it must read as absent rather than as a time.

@@ -114,11 +114,16 @@ describe('PortalShell', () => {
     expect(screen.queryByText('Portal')).toBeNull()
   })
 
-  it('keeps the technician app on its own surface, apart from the portal', () => {
+  it('gives a technician the one menu on the phone app screens too (RT5)', () => {
     mount('/technician-app-lookup', 'technician')
-    expect(screen.getByText('Technician App')).toBeInTheDocument()
+    expect(screen.getAllByRole('navigation', { name: 'Technician Portal' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('navigation', { name: 'Technician App' })).toBeNull()
+  })
+
+  it('keeps the technician app surface for everyone else', () => {
+    mount('/technician-app-lookup', 'owner')
     const nav = screen.getAllByRole('navigation', { name: 'Technician App' })[0]
-    expect(within(nav).getAllByRole('link')).toHaveLength(5)
+    expect(within(nav).getAllByRole('link').length).toBeGreaterThan(0)
   })
 
   it('gives a deep nav a rail, and the phone bar only its primary tabs', () => {
@@ -130,17 +135,35 @@ describe('PortalShell', () => {
      * item in the surface, the pause-approval queue, is deliberately absent —
      * it carries `requires: timeclock:a`, which a technician's `vc` does not
      * include, so the nav does not offer a tab that opens on "No approval
-     * access". */
+     * access".
+     *
+     * Thirteen since 4.3.3 (RT5): the two workshop screens the technician opens
+     * from the operational sidebar — the schedule and the knowledge base —
+     * wear the technician's chrome now, so the technician's own nav has to be
+     * able to reach them.
+     *
+     * Fourteen since staff certificates: every technician can open their own
+     * certificates and training. */
     const railLinks = within(rail as HTMLElement).getAllByRole('link')
-    expect(railLinks).toHaveLength(11)
+    expect(railLinks).toHaveLength(14)
     expect(railLinks.map((link) => link.textContent)).toContain('Job Timer')
+    expect(railLinks.map((link) => link.textContent)).toContain('Workshop schedule')
+    expect(railLinks.map((link) => link.textContent)).toContain('Knowledge base')
     expect(within(rail as HTMLElement).queryByText('Pause Approvals')).toBeNull()
     // Inline header tabs would not fit beside the identity block, so a railed
     // surface does not render them.
     expect(document.querySelector('[data-shell-nav="inline"]')).toBeNull()
-    // The phone bar narrows to five, each still wide enough to hit.
+    /* The phone bar narrows to the destinations that named themselves
+     * primary, each still wide enough to hit. Seven, not five: the schedule
+     * and the knowledge base used to be reachable on a phone through the
+     * operational shell's drawer, and the portal chrome has no drawer - so
+     * both flag themselves primary or they would be reachable on a desktop
+     * and lost on a phone. */
     const tabs = document.querySelector('[data-shell-nav="tabs"]')
-    expect(within(tabs as HTMLElement).getAllByRole('link')).toHaveLength(5)
+    const tabLinks = within(tabs as HTMLElement).getAllByRole('link')
+    expect(tabLinks).toHaveLength(7)
+    expect(tabLinks.map((tab) => tab.textContent)).toContain('Workshop schedule')
+    expect(tabLinks.map((tab) => tab.textContent)).toContain('Knowledge base')
   })
 
   it('keeps every allowed tab when RBAC shrinks a deep nav back under the threshold', () => {

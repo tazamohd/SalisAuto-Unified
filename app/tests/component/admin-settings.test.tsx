@@ -69,7 +69,8 @@ describe('Settings (workshop)', () => {
 
     const hub = screen.getByRole('region', { name: 'Settings categories' })
     for (const [name, href] of [
-      [/Branches & bays/, '/branches'],
+      [/^Branches/, '/branches'],
+      [/^Bays/, '/service-bay-dashboard'],
       [/E-invoicing/, '/zatca-settings'],
       [/Message templates/, '/templates'],
       [/Tax/, '/vat-settings'],
@@ -166,8 +167,11 @@ describe('AuditLog', () => {
     expect(screen.getByText('logged in')).toBeInTheDocument()
     expect(auditList).toHaveBeenLastCalledWith({ category: 'auth' })
 
+    /* The server searches the whole trail, not the page already read. */
+    auditList.mockResolvedValue([])
     await user.type(screen.getByRole('textbox', { name: 'Search audit log' }), 'nothing-matches-this')
-    expect(screen.getByText('No audit entries')).toBeInTheDocument()
+    expect(await screen.findByText('No audit entries')).toBeInTheDocument()
+    expect(auditList).toHaveBeenLastCalledWith({ category: 'auth', q: 'nothing-matches-this' })
     expect(screen.getByText('No entries match the current search and filter.')).toBeInTheDocument()
   })
 
@@ -189,6 +193,20 @@ describe('AuditLog', () => {
 
     await waitFor(() => expect(auditExport).toHaveBeenCalledWith({ category: 'data' }))
     await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(1))
+  })
+
+  it('asks for session renewals only when told to, and exports what the screen is filtered to', async () => {
+    auditExport.mockResolvedValue('at,action\r\n')
+    const user = userEvent.setup()
+    renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
+    await screen.findByText('created job card')
+    expect(auditList).toHaveBeenLastCalledWith({})
+
+    await user.click(screen.getByRole('checkbox', { name: 'Show session renewals' }))
+    await waitFor(() => expect(auditList).toHaveBeenLastCalledWith({ sessionRenewals: true }))
+    await user.type(screen.getByRole('textbox', { name: 'Search audit log' }), 'JC-1')
+    await user.click(screen.getByRole('button', { name: 'Export' }))
+    await waitFor(() => expect(auditExport).toHaveBeenCalledWith({ q: 'JC-1', sessionRenewals: true }))
   })
 
   it('says so when the export is refused, rather than doing nothing', async () => {

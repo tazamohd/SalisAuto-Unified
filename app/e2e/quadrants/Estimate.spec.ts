@@ -21,12 +21,11 @@ import { expectNoEndpointText } from '../not-available'
  *  groups must show their empty states and the summary must read zero —
  *  never the boards' priced fixtures.
  *
- *  Deliberately absent, and asserted so: the per-line "Incl." checkbox
- *  (`estimateLine` has no included flag and the PATCH is a full replace), the
- *  per-group "+ Add line", the summary's Parts and Labour subtotals (the row
- *  carries no per-kind split and summing by kind in the browser is a frontend
- *  financial calculation), the "valid until" subtitle (`validUntil` is not a
- *  field on `estimateRow`) and the labour-warranty note. See WAVE-0.
+ *  Deliberately absent, and asserted so: the per-line "Incl." checkbox (the
+ *  customer chooses the lines on the approval page) and the labour-warranty
+ *  note. The Parts and Labour subtotals, the validity date and the line editor
+ *  need a server estimate, so this build shows none of them; they are covered
+ *  by `tests/component/workshop-estimate-board.test.tsx`. See WAVE-0.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated, so a
  *  name matcher passes in `light-en` and matches nothing in either `-ar`
@@ -123,16 +122,13 @@ test.describe('Estimate — desktop', () => {
         .filter({ hasText: /0\.00/ })
       expect(await summary.count()).toBeGreaterThan(0)
 
-      // NO PARTS-AND-LABOUR SPLIT. The board's summary lists both above the
-      // subtotal; `estimateRow` carries subtotal, tax, discount and total only,
-      // so a per-kind figure could only be summed in the browser. Three money
-      // rows in the summary, therefore — subtotal, VAT, total — and never five.
+      // No lines, so no Parts and Labour rows: subtotal, VAT and total only,
+      // and never a figure for a group that was not read.
       const moneyRows = (body.match(/\d+\.\d{2}/g) ?? []).length
       expect(moneyRows).toBeLessThanOrEqual(4)
 
-      // No validity date: `validUntil` is accepted on create but is not a field
-      // on the row, so the board's "Valid until 31 Oct 2026" cannot be read
-      // back and must not be guessed on a priced document.
+      // No validity date: with no estimate there is none, and it must not be
+      // guessed on a priced document.
       expect(body).not.toMatch(/2026|1448/)
       await expectNoEndpointText(page)
     } finally {

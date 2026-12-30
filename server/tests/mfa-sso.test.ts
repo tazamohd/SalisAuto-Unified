@@ -19,6 +19,8 @@ import { withAuthPlane } from '../src/auth'
 import { buildApp } from '../src/app'
 import { systemPrincipal } from '../src/db/tenant'
 import { base32Encode, currentStep, hotp, totpAt } from '../src/auth/totp'
+import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { REFRESH_COOKIE } from '../src/auth/cookies'
 import { SEED, startHarness, type Harness } from './harness'
 import { httpMock, json } from './provider-mocks'
 
@@ -31,6 +33,7 @@ let harness: Harness
 let live: FastifyInstance
 let idp: Awaited<ReturnType<typeof startOidcMock>>
 let orgSlug: string
+let codes: MemoryTransport
 
 /* --------------------------------------------------------------- OIDC mock */
 
@@ -199,7 +202,8 @@ beforeAll(async () => {
   idp = await startOidcMock()
   Object.assign(process.env, LIVE_ENV)
   try {
-    live = await buildApp({ db: harness.handle.db, env: harness.env })
+    codes = memoryTransport()
+    live = await buildApp({ db: harness.handle.db, env: harness.env, otpTransport: codes })
     await live.ready()
   } finally {
     for (const key of Object.keys(LIVE_ENV)) delete process.env[key]
@@ -212,7 +216,7 @@ beforeAll(async () => {
     orgSlug = row.slug
   }
   const admin = systemPrincipal(SEED.orgId, SEED.systemUserId)
-  for (const email of ['owner@salisauto.sa', 'manager@salisauto.sa', 'finance@salisauto.sa']) {
+  for (const email of ['owner@salisauto.sa', 'manager@salisauto.sa', 'finance@salisauto.sa', 'hr@salisauto.sa']) {
     const id = userIds.get(email)
     if (id) await live.auth.service.setPassword(admin, { userId: id }, PASSWORD, {})
   }
@@ -236,8 +240,6 @@ function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: unk
 async function signIn(email: string) {
   return call('POST', '/auth/login', { email, password: PASSWORD })
 }
-
-/* ------------------------------------------------------------------- TOTP */
 
 describe('TOTP', () => {
   it('matches the RFC 6238 SHA-1 test vectors', () => {
@@ -301,11 +303,57 @@ describe('TOTP', () => {
     const status = (await call('GET', '/auth/2fa', undefined, next.json().accessToken)).json()
     expect(status).toMatchObject({ enabled: true, recoveryCodesLeft: 9 })
 
-    /* Turning it off takes a code, not just the access token. */
     const token = next.json().accessToken
+    /* A fresh set takes a code from the app and replaces the old one. The steps
+     * the clock allows are spent above, so the row is made to forget them. */
+    const renew = (code: string) => call('POST', '/auth/2fa/recovery-codes', { code }, token)
+    for (const code of ['000000', recoveryCodes[2]!]) expect((await renew(code)).statusCode).toBe(400)
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`update user_mfa set last_used_step = null where user_id = ${userIds.get(email)}`),
+    )
+    const renewed = await renew(totpAt(secret, currentStep()))
+    const fresh = renewed.json().recoveryCodes as string[]
+    expect((await call('POST', '/auth/2fa/disable', { code: recoveryCodes[1] }, token)).statusCode).toBe(400)
+
+    /* Turning it off takes a code, not just the access token. */
     expect((await call('POST', '/auth/2fa/disable', { code: '123456' }, token)).statusCode).toBe(400)
-    expect((await call('POST', '/auth/2fa/disable', { code: recoveryCodes[1] }, token)).statusCode).toBe(204)
+    expect((await call('POST', '/auth/2fa/disable', { code: fresh[0] }, token)).statusCode).toBe(204)
     expect((await signIn(email)).json().accessToken).toBeTypeOf('string')
+  })
+
+  it('stops a phone-code sign-in at the second factor too', async () => {
+    /* A texted code proves possession of the phone, which is one factor, the
+     * same as a password. An account that turned on an authenticator must not
+     * be able to skip it by choosing the phone tab. Its own user, so the
+     * enrolment does not reach the tests that sign in by password. */
+    const email = 'hr@salisauto.sa'
+    const destination = '+966550009001'
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`update users set phone = ${destination} where id = ${userIds.get(email)}`),
+    )
+    const first = (await signIn(email)).json()
+    const { secret } = (await call('POST', '/auth/2fa/enrol', {}, first.accessToken)).json()
+    const step = currentStep()
+    const confirmed = await call('POST', '/auth/2fa/confirm', { code: totpAt(secret, step) }, first.accessToken)
+    expect(confirmed.statusCode, confirmed.body).toBe(200)
+
+    const issued = await call('POST', '/auth/request-otp', { channel: 'sms', destination, purpose: 'login' })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const otp = codes.codeFor(destination)
+    const challenged = await call('POST', '/auth/verify-otp', { destination, otp, purpose: 'login' })
+    expect(challenged.statusCode, challenged.body).toBe(200)
+    const ticket = challenged.json()
+    expect(ticket).toMatchObject({ mfaRequired: true, methods: ['totp', 'recovery_code'] })
+    expect(ticket.accessToken).toBeUndefined()
+    expect(ticket.refreshToken).toBeUndefined()
+    /* The device correlator may be set, as on any sign-in attempt; the
+     * refresh cookie, which would be a session, must not be. */
+    expect(String(challenged.headers['set-cookie'] ?? '')).not.toContain(`${REFRESH_COOKIE}=`)
+
+    const verified = await call('POST', '/auth/2fa/verify', { mfaToken: ticket.mfaToken, code: totpAt(secret, step + 1) })
+    expect(verified.statusCode, verified.body).toBe(200)
+    expect(verified.json().accessToken).toBeTypeOf('string')
+    expect(verified.json().user.email).toBe(email)
   })
 
   it('refuses a forged or expired MFA ticket, and an access token used as one', async () => {
@@ -315,8 +363,6 @@ describe('TOTP', () => {
     expect(forged.body).not.toContain('accessToken')
   })
 })
-
-/* ------------------------------------------------------------- passkeys */
 
 describe('WebAuthn passkeys', () => {
   it('registers a passkey for the signed-in user and signs in with it, username-less', async () => {
@@ -369,6 +415,13 @@ describe('WebAuthn passkeys', () => {
     )
     expect(created.statusCode, created.body).toBe(201)
 
+    /* A punch challenge names this user's own passkeys; someone with none is refused. */
+    const punch = await call('POST', '/auth/biometric/punch-challenge', {}, session.accessToken)
+    expect(punch.statusCode, punch.body).toBe(200)
+    expect(punch.json().options.allowCredentials).toHaveLength(1)
+    const manager = (await signIn('manager@salisauto.sa')).json().accessToken as string
+    expect((await call('POST', '/auth/biometric/punch-challenge', {}, manager)).statusCode).toBe(400)
+
     const phishing = (await call('POST', '/auth/biometric/challenge', {})).json()
     const wrongOrigin = authenticator.assert(phishing.options.challenge, { origin: 'https://salis-auto.evil' })
     expect((await call('POST', '/auth/biometric/verify', { challengeId: phishing.challengeId, response: wrongOrigin })).statusCode).toBe(401)
@@ -382,10 +435,18 @@ describe('WebAuthn passkeys', () => {
     const otherKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
     const forged = authenticator.assert(stranger.options.challenge, { key: otherKey, counter: 9 })
     expect((await call('POST', '/auth/biometric/verify', { challengeId: stranger.challengeId, response: forged })).statusCode).toBe(401)
+
+    /* Removed by its owner only, once; after that it opens nothing. */
+    const mine = (await call('GET', '/auth/biometric/credentials', undefined, session.accessToken)).json().credentials
+    const path = '/auth/biometric/credentials/:id'.replace(':id', mine[0].id)
+    expect((await call('DELETE', path, undefined, manager)).statusCode).toBe(404)
+    expect((await call('DELETE', path, undefined, session.accessToken)).statusCode).toBe(204)
+    expect((await call('DELETE', path, undefined, session.accessToken)).statusCode).toBe(404)
+    const gone = (await call('POST', '/auth/biometric/challenge', {})).json()
+    const late = { challengeId: gone.challengeId, response: authenticator.assert(gone.options.challenge, { counter: 12 }) }
+    expect((await call('POST', '/auth/biometric/verify', late)).statusCode).toBe(401)
   })
 })
-
-/* ------------------------------------------------------------------- SSO */
 
 describe('OIDC single sign-on', () => {
   async function configureIdp(bearer: string, extra: Record<string, unknown> = {}) {

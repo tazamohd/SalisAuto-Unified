@@ -108,7 +108,16 @@ describe('against the real route table', () => {
   it('names no shell this repository does not have', () => {
     /* `KioskShell` was in the registry for months. Nothing that is not either a
      * real component or the two sentinels may appear again. */
-    const real = new Set([DEFAULT_SHELL, NO_SHELL, 'PortalShell', 'PublicShell', 'CustomerAppShell'])
+    const real = new Set([
+      DEFAULT_SHELL,
+      NO_SHELL,
+      'PortalShell',
+      'PublicShell',
+      'CustomerAppShell',
+      /* The technician's own chrome (4.3.3 · RT5): a real component, and the
+       * only shell that reads the role to decide which one it wears. */
+      'TechnicianShell',
+    ])
     expect([...new Set(shells.values())].filter((s) => !real.has(s))).toEqual([])
   })
 })

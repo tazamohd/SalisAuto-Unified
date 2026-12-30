@@ -38,7 +38,9 @@ const AREA_PATHS = [
   'server/tests/identity-area.test.ts',
   'app/src/screens/auth',
   'app/src/providers/SessionProvider.tsx',
-  'app/src/data/http/auth.ts',
+  /* The session's `/auth/*` transport; it was `data/http/auth.ts` until the
+   * unused `data/http/` client was deleted. */
+  'app/src/providers/auth-fetch.ts',
   'app/src/lib/passkeyEnrolment.ts',
   'app/src/lib/passkeyEnrolment.test.ts',
   'app/tests/unit/identity-registry.test.ts',

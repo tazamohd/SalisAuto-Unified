@@ -43,7 +43,7 @@ The provisioned accounts are not added to the seed. The seed never runs in produ
 
 | Event | Route | `source` | `sourceId` | Entry date | Dr | Cr | Amount |
 |---|---|---|---|---|---|---|---|
-| Invoice issued | `POST /invoices/:id/issue` | `invoice` | invoice id | today (UTC) | 1100 total | 4000 net, 2100 VAT | invoice total = net + VAT |
+| Invoice issued | `POST /invoices/:id/issue` | `invoice` | invoice id | the day it was issued, in the organization's time zone | 1100 total | 4000 net, 2100 VAT | invoice total = net + VAT |
 | Payment / receipt | `POST /invoices/:id/payments`, `POST /receipts` | `payment` | payment id | paid-on date | 1000 | 1100 | amount paid |
 | Goods received | `POST /procurement/purchase-orders/:id/receive` | `goods_receipt` | goods-receipt id | today (UTC) | 1200 stocked value, 6000 unstocked value | 2000 | value received |
 | Payroll run posted | `POST /payroll/runs/:id/post` | `payroll_run` | run id | last day of the period (UTC); today if the period is not a calendar month | 6100 gross + allowances | 2200 net, 2210 deductions | the totals frozen onto the run |

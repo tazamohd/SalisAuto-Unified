@@ -23,6 +23,9 @@
    every existing `text-salis-orange-ink` moves with the design. */
 --blue-ink:#0A4FB8;--orange-ink:#A84A0C;
 --salis-blue-ink:var(--blue-ink);--salis-orange-ink:var(--orange-ink);--salis-bright-ink:#035F92;
+/* Hover on a solid orange-ink fill. It moves away from the page: deeper here,
+   lighter in dark, where one brightness filter would read as disabled. */
+--salis-orange-ink-hover:#8A3C08;
 
 /* Tints — opaque fills for status chips, auto-filled fields, AI suggestions */
 --chip:#E8EEF6;--blue-tint:#E3EEFD;--orange-tint:#FFF0E4;
@@ -88,6 +91,7 @@
 --text-primary:#E6EDF6;--text-heading:#E6EDF6;--text-body:#E6EDF6;--text-muted:#97A6B8;--text-faint:#97A6B8;
 
 --blue-ink:#8CC2FF;--orange-ink:#FFB27A;--salis-bright-ink:#0BB3FF;
+--salis-orange-ink-hover:#FFC79E;
 --chip:#172A42;--blue-tint:#0E2D57;--orange-tint:#3A1F0B;
 --blue-tint-border:#1C4A85;--orange-tint-border:#6B3A14;
 --row-hover:#13243A;

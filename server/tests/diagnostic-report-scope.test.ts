@@ -24,6 +24,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -97,7 +98,7 @@ function insertRow(key: CollectionKey, id: string, org: Org, jobCardId: string |
 async function card(bearer: string, label: string): Promise<string> {
   const res = await call('POST', '/jobs', bearer, {
     customerName: 'Diagnostic Scope',
-    vehicleLabel: 'Toyota Camry 2022',
+    vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2022',
     service: 'diagnostic',
     complaint: label,
   })

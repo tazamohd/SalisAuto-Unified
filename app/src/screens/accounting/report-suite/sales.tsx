@@ -14,6 +14,7 @@ import { useCollection, type RowOf } from '@/data/useCollection'
 import { Select } from '@/components/ui/Select'
 import { isLive } from '@/data/repository'
 import { InvoiceStatusBadge } from '@/screens/finance/Invoices'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import {
   DateRangeFilter,
@@ -21,7 +22,9 @@ import {
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
+import { issuedInRange } from '../reporting'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -45,16 +48,17 @@ export function SalesReports() {
   const [status, setStatus] = useState<(typeof SALES_STATUSES)[number]>('all')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const timeZone = useWorkshopTimeZone()
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return invoices
-      .filter((invoice) => (status === 'all' ? true : invoice.status === status))
+      .filter((invoice) => (status === 'all' ? true : status === 'overdue' ? invoiceIsLate(invoice) : invoice.status === status))
       .filter((invoice) =>
         needle ? [invoice.id, invoice.cust].some((v) => String(v).toLowerCase().includes(needle)) : true,
       )
-      .filter((invoice) => inDateRange(rowDateIso(invoice as unknown as Record<string, unknown>, 'issuedAt'), from, to))
-  }, [invoices, query, status, from, to])
+      .filter((invoice) => issuedInRange(invoice as unknown as Record<string, unknown>, from, to, timeZone))
+  }, [invoices, query, status, from, to, timeZone])
 
   /* Each bar is one invoice's server-computed total — never a sum. */
   const largest = useMemo(
@@ -76,9 +80,9 @@ export function SalesReports() {
           invoice.cust,
           invoice.due,
           invoice.status,
-          fromHalalas(money.totalHalalas).toFixed(2),
-          money.fromServer ? fromHalalas(money.paidHalalas).toFixed(2) : '',
-          money.fromServer ? fromHalalas(money.balanceHalalas).toFixed(2) : '',
+          num(fromHalalas(money.totalHalalas).toFixed(2)),
+          money.fromServer ? num(fromHalalas(money.paidHalalas).toFixed(2)) : '',
+          money.fromServer ? num(fromHalalas(money.balanceHalalas).toFixed(2)) : '',
         ]
       }),
     )
@@ -89,7 +93,7 @@ export function SalesReports() {
     { header: 'Invoice', cell: (i) => i.id, code: true },
     { header: 'Customer', cell: (i) => i.cust },
     { header: 'Due', cell: (i) => i.due },
-    { header: 'Status', cell: (i) => <InvoiceStatusBadge status={i.status} /> },
+    { header: 'Status', cell: (i) => <InvoiceStatusBadge status={i.status} late={invoiceIsLate(i)} /> },
     {
       header: 'Total',
       cell: (i) => <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold" />,
@@ -154,7 +158,7 @@ export function SalesReports() {
               loading={isLoading}
               mobileCard={(i) => (
                 <>
-                  <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} />} />
+                  <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} late={invoiceIsLate(i)} />} />
                   <MobileCardRow>{i.cust}</MobileCardRow>
                   <MobileCardRow label={t('Total')}>
                     <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold text-heading" />
@@ -185,7 +189,7 @@ export function SalesReports() {
         icon="TrendingUp"
         title={t('Revenue analysis')}
         subtitle={t('Revenue, VAT and receivable by invoice')}
-        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} module="execreports" />}
       />
 
       {isLive ? (
@@ -213,7 +217,7 @@ export function SalesReports() {
             loading={isLoading}
             mobileCard={(i) => (
               <>
-                <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} />} />
+                <MobileCardHeader title={String(i.id)} code trailing={<InvoiceStatusBadge status={i.status} late={invoiceIsLate(i)} />} />
                 <MobileCardRow>{i.cust}</MobileCardRow>
                 <MobileCardRow label={t('Total')}>
                   <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold text-heading" />

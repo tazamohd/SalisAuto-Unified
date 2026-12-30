@@ -154,6 +154,9 @@ export const orgSettingsPatch = branchSettingsPatch
      *  "not configured", which the server reads as zero. Org-only: the rule is
      *  about the org's record, not one branch's. */
     odometerRollbackToleranceKm: z.number().int().min(0).max(1_000_000).nullable().optional(),
+    /** Billed over clocked hours a technician is expected to reach, in whole
+     *  percent. Null is "no target set", and none is shown. Org-only. */
+    technicianEfficiencyTargetPct: z.number().int().min(1).max(200).nullable().optional(),
   })
   .strict()
 

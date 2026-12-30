@@ -1,6 +1,0 @@
-# Regenerable outputs — rebuild with: vo.py wav/bed/social, node build.mjs, capture.mjs, vo.py mux/muxsocial
-out/
-preview/
-*.wav
-*.m4a
-*.log

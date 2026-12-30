@@ -9,9 +9,13 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
+import { PAPER_EXPIRY_DAYS } from '@contract'
 import { documentExpiryApi, type VehicleExpiryDocumentRow } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { DATE_TIME, formatDate } from '@/lib/format'
+import { whatsAppHref } from './customer-profile-parts'
+import { repositoryMessage } from './writes'
 import { OpsNote } from '../workshop/ops-notes'
 
 /** A vehicle's own papers and the day each runs out (MM-02).
@@ -33,6 +37,11 @@ import { OpsNote } from '../workshop/ops-notes'
  *  counted, so the dashboard list, this panel and the notification the daily
  *  job filed cannot disagree about a date.
  *
+ *  **Telling the owner is a person's decision.** A paper close to its date, or
+ *  past it, offers a text (sent through the workshop's provider, and the panel
+ *  then says when) and a WhatsApp message the member of staff sends from their
+ *  own device, which this system cannot see and does not record.
+ *
  *  The palette has no green. A paper that is close to its date is the
  *  attention tone (orange, with an icon and its days in words); one with room
  *  to run is the in-progress blue, which is this product's colour for "all
@@ -49,8 +58,18 @@ const KIND_LABEL: Record<VehicleExpiryDocumentRow['kind'], string> = {
 
 const KINDS: VehicleExpiryDocumentRow['kind'][] = ['registration', 'insurance', 'periodic_inspection']
 
-export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | undefined }) {
-  const { t } = usePreferences()
+export function VehicleExpiryPanel({
+  vehicleId,
+  ownerId,
+  ownerPhone,
+}: {
+  vehicleId: string | null | undefined
+  /** The customer the car belongs to; without one there is nobody to text. */
+  ownerId?: string | null
+  /** Absent for a role that is not shown customers' numbers. */
+  ownerPhone?: string | null
+}) {
+  const { t, language } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -103,7 +122,7 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
   const documents = list.data ?? []
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       {list.isLoading ? (
         <div aria-busy="true" className="flex flex-col gap-2">
           <Skeleton className="h-14" />
@@ -130,7 +149,7 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
               <ExpiryBadge doc={doc} />
             </div>
             <p className="m-0 mt-1 text-[13px] text-muted">
-              {t('Expires On')} <span dir="ltr" className="font-mono font-semibold text-heading">{doc.expiresOn}</span>
+              {t('Expires On')} <span className="font-semibold text-heading">{formatDate(doc.expiresOn, language)}</span>
               {doc.referenceNumber ? (
                 <>
                   {' · '}
@@ -138,6 +157,9 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
                 </>
               ) : null}
             </p>
+            {canWrite && ownerId && isClose(doc) ? (
+              <RemindOwner doc={doc} ownerPhone={ownerPhone} onSent={() => void queryClient.invalidateQueries({ queryKey: key })} />
+            ) : null}
           </li>
         ))}
       </ul>
@@ -210,12 +232,89 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
   )
 }
 
+/** Inside the window the vehicle register counts as expiring, or past it. */
+const isClose = (doc: VehicleExpiryDocumentRow) => doc.expired || doc.daysLeft <= PAPER_EXPIRY_DAYS
+
+/** The server refuses a second text about the same date within a day. */
+const TEXT_AGAIN_AFTER_MS = 24 * 60 * 60 * 1000
+
+function RemindOwner({
+  doc,
+  ownerPhone,
+  onSent,
+}: {
+  doc: VehicleExpiryDocumentRow
+  ownerPhone?: string | null
+  onSent: () => void
+}) {
+  const { t, language, rtl } = usePreferences()
+  const toast = useToast()
+  const chat = whatsAppHref(ownerPhone)
+  const remind = useMutation({
+    mutationFn: () => documentExpiryApi!.remindOwner(doc._id),
+    onSuccess: (result) => {
+      onSent()
+      toast.show(
+        result.mock
+          ? {
+              title: t('Simulated only'),
+              description: t('No text was sent: this system has no text message provider connected.'),
+            }
+          : { title: t('Text sent to the customer') },
+      )
+    },
+    onError: (cause: unknown) =>
+      toast.show({
+        title: t('Text not sent'),
+        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        error: true,
+      }),
+  })
+  const recent =
+    doc.lastRemindedAt !== null && Date.now() - Date.parse(doc.lastRemindedAt) < TEXT_AGAIN_AFTER_MS
+  const paper = t(KIND_LABEL[doc.kind])
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      {recent ? null : (
+        <Button
+          variant="secondary"
+          className="min-h-11"
+          aria-label={`${t('Text customer')}: ${paper}`}
+          disabled={remind.isPending}
+          onClick={() => remind.mutate()}
+        >
+          <Icon name="MessageSquare" size={14} />
+          {remind.isPending ? t('Sending...') : t('Text customer')}
+        </Button>
+      )}
+      {chat ? (
+        <a
+          href={`${chat}?text=${encodeURIComponent(doc.reminderText)}`}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${t('WhatsApp')}: ${paper}`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:text-salis-blue"
+        >
+          <Icon name="MessageCircle" size={14} />
+          {t('WhatsApp')}
+        </a>
+      ) : null}
+      {doc.lastRemindedAt ? (
+        <span className="flex items-center gap-1 text-xs text-muted">
+          <Icon name="Check" size={12} />
+          {`${t('Customer texted')} ${formatDate(doc.lastRemindedAt, language, DATE_TIME)}`}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 /** How much room the date has. Attention when it is close or past, the
  *  in-progress blue when it is not: the palette has no green, and "close" is a
  *  warning rather than a failure. The words carry the meaning as well. */
 function ExpiryBadge({ doc }: { doc: VehicleExpiryDocumentRow }) {
   const { t } = usePreferences()
-  const urgent = doc.expired || doc.daysLeft <= 7
+  const urgent = isClose(doc)
   const label = doc.expired
     ? t('Expired')
     : doc.daysLeft === 0

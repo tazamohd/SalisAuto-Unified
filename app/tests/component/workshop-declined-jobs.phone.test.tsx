@@ -67,3 +67,21 @@ describe('DeclinedJobs on a phone', () => {
     )
   })
 })
+
+describe('DeclinedJobs for a technician', () => {
+  it.each([390, 1280])('draws the record with no value and no revenue tile at %ipx, in both languages', async (width) => {
+    setViewportWidth(width)
+    await forEachLanguage(
+      DeclinedJobs,
+      async ({ t, label }) => {
+        expect(await screen.findByText('Sample Customer'), label).toBeInTheDocument()
+        expect(screen.getByText(t('Open follow-ups')), label).toBeInTheDocument()
+        expect(screen.queryByText(t('Lost revenue')), label).toBeNull()
+        expect(screen.queryByText(t('Recovered revenue')), label).toBeNull()
+        expect(screen.queryByText(/400/), label).toBeNull()
+        expect(screen.queryByText('—'), label).toBeNull()
+      },
+      { role: 'technician' },
+    )
+  })
+})

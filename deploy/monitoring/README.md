@@ -45,7 +45,7 @@ export MONITORING_SECRETS_DIR=/opt/salis/monitoring/secrets
 export MONITORING_TEXTFILE_DIR=/opt/salis/monitoring/textfile
 export GRAFANA_ADMIN_PASSWORD='<the operator's password>'
 docker compose --env-file /opt/salis/staging/.env \
-  -f deploy/staging/docker-compose.yml \
+  -f deploy/stack/docker-compose.yml \
   -f deploy/monitoring/docker-compose.monitoring.yml \
   --profile monitoring up -d
 ```
@@ -146,7 +146,7 @@ reproduced from the log line alone — the request id is the handle instead.
 - It does not page by SMS or phone. The sink is email, on the operator's
   relay.
 - It does not replace the restore drill (`npm run ops:restore-drill`), the
-  `zatca:drain` cron watch, the ZATCA deadline SQL check or the disk check:
+  log alert on the API's ZATCA drain, the ZATCA deadline SQL check or the disk check:
   those have no metric to fire on and are named in ON_CALL §5 as
   operator-side. The alert catalogue in `server/src/ops/monitoring/catalogue.ts`
   says which is which.

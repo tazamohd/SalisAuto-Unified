@@ -27,6 +27,7 @@ import type { FastifyInstance } from 'fastify'
 import { withAuthPlane } from '../src/auth/context'
 import { auditLog, odometerReadings, vehicles } from '../src/db/schema'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -131,6 +132,13 @@ async function freshJob(bearer: string, body: Json): Promise<Json> {
 }
 
 const SAMENAME = { owner: 'Nasser Al-Qahtani', label: 'Toyota Camry 2022' }
+
+/** A card from before a new one had to name its vehicle (audit W11). */
+async function unlinkedJob(bearer: string): Promise<Json> {
+  const job = await freshJob(bearer, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label, vehiclePlate: testPlate() })
+  await withAuthPlane(harness.handle.db, (tx) => tx.execute(sql`update job_cards set vehicle_id = null where id = ${job._id}`))
+  return job
+}
 
 const INTAKE = {
   odometerKm: 41_250,
@@ -240,6 +248,8 @@ describe('completing a check-in with an intake', () => {
     const blank = await post(`/jobs/${blankJob._id}/transition`, owner, {
       to: 'inspection',
       intake: { odometerKm: null, fuelLevel: 'half' },
+      /* A blank odometer holds the card at check-in; the owner lets it go. */
+      exception: { reason: 'Instrument cluster is dead' },
     })
     expect(blank.status, blank.text).toBe(200)
     expect(blank.body).toMatchObject({ odometerKm: null, fuelEighths: 4 })
@@ -251,7 +261,10 @@ describe('completing a check-in with an intake', () => {
      * that is what the history now says, where the blank above left none. */
     const fresh = await vehicle(0, SAMENAME)
     const zeroJob = await freshJob(owner, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label, vehicleId: fresh })
-    const zero = await post(`/jobs/${zeroJob._id}/transition`, owner, { to: 'inspection', intake: { odometerKm: 0 } })
+    const zero = await post(`/jobs/${zeroJob._id}/transition`, owner, {
+      to: 'inspection',
+      intake: { odometerKm: 0, fuelLevel: 'full', reportedIssues: 'First service' },
+    })
     expect(zero.status, zero.text).toBe(200)
     expect(zero.body.odometerKm).toBe(0)
     expect(await mileageOf(fresh)).toBe(0)
@@ -316,8 +329,8 @@ describe('completing a check-in with an intake', () => {
     const car = await vehicle(45_000, SAMENAME)
     /* No `vehicleId`: an older card that names its car but does not link it.
      * Nothing may guess which car it means from the label. */
-    const job = await freshJob(owner, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label })
-    expect(job.vehicleId).toBeNull()
+    const job = await unlinkedJob(owner)
+    expect((await get(`/jobs/${job._id}`, owner)).body.vehicleId).toBeNull()
 
     const done = await post(`/jobs/${job._id}/transition`, owner, { to: 'inspection', intake: INTAKE })
     expect(done.status, done.text).toBe(200)
@@ -329,9 +342,10 @@ describe('completing a check-in with an intake', () => {
 
   it('refuses an intake on any edge that is not a check-in, rather than dropping it', async () => {
     const owner = await harness.token('owner')
-    const job = await freshJob(owner, { customerName: SAMENAME.owner, vehicleLabel: SAMENAME.label })
+    const job = await unlinkedJob(owner)
     const jobId = job._id as string
-    expect((await post(`/jobs/${jobId}/transition`, owner, { to: 'inspection' })).status).toBe(200)
+    const exception = { reason: 'Towed in with no power' }
+    expect((await post(`/jobs/${jobId}/transition`, owner, { to: 'inspection', exception })).status).toBe(200)
 
     /* inspection → estimate is a legal move; carrying an intake on it is not. */
     const refused = await post(`/jobs/${jobId}/transition`, owner, { to: 'estimate', intake: { fuelLevel: 'full' } })

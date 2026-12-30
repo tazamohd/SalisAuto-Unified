@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { API_URL, getAccessToken, isLive } from './repository'
+import { readAsDataUrl } from '@/lib/readAsDataUrl'
 
 /** Fetches a protected file through the authenticated route it is actually
  *  served from — today, DVHC evidence at `GET /inspection-media/:id/file` —
- *  and hands the caller a local object URL. A plain `<img src>` cannot carry a
+ *  and hands the caller a local URL: `data:` for a picture, an object URL for
+ *  anything else. A plain `<img src>` cannot carry a
  *  bearer token, and that route is gated exactly like the row is (RLS plus
  *  `jobcards:v`), so an unauthenticated `<img>` tag would 401 instead of
  *  rendering. Revokes the object URL on cleanup so a screen with many photos
@@ -37,6 +39,14 @@ export function useAuthenticatedMediaUrl(relativeUrl: string | undefined): { src
         if (!response.ok) throw new Error(`status ${response.status}`)
         const blob = await response.blob()
         if (cancelled) return
+        /* The page's security policy (`security-headers.mjs`, `img-src`) takes
+         * an image from `data:` and refuses `blob:`, which drew every photo as
+         * a broken image. */
+        if (blob.type.startsWith('image/')) {
+          const dataUrl = await readAsDataUrl(blob)
+          if (!cancelled) setSrc(dataUrl)
+          return
+        }
         objectUrl = URL.createObjectURL(blob)
         setSrc(objectUrl)
       } catch {

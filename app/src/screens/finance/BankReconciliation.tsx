@@ -6,7 +6,7 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -14,7 +14,7 @@ import { Money } from '@/components/ui/Money'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import {
@@ -23,7 +23,8 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
+import { inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { downloadCsv, num, toCsv } from '@/lib/csv'
 import {
   AccountSummary,
   groupByAccount,
@@ -33,7 +34,7 @@ import {
   type Receipt,
   type Statement,
 } from './bank-recon-parts'
-import { lineKey, MatchPanel, receiptHalalas, StatementLinesPanel } from './bank-recon-match'
+import { lineKey, matchedReceiptIds, MatchPanel, receiptHalalas, StatementLinesPanel } from './bank-recon-match'
 import { BankImportSection } from './BankImportSection'
 import { bankMatchQueue } from './api'
 import { fromHalalas } from './money'
@@ -56,8 +57,8 @@ import { fromHalalas } from './money'
  *  receipts) against the lines a bank statement reports. This screen shows the
  *  book side in full from real server data — every receipt, its amount the
  *  figure the API holds. A "cleared" receipt is the system's own status, not a
- *  confirmation the bank cleared it, and the screen says as much rather than
- *  dressing a status up as a reconciliation.
+ *  confirmation the bank cleared it, so it reads "Received"; only a receipt a
+ *  statement line is matched to reads "Reconciled".
  *
  *  The statement side is real on a live build (F-028): `bankStatements` is a
  *  server collection of imported lines, and an unmatched line is reconciled to a
@@ -91,12 +92,21 @@ function recStage(live: boolean, lines: readonly Statement[]): (typeof REC_STAGE
   return lines.some((line) => !line.matched) ? 'Match' : 'Reconciled'
 }
 
-/** Cleared is finished; pending and bounced both need someone to act
- *  (MASTER §2: attention). Told apart by the word, never by colour alone. */
+/** Matched to the bank is finished, received still waits for the statement;
+ *  pending and bounced both need someone to act (MASTER §2: attention). Told
+ *  apart by the word, never by colour alone. */
 const RECEIPT_TONE: Record<string, StatusTone> = {
-  cleared: 'done',
+  reconciled: 'done',
+  received: 'progress',
   pending: 'attention',
   bounced: 'attention',
+}
+
+/** A receipt's state on this screen: reconciled only when a statement line is
+ *  matched to it, whatever its own status says. */
+function bookState(receipt: Receipt, matched: ReadonlySet<string>): string {
+  if (matched.has(String(receipt._id ?? receipt.id))) return 'reconciled'
+  return receipt.status === 'cleared' ? 'received' : receipt.status
 }
 
 function ReceiptStatus({ value }: { value: string }) {
@@ -111,9 +121,13 @@ function ReceiptStatus({ value }: { value: string }) {
 export function BankReconciliation() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: receipts = [], isLoading, error, refetch } = useCollection('receipts')
-  const statements = useCollection('bankStatements')
+  /* Every row of both, not a page: a receipt is reconciled if any line matches
+   * it, and the statement is reconciled only when no line anywhere is open. */
+  const { data: receipts = [], isLoading, error, refetch } = useWholeCollection('receipts')
+  const statements = useWholeCollection('bankStatements')
   const statementRows = (statements.data ?? []) as readonly Statement[]
+
+  const matchedReceipts = useMemo(() => matchedReceiptIds(statementRows), [statementRows])
 
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -146,8 +160,8 @@ export function BankReconciliation() {
         receipt.customer,
         receipt.invoice,
         receipt.method,
-        fromHalalas(receiptHalalas(receipt as unknown as Record<string, unknown>)).toFixed(2),
-        receipt.status,
+        num(fromHalalas(receiptHalalas(receipt as unknown as Record<string, unknown>)).toFixed(2)),
+        bookState(receipt, matchedReceipts),
       ]),
     )
     downloadCsv('bank-book-side.csv', csv)
@@ -156,6 +170,7 @@ export function BankReconciliation() {
   const book = (
     <BookSide
       rows={rows}
+      matched={matchedReceipts}
       loading={isLoading}
       error={error}
       onRetry={() => void refetch()}
@@ -208,7 +223,8 @@ export function BankReconciliation() {
   return (
     <div className="flex w-full max-w-[1240px] flex-col gap-5">
       <AccountingMenu active="accounting" />
-      <BreadcrumbNav
+      <Breadcrumbs
+        separator="slash"
         items={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Bank Reconciliation' }]}
       />
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -399,23 +415,25 @@ function MobileLayout({
  *  table lists — never a sum of their money. */
 function BookSide({
   rows,
+  matched,
   loading,
   error,
   onRetry,
   filter,
 }: {
   rows: readonly Receipt[]
+  matched: ReadonlySet<string>
   loading: boolean
   error: Error | null
   onRetry: () => void
   filter: ReactNode
 }) {
   const { t } = usePreferences()
-  const cleared = rows.filter((r) => r.status === 'cleared').length
+  const reconciled = rows.filter((r) => bookState(r, matched) === 'reconciled').length
   const counts: readonly { label: string; value: number }[] = [
     { label: 'Receipts in view', value: rows.length },
-    { label: 'Marked cleared', value: cleared },
-    { label: 'Awaiting clearance', value: rows.length - cleared },
+    { label: 'Reconciled', value: reconciled },
+    { label: 'Not matched yet', value: rows.length - reconciled },
   ]
   const columns: Column<Receipt>[] = [
     { header: 'Receipt', cell: (r) => r.id, code: true },
@@ -427,7 +445,7 @@ function BookSide({
       header: 'Amount',
       cell: (r) => <Money sar={fromHalalas(receiptHalalas(r as unknown as Record<string, unknown>))} className="font-semibold" />,
     },
-    { header: 'Status', cell: (r) => <ReceiptStatus value={r.status} /> },
+    { header: 'Status', cell: (r) => <ReceiptStatus value={bookState(r, matched)} /> },
   ]
 
   return (
@@ -451,7 +469,7 @@ function BookSide({
           </div>
         ))}
       </div>
-      <p className="m-0 text-label text-muted">{t('System status, not a bank match')}</p>
+      <p className="m-0 text-label text-muted">{t('Reconciled means a bank statement line is matched to the receipt.')}</p>
       {error ? (
         <ErrorState description={error.message} onRetry={onRetry} />
       ) : (
@@ -463,7 +481,7 @@ function BookSide({
           loading={loading}
           mobileCard={(r) => (
             <>
-              <MobileCardHeader title={String(r.id)} code trailing={<ReceiptStatus value={r.status} />} />
+              <MobileCardHeader title={String(r.id)} code trailing={<ReceiptStatus value={bookState(r, matched)} />} />
               <MobileCardRow>{r.customer}</MobileCardRow>
               <MobileCardRow label={t('Invoice')}>
                 <span className="font-mono" dir="ltr">

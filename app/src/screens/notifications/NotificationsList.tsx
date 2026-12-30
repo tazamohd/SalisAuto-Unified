@@ -163,7 +163,7 @@ export function NotificationsList() {
     if (!id) return
     const agreed = await confirm({
       title: t('Dismiss Notification?'),
-      description: notification.title,
+      description: t(notification.title),
       icon: 'Trash2',
       confirmLabel: t('Dismiss'),
       destructive: true,
@@ -173,7 +173,7 @@ export function NotificationsList() {
     setBusyId(id)
     try {
       await remove.mutateAsync({ id })
-      toast.show({ title: t('Notification dismissed'), description: notification.title })
+      toast.show({ title: t('Notification dismissed'), description: t(notification.title) })
     } catch (cause) {
       toast.show({
         title: t('Could not dismiss notification'),
@@ -267,7 +267,7 @@ export function NotificationsList() {
                       </span>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <p className="text-[13px] font-semibold text-heading">{n.title}</p>
+                          <p className="text-[13px] font-semibold text-heading">{t(n.title)}</p>
                           {!n.read && <span className="h-2 w-2 rounded-full bg-salis-blue" />}
                         </div>
                         <p className="text-xs text-muted">
@@ -335,7 +335,7 @@ export function NotificationsList() {
                   </span>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-heading">{n.title}</span>
+                      <span className="text-sm font-semibold text-heading">{t(n.title)}</span>
                       {!n.read && <span className="h-2 w-2 rounded-full bg-salis-blue" />}
                       <Badge background="var(--tint-neutral)" color="var(--text-muted)">
                         {t(CATEGORY_LABEL[n.category] ?? n.category)}

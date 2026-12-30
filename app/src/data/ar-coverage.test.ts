@@ -35,6 +35,8 @@ const DICTIONARIES = new Set(
     'data/ar-overrides-2.ts',
     'data/ar-overrides-3.ts',
     'data/ar-overrides-4.ts',
+    'data/ar-overrides-6.ts',
+    'data/ar-overrides-certs.ts',
   ].map((f) => resolve(srcDir, f)),
 )
 function allSource(dir: string): string[] {
@@ -137,14 +139,17 @@ describe('Arabic coverage', () => {
     expect(used.size).toBeGreaterThan(500)
   })
 
+  // Both tests walk the whole source corpus; that is fast alone (around 2 s)
+  // but a full run starts one worker per file, and CPU contention has pushed
+  // the first one past the default 20 s timeout. Give them room to finish.
   it('no new override lands without a source that asks for it (ratchet)', () => {
     const orphaned = Object.keys(AR_OVERRIDES).filter((key) => !appearsInSource(key))
     expect(orphaned.length, 'overrides no source asks for').toBeLessThanOrEqual(ORPHANED_OVERRIDES_BASELINE)
-  })
+  }, 60_000)
 
   it('every supplement key still appears in source (the ar-supplement.ts header rule)', () => {
     expect(Object.keys(AR_SUPPLEMENT).filter((key) => !appearsInSource(key))).toEqual([])
-  })
+  }, 60_000)
 
   it('reports the outstanding gap without failing the build', () => {
     const covered = used.size - untranslated.length

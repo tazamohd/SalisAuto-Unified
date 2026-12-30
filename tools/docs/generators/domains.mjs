@@ -229,7 +229,7 @@ export function generateDomains(model) {
       table(
         ['Fact', 'Source'],
         [
-          ['Entities and columns', '`server/src/db/schema.ts`'],
+          ['Entities and columns', '`server/src/db/schema/`'],
           ['Endpoints and guards', endpoints.length ? [...new Set(endpoints.map((e) => `\`${e.source}\``))].slice(0, 4).join(', ') : '—'],
           ['Permissions', '`packages/contract/src/rbac.ts`'],
           ['Rules', rules.length ? [...new Set(rules.map((r) => `\`${r.enforcedIn}\``))].join(', ') : '—'],

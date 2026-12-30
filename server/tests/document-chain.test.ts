@@ -92,7 +92,7 @@ describe('POST /estimates/:id/invoice', () => {
     const accountant = await harness.token('accountant')
 
     const raised = await post(`/estimates/${estimate.id}/invoice`, accountant, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(raised.statusCode, raised.body).toBe(201)
     const invoice = raised.json() as {
@@ -140,7 +140,7 @@ describe('POST /estimates/:id/invoice', () => {
 
     const accountant = await harness.token('accountant')
     const refused = await post(`/estimates/${draft._id}/invoice`, accountant, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(refused.statusCode, refused.body).toBe(422)
     const body = refused.json() as { error: { code: string; message: string } }
@@ -159,13 +159,13 @@ describe('POST /estimates/:id/invoice', () => {
     const accountant = await harness.token('accountant')
 
     const first = await post(`/estimates/${estimate.id}/invoice`, accountant, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(first.statusCode, first.body).toBe(201)
     const invoiceCode = (first.json() as { id: string }).id
 
     const second = await post(`/estimates/${estimate.id}/invoice`, accountant, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(second.statusCode, second.body).toBe(409)
     /* The refusal names the invoice that already exists, so the caller can go
@@ -187,7 +187,7 @@ describe('POST /estimates/:id/invoice', () => {
      * holds `estimates:v` and nothing on invoices, which is the refusal. */
     const parts = await harness.token('parts')
     const refused = await post(`/estimates/${estimate.id}/invoice`, parts, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(refused.statusCode).toBe(403)
   })
@@ -200,7 +200,7 @@ describe('POST /estimates/:id/invoice', () => {
       sub: '01JCHAINSTRANGER000000001',
     })
     const response = await post(`/estimates/${estimate.id}/invoice`, stranger, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(response.statusCode).toBe(404)
   })
@@ -226,7 +226,7 @@ describe('POST /estimates/:id/invoice', () => {
 
     const accountant = await harness.token('accountant')
     const refused = await post(`/estimates/${estimate.id}/invoice`, accountant, {
-      dueDate: '2026-12-31',
+      dueDate: '2031-12-31',
     })
     expect(refused.statusCode, refused.body).toBe(409)
     expect((refused.json() as { error: { message: string } }).error.message).toMatch(/Re-approve/)
@@ -254,7 +254,7 @@ describe('POST /appointments/:id/job-card', () => {
         durationMins: 60,
         customerName: 'Chain Test Customer',
         vehicleLabel: 'Toyota Camry 2021',
-        plate: `CHN ${bay}`,
+        plate: `KHN ${bay}`,
         serviceLabel: 'Full service — 40,000 km',
         bay: `Bay ${bay}`,
         ...overrides,
@@ -262,7 +262,7 @@ describe('POST /appointments/:id/job-card', () => {
     })
     expect(created.statusCode, created.body).toBe(201)
     const row = created.json() as { _id: string }
-    return { _id: row._id, plate: `CHN ${bay}` }
+    return { _id: row._id, plate: `KHN ${bay}` }
   }
 
   it('opens a job card carrying the appointment, the customer and the vehicle', async () => {

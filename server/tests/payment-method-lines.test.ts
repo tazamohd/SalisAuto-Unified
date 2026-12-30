@@ -1,5 +1,5 @@
 /** Payment method lines (finance F1-07, Odoo `account.payment.method.line`,
- *  `drizzle/0153`, `server/src/payment-writers.ts`,
+ *  `drizzle/0153`, `server/src/writers/payment-writers.ts`,
  *  `server/src/accounting/payment-methods.ts`).
  *
  *   - the seed opens the template's lines: cash in and out on each branch's
@@ -149,7 +149,7 @@ describe('writes', () => {
       'POST',
       '/invoices',
       owner,
-      { customerName: 'PML Branch Customer', dueDate: '2027-06-30', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
+      { customerName: 'PML Branch Customer', dueDate: '2031-12-31', lines: [{ description: 'Service', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }] },
       key(),
     )
     expect(invoice.statusCode, invoice.body).toBe(201)

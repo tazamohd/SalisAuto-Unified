@@ -10,7 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys } from '@/data/useCollection'
-import { downloadCsv } from '@/screens/accounting/reporting'
+import { downloadCsv } from '@/lib/csv'
 import { importBankStatement, writeFailureMessage, type BankImportReport } from './api'
 
 /** The server's own per-row refusals, in words this bundle carries.

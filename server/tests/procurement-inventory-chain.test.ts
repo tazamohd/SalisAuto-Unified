@@ -142,7 +142,7 @@ async function movementRows(partId: string): Promise<{ id: string; type: string;
 
 async function createPart(sku: string, openingStock: number): Promise<{ _id: string; sku: string }> {
   const owner = await harness.token('owner')
-  const res = await post('/inventory', owner, { name: `Chain ${sku}`, sku, priceHalalas: 30_000, openingStock })
+  const res = await post('/inventory', owner, { name: `Chain ${sku}`, sku, priceHalalas: 30_000, costHalalas: 20_000, openingStock })
   expect(res.statusCode, res.body).toBe(201)
   return res.json() as { _id: string; sku: string }
 }
@@ -281,7 +281,7 @@ describe('chain A — requisition → purchase order → goods receipt → stock
       supplierId,
       supplierBillNumber: `CHAIN-A-${Date.now()}`,
       billDate: '2026-11-01',
-      dueDate: '2027-01-15',
+      dueDate: '2031-12-31',
       purchaseOrderId: po._id,
       netHalalas: 240_000,
       vatHalalas: 36_000,
@@ -500,7 +500,7 @@ describe('chain B — stock reservation → job use → invoice', () => {
     const approvedEstimate = await post(`/estimates/${estimateId}/approve`, owner, {})
     expect(approvedEstimate.statusCode, approvedEstimate.body).toBe(200)
 
-    const raised = await post(`/estimates/${estimateId}/invoice`, accountant, { dueDate: '2027-01-31' })
+    const raised = await post(`/estimates/${estimateId}/invoice`, accountant, { dueDate: '2031-12-31' })
     expect(raised.statusCode, raised.body).toBe(201)
     const invoice = raised.json() as { _id: string; status: string; subtotalHalalas: number; taxHalalas: number }
     expect(invoice.status).toBe('draft')

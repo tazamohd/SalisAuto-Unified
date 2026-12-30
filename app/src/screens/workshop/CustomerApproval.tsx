@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
@@ -8,18 +8,26 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
-import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { MaybeHiddenMoney, Money, SummaryRow } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { SignaturePad } from '@/components/ui/SignaturePad'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
-import { estimateOtp, type RepositoryError } from '@/data/repository'
+import { estimateOtp, RepositoryError } from '@/data/repository'
+import { bilingualReason } from '@/lib/refusal-text'
+import { codeVerdictText } from '@/lib/code-verdict'
+import { signingApi } from '@/lib/customerSigning'
+import { serverMessage } from './delivery-api'
+import { Header, MissingEstimateLink } from './CustomerApprovalFrame'
+import { PasskeySigner, PinSigner, SigningMethodPicker, type SigningMethod } from './PasskeyPinSigner'
 import { SendApprovalLinkCard } from './SendApprovalLinkCard'
+import { SignatureRecord, type SignatureFields } from './SignatureRecord'
+import { SignOnBehalfAction } from './SignOnBehalfDialog'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -32,15 +40,22 @@ import {
  *  fixture row carries only the pre-formatted `amount`, so every added
  *  field is optional and the totals fall back to the grand total alone —
  *  the same degradation `EstimateDetail` uses for the same record. */
-type Estimate = RowOf<'estimates'> & {
+type Estimate = RowOf<'estimates'> & SignatureFields & {
   _id?: string
   totalHalalas?: number
   subtotalHalalas?: number
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerId?: string | null
   customerSignedAt?: string | null
   customerSignatureChannel?: string | null
+}
+
+/** The revision and total the customer agrees to when they sign. */
+interface ShownEstimate {
+  version: number
+  totalHalalas: number
 }
 
 /** The signing ceremony's state. `unavailable` is the honest §40 state: SMS is
@@ -48,7 +63,7 @@ type Estimate = RowOf<'estimates'> & {
  *  provider is configured — the screen says so rather than reporting a code as
  *  sent that was not. `rejected` carries the server's verdict token
  *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
- *  into copy by `rejectionCopy` — the raw token never reaches the page.
+ *  into copy by `codeVerdictText` — the raw token never reaches the page.
  *
  *  A verified code on its own signs nothing (DF-007): `codeVerified` holds the
  *  proven challenge while the customer captures a signature, and only the
@@ -66,93 +81,9 @@ type OtpState =
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
-/** Human copy for a verify verdict. Only a wrong code leaves the challenge
- *  alive (the input stays, with the attempts the server says remain); every
- *  other reason means a new code must be sent. */
-function rejectionCopy(
-  otp: { reason?: string; attemptsLeft?: number },
-  t: (key: string) => string,
-): string {
-  switch (otp.reason) {
-    case 'expired':
-      return t('This code has expired. Send a new one.')
-    case 'exhausted':
-      return t('Too many attempts. Send a new code.')
-    case 'no_challenge':
-      return t('No code is pending for this estimate. Send a new one.')
-    case 'wrong_code':
-      return otp.attemptsLeft != null
-        ? `${t('The code did not match.')} ${t('Attempts left')}: ${otp.attemptsLeft}`
-        : t('The code did not match.')
-    default:
-      return t('The code did not match.')
-  }
-}
-
 /** The server's verify body is `z.string().min(4).max(12)`; a shorter code
  *  cannot be right and would only spend an attempt. */
 const MIN_CODE_LENGTH = 4
-
-function Header({ estimate }: { estimate?: Estimate }) {
-  const { t } = usePreferences()
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-salis-navy text-white">
-        <Icon name="Car" size={18} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-[15px] font-bold text-heading">SALIS AUTO</p>
-        {/* The customer and the vehicle, but only once the server has named
-            them. Before that — a link with no estimate, an estimate still
-            loading — the header says nothing rather than naming a branch and
-            a role it has not read (SAL-12). */}
-        {estimate ? (
-          <p className="truncate text-xs text-muted">
-            {estimate.cust} · {estimate.veh}
-          </p>
-        ) : null}
-      </div>
-      <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={12} />}>
-        {t('Secure link')}
-      </StatusChip>
-    </div>
-  )
-}
-
-/** The one state for a link with no estimate behind it (SAL-12).
- *
- *  A link that never carried an estimate and a link that named one the server
- *  does not have are the same situation for the customer, so they get the same
- *  answer: nothing to approve, and one way out — a new link from the advisor.
- *
- *  Deliberately bare. The screen it replaced filled this space with the
- *  design bundle's generic recommended-work lines, a summary that admitted it
- *  had no total, and a list of approval controls that could not work — so a
- *  customer with no estimate was shown a full page of somebody else's fixture
- *  work. There is no business detail here at all: no customer, no vehicle, no
- *  lines, no totals, no controls. */
-function MissingEstimateLink({ id }: { id?: string }) {
-  const { t } = usePreferences()
-  return (
-    <div className="mx-auto flex max-w-[1180px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <Header />
-      <Card className="p-6">
-        <EmptyState
-          icon="FileQuestion"
-          title={t('No estimate attached')}
-          description={t(
-            'This link does not point at an estimate. Ask your advisor to send you a new link with the estimate attached.',
-          )}
-        />
-        {id ? (
-          <p className="mt-1 text-center text-[11px] text-muted" dir="ltr">
-            {id}
-          </p>
-        ) : null}
-      </Card>
-    </div>
-  )
-}
 
 /** Customer approval — the work the customer reviews before authorising it.
  *
@@ -166,13 +97,11 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  settle nothing.
  *
  *  The one-time-code e-signature (`POST /estimates/:id/request-approval-otp`
- *  / `/verify-approval-otp`, DF-007) is deliberately **not** gated on the
- *  estimate details having loaded: those endpoints act on the server's own
- *  record by id, and a client that failed to fetch the summary (a stale
- *  cache, a slow network) has not thereby lost the ability to sign — it has
- *  only lost the preview. The estimate panel and the summary degrade to an
- *  honest "could not load the details" note in that case; the signature
- *  step stays live.
+ *  / `/verify-approval-otp`, DF-007) waits for the estimate to load. A
+ *  signature covers the version and total on screen when the code was asked
+ *  for: both are sent with it, and the server refuses it once the estimate has
+ *  moved on, so nobody's name lands on a price they did not see. The panel and
+ *  the summary say so when the details could not be read.
  *
  *  The verdicts come back as the server words them: a wrong code (401) keeps
  *  the code input with the attempts left, and a dead challenge (410 —
@@ -191,34 +120,36 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *
  *  The one-time code is **not** offered for an id the server has already said
  *  does not exist: that is the difference between "the details did not load"
- *  (a stale cache, a slow network — the signature can still be taken, because
- *  the OTP endpoints act on the server's own record) and "there is no such
- *  estimate" (nothing to sign). */
+ *  (a stale cache, a slow network — the step is shown, disabled, until they
+ *  do) and "there is no such estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
-  const { can } = useSession()
+  const { can, role } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
 
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
+  /* Whose phone an approval link goes to. A role that may not read customers
+   * gets no digits, and the link still sends. */
+  const customerQuery = useEntity('customers', estimate?.customerId ?? undefined)
   const ref = estimate?._id ?? estimate?.id
 
   /* The estimate's reference, as the customer reads it out to an advisor — the
    * `id` of the record that loaded, whichever estimate the link named. A link
    * may carry the record's ULID instead (the portal's approvals list sends
    * that), so the reference is read from the record, never echoed from the
-   * URL. Until the record arrives — and if its details fail to arrive, which
-   * leaves the one-time code below live — the id the link carried stands in.
+   * URL. Until the record arrives, and if its details fail to arrive, the id
+   * the link carried stands in.
    * Both layouts draw this one value, so the phone cannot drift from the wide
    * screen again. */
   const reference = estimate?.id ?? estimateId
 
   /* The server's own verdict on the id the link carried: "no such estimate"
    * is final, and the link has nothing behind it. Any other failure (a
-   * network failure, a 500) is not — the estimate may exist and the step
-   * below stays live, as it has always been. */
+   * network failure, a 500) is not: the estimate may exist, so the step below
+   * is shown, disabled until it loads. */
   const unknownEstimate =
     estimateQuery.isError && estimateQuery.error?.code === 'not_found'
 
@@ -228,11 +159,6 @@ export function CustomerApproval() {
     enabled: Boolean(ref),
     retry: false,
   })
-
-  const amount = useMemo(() => {
-    if (!estimate) return 0
-    return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
-  }, [estimate])
 
   /* Shop approval (`status === 'approved'`) and customer signature
    * (`customerSignedAt`) are separate states: the shop may authorize the spend
@@ -250,14 +176,28 @@ export function CustomerApproval() {
    * the link carried — the OTP endpoints take either (ULID or code) and
    * resolve it server-side themselves. */
   const otpTarget = ref ?? estimateId
-  const otpReady =
-    Boolean(estimateOtp) && Boolean(otpTarget) && !rejected && !expired && !customerSigned
+  const signable = !rejected && !expired && !customerSigned
+  const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && signable
+  /* What the customer has in front of them, which is what they sign. */
+  const onScreen: ShownEstimate | null =
+    estimate?._version !== undefined && estimate.totalHalalas !== undefined
+      ? { version: estimate._version, totalHalalas: estimate.totalHalalas }
+      : null
+  /* A signed-in customer may sign with a passkey or PIN as well as a code. The
+   * public approval link is a different screen (`EstimateApproval`) and offers
+   * the code only, which is what the server accepts there. */
+  const [method, setMethod] = useState<SigningMethod>('otp')
+  const altMethods = role === 'customer' && signingApi !== null
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the code answers. The server binds each approval code to
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  /* The version and total on screen when the code was asked for. Kept from
+   * then rather than read at the end, so a price that changes underneath the
+   * ceremony is refused instead of being signed by someone mid-signature. */
+  const [shown, setShown] = useState<ShownEstimate | null>(null)
   /* The signature the customer captures once the code is verified — the two
    * surfaces the approval-link page takes: drawn on the pad, or typed with a
    * consent tick. The sign sends it with the proven challenge. */
@@ -266,19 +206,43 @@ export function CustomerApproval() {
   const [typedName, setTypedName] = useState('')
   const [typedConsent, setTypedConsent] = useState(false)
 
+  /** The server's reason in the reader's language when it sent both. */
+  function refusalMessage(cause: unknown): string {
+    return serverMessage(cause, language, transitionFailureMessage(cause, t('Something went wrong.')))
+  }
+
+  /** Why no code can be sent. The server's plain English names environment
+   *  variables, for the log and not for this screen, so only a reason it wrote
+   *  for people — in both languages — is shown. */
+  function unavailableMessage(cause: unknown): string {
+    return (
+      bilingualReason(cause, rtl) ??
+      (role === 'customer'
+        ? t('Codes cannot be sent by text message right now. Ask the workshop to take your answer by phone or in person.')
+        : t("Codes cannot be sent by text message right now. Take the customer's answer in person or by phone, then use “Sign on the customer's behalf”."))
+    )
+  }
+
   async function requestCode() {
-    if (!estimateOtp || !otpTarget) return
+    if (!estimateOtp || !otpTarget || !onScreen) return
     setOtp({ kind: 'requesting' })
     setChallengeId(null)
+    setShown(onScreen)
+    /* Each code starts a fresh ceremony: a signature drawn or typed for an
+     * earlier one is not carried into it. */
+    setCode('')
+    setDrawnPath('')
+    setTypedName('')
+    setTypedConsent(false)
     try {
       const res = await estimateOtp.request(otpTarget)
       setChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
-        setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
+        setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
     }
   }
@@ -295,15 +259,15 @@ export function CustomerApproval() {
         setOtp({ kind: 'codeVerified', challengeId: res.challengeId ?? challengeId })
       } else {
         /* Only a wrong code leaves the challenge answerable; every other
-         * reason asks for a new code (see `rejectionCopy`). */
+         * reason asks for a new code (see `codeVerdictText`). */
         if (res.reason !== 'wrong_code') setChallengeId(null)
         setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
       if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
-        setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
+        setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
     }
   }
@@ -314,12 +278,13 @@ export function CustomerApproval() {
     signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
 
   async function signEstimate() {
-    if (!estimateOtp || !otpTarget || otp.kind !== 'codeVerified' || !signatureReady) return
+    if (!estimateOtp || !otpTarget || otp.kind !== 'codeVerified' || !signatureReady || !shown) return
     const proven = otp.challengeId
     setOtp({ kind: 'signing', challengeId: proven })
     try {
       await estimateOtp.sign(otpTarget, {
         challengeId: proven,
+        ...shown,
         signatureShape: signatureMode,
         ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
         ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
@@ -337,14 +302,24 @@ export function CustomerApproval() {
         setChallengeId(null)
         setOtp({ kind: 'signed' })
         void estimateQuery.refetch()
+      } else if (error?.code === 'version_conflict') {
+        /* Repriced or revised since the code was asked for. Nothing was
+         * signed; the new figures are read before anything is said, so the
+         * total the message points at is the one on screen. */
+        setChallengeId(null)
+        await estimateQuery.refetch()
+        setOtp({
+          kind: 'error',
+          message: t('This estimate changed while you were signing. Check the new total, then send a new code.'),
+        })
       } else if (isExternalDependency(cause)) {
-        setOtp({ kind: 'unavailable', message: error.message })
+        setOtp({ kind: 'unavailable', message: unavailableMessage(cause) })
       } else {
         /* A proof that no longer counts (the challenge expired between code
          * and signature) comes back 400: ask for a fresh code rather than
          * leaving a dead Approve button. */
         setChallengeId(null)
-        setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
+        setOtp({ kind: 'error', message: refusalMessage(cause) })
       }
     }
   }
@@ -365,7 +340,7 @@ export function CustomerApproval() {
    * ask for the code, then verify it. Both act on the same OTP state above. */
   const answering =
     otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
-  const showBar = otpReady && otp.kind !== 'signed'
+  const showBar = otpReady && otp.kind !== 'signed' && method === 'otp'
 
   /* ── the shared panels ───────────────────────────────────────────────────
    *
@@ -410,7 +385,7 @@ export function CustomerApproval() {
           ) : null}
           <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
             <span>{t('Total due')}</span>
-            <Money sar={amount} className="text-[17px] font-bold" />
+            <MaybeHiddenMoney halalas={estimate.totalHalalas} amount={estimate.amount} className="text-[17px] font-bold" />
           </div>
           {estimate.validUntil && !expired ? (
             <p className="mt-1 text-xs text-muted">
@@ -483,6 +458,7 @@ export function CustomerApproval() {
               ? t('Approved and signed. The job card moves to repair.')
               : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
           </p>
+          <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
         </div>
       ) : customerSigned ? (
         <div className="flex flex-col gap-2">
@@ -490,6 +466,7 @@ export function CustomerApproval() {
             <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
             <span>{t('This estimate has already been signed by the customer.')}</span>
           </div>
+          <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
           <p className="m-0 text-xs leading-relaxed text-muted">
             {shopApproved
               ? t('Approved and signed. The job card moves to repair.')
@@ -556,58 +533,84 @@ export function CustomerApproval() {
         <div className="flex flex-col gap-2.5">
           {shopApproved ? (
             <p className="m-0 rounded-lg border border-blue-tint-border bg-blue-tint p-2.5 text-xs text-blue-ink">
-              {t('Shop approval is recorded. Customer signature by one-time code is still required.')}
+              {t('Shop approval is recorded. The customer signature is still required.')}
             </p>
           ) : null}
 
-          <p className="text-xs leading-relaxed text-muted">
-            {t('Enter the one-time code we send you to sign off this estimate.')}
-          </p>
+          {altMethods ? <SigningMethodPicker method={method} onChange={setMethod} /> : null}
 
-          {otp.kind === 'sent' ||
-          otp.kind === 'verifying' ||
-          (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
+          {altMethods && method === 'passkey' && otpTarget ? (
+            <PasskeySigner
+              estimateId={otpTarget}
+              totalHalalas={estimate?.totalHalalas}
+              version={estimate?._version}
+              onSigned={() => void estimateQuery.refetch()}
+            />
+          ) : altMethods && method === 'pin' && otpTarget ? (
+            <PinSigner
+              estimateId={otpTarget}
+              totalHalalas={estimate?.totalHalalas}
+              version={estimate?._version}
+              onSigned={() => void estimateQuery.refetch()}
+            />
+          ) : (
             <>
-              {otp.kind === 'sent' ? (
-                <p className="text-xs text-muted">
-                  {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
+              <p className="text-xs leading-relaxed text-muted">
+                {t('Enter the one-time code we send you to sign off this estimate.')}
+              </p>
+
+              {otp.kind === 'sent' ||
+              otp.kind === 'verifying' ||
+              (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
+                <>
+                  {otp.kind === 'sent' ? (
+                    <p className="text-xs text-muted">
+                      {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
+                    </p>
+                  ) : null}
+                  <Input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    inputMode="numeric"
+                    aria-label={t('One-time code')}
+                    placeholder={t('One-time code')}
+                    inputSize="sm"
+                    className="font-mono"
+                    dir="ltr"
+                  />
+                </>
+              ) : null}
+
+              {otp.kind === 'rejected' ? (
+                <p role="alert" className="text-xs text-salis-orange-ink">
+                  {codeVerdictText(otp, t)}
                 </p>
               ) : null}
-              <Input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                inputMode="numeric"
-                aria-label={t('One-time code')}
-                placeholder={t('One-time code')}
-                inputSize="sm"
-                className="font-mono"
-                dir="ltr"
-              />
+
+              {otp.kind === 'unavailable' ? (
+                <div
+                  role="note"
+                  className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
+                >
+                  <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
+                    <p className="mt-0.5 text-xs text-body">{otp.message}</p>
+                  </div>
+                </div>
+              ) : null}
+
+              {!onScreen && !estimateQuery.isLoading ? (
+                <p role="note" className="m-0 text-xs text-muted">
+                  {t('The estimate has not loaded, so it cannot be signed yet.')}
+                </p>
+              ) : null}
+
+              {otp.kind === 'error' ? (
+                <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
+              ) : null}
             </>
-          ) : null}
-
-          {otp.kind === 'rejected' ? (
-            <p role="alert" className="text-xs text-salis-orange-ink">
-              {rejectionCopy(otp, t)}
-            </p>
-          ) : null}
-
-          {otp.kind === 'unavailable' ? (
-            <div
-              role="note"
-              className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
-            >
-              <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
-                <p className="mt-0.5 text-xs text-body">{otp.message}</p>
-              </div>
-            </div>
-          ) : null}
-
-          {otp.kind === 'error' ? (
-            <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
-          ) : null}
+          )}
         </div>
       ) : !estimateOtp ? (
         /* No API in this build: the step is shown, disabled, with the
@@ -635,6 +638,12 @@ export function CustomerApproval() {
           )}
         </p>
       )}
+
+      {estimate ? (
+        <div className="mt-3 flex flex-col">
+          <SignOnBehalfAction estimate={estimate} onSigned={() => void estimateQuery.refetch()} />
+        </div>
+      ) : null}
     </Card>
   )
 
@@ -653,6 +662,8 @@ export function CustomerApproval() {
         key={estimateId}
         targetId={otpTarget}
         loadingEstimate={estimateQuery.isLoading}
+        draft={estimate?.status === 'draft'}
+        customerPhone={customerQuery.data?.phone}
         onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
       />
     ) : null
@@ -687,7 +698,7 @@ export function CustomerApproval() {
       size="lg"
       className="flex-1"
       onClick={() => void requestCode()}
-      disabled={otp.kind === 'requesting'}
+      disabled={otp.kind === 'requesting' || !onScreen}
     >
       <Icon name="Smartphone" size={18} />
       {t(otp.kind === 'requesting' ? 'Sending...' : 'Send one-time code')}
@@ -752,7 +763,7 @@ export function CustomerApproval() {
               description={
                 estimateQuery.error?.message ||
                 t(
-                  'The line items and total for this estimate could not be loaded. The one-time code below still verifies against the record on the server.'
+                  'The line items and total for this estimate could not be loaded. Reload the page before signing.'
                 )
               }
             />
@@ -760,6 +771,13 @@ export function CustomerApproval() {
         ) : lines.isLoading ? (
           <div className="p-4">
             <Loading inline label="Loading line items..." />
+          </div>
+        ) : lines.isError && estimateOtp ? (
+          /* With a server configured, a failed read is a failure, not the demo build:
+           * "connect a live server" would be untrue, and the customer needs a retry.
+           * The one-time code below stays live either way. */
+          <div className="p-4">
+            <ErrorState description={lines.error?.message} onRetry={() => void lines.refetch()} />
           </div>
         ) : lineRows.length ? (
           /* `C07-Approve` in the customer-flow canvas: one card per line, the
@@ -789,7 +807,7 @@ export function CustomerApproval() {
                     </span>
                   </div>
                   <div className="flex flex-shrink-0 flex-col items-end gap-1 text-end">
-                    <Money sar={line.unitPriceHalalas / 100} className="font-mono text-sm font-semibold text-heading" />
+                    <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="font-mono text-sm font-semibold text-heading" />
                     <span className="text-xs text-muted">
                       {t('Quantity')}{' '}
                       <span dir="ltr" className="font-mono">
@@ -865,7 +883,7 @@ export function CustomerApproval() {
                   description={
                     estimateQuery.error?.message ||
                     t(
-                      'The line items and total for this estimate could not be loaded. The one-time code below still verifies against the record on the server.'
+                      'The line items and total for this estimate could not be loaded. Reload the page before signing.'
                     )
                   }
                 />
@@ -873,6 +891,13 @@ export function CustomerApproval() {
             ) : lines.isLoading ? (
               <div className="p-4">
                 <Loading inline label="Loading line items..." />
+              </div>
+            ) : lines.isError && estimateOtp ? (
+              /* With a server configured, a failed read is a failure, not the demo build:
+               * "connect a live server" would be untrue, and the customer needs a retry.
+               * The one-time code below stays live either way. */
+              <div className="p-4">
+                <ErrorState description={lines.error?.message} onRetry={() => void lines.refetch()} />
               </div>
             ) : lineRows.length ? (
               <ul className="m-0 flex list-none flex-col p-0">
@@ -899,9 +924,15 @@ export function CustomerApproval() {
                     </div>
                     <div className="flex-shrink-0 text-end">
                       <p className="text-xs text-muted">
-                        {line.qty} × <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                        {line.qty}
+                        {line.unitPriceHalalas === null ? null : (
+                          <>
+                            {' × '}
+                            <Money sar={line.unitPriceHalalas / 100} bare className="text-muted" />
+                          </>
+                        )}
                       </p>
-                      <Money sar={line.unitPriceHalalas / 100} className="text-xs text-heading" />
+                      <MaybeHiddenMoney halalas={line.unitPriceHalalas} className="text-xs text-heading" />
                     </div>
                   </li>
                 ))}

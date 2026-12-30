@@ -14,9 +14,11 @@ import { CustomerAppProfile } from '@/screens/customer-app/CustomerApp'
  *  - name, mobile and email edit in place through `PATCH /portal/customer/profile`;
  *  - the eight states: loading, the unlinked-account empty state, denied (403),
  *    expired (401), offline, saving, ready;
- *  - "Delete account" files an erasure request through
- *    `POST /customer-app/erasure-requests` behind a confirm dialog and stops
- *    at "request submitted" — nothing is deleted from the client.
+ *  - "Request data erasure" files a request through
+ *    `POST /customer-app/erasure-requests` behind a confirm step and stops at
+ *    "request submitted";
+ *  - "Delete account" (the sign-in itself) is offered on the same screen; the
+ *    live behaviour is pinned in `account-deletion.test.tsx`.
  */
 const { customerProfile, updateCustomerProfile, submitErasure } = vi.hoisted(() => ({
   customerProfile: vi.fn(),
@@ -116,12 +118,19 @@ describe('CustomerAppProfile (account section)', () => {
   })
 })
 
-describe('CustomerAppProfile (delete account through the erasure flow)', () => {
+describe('CustomerAppProfile (data erasure request)', () => {
+  it('offers account deletion beside the request, and says a demo has no account', async () => {
+    renderScreen(CustomerAppProfile, { role: 'customer' })
+
+    expect(await screen.findByRole('heading', { name: 'Delete account' })).toBeInTheDocument()
+    expect(screen.getByText('This demo has no account to delete.')).toBeInTheDocument()
+  })
+
   it('files an erasure request after the confirm dialog and stops at “request submitted”', async () => {
     const user = userEvent.setup()
     renderScreen(CustomerAppProfile, { role: 'customer' })
 
-    await user.click(await screen.findByRole('button', { name: 'Request account deletion' }))
+    await user.click(await screen.findByRole('button', { name: 'Request data erasure' }))
     await user.click(screen.getByRole('button', { name: 'Submit request' }))
 
     expect(submitErasure).toHaveBeenCalledWith({})
@@ -135,7 +144,7 @@ describe('CustomerAppProfile (delete account through the erasure flow)', () => {
     const user = userEvent.setup()
     renderScreen(CustomerAppProfile, { role: 'customer' })
 
-    await user.click(await screen.findByRole('button', { name: 'Request account deletion' }))
+    await user.click(await screen.findByRole('button', { name: 'Request data erasure' }))
     /* The dialog offers a note and nothing else: no customer id, no name. */
     expect(screen.queryByLabelText('Customer number')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Submit request' }))
@@ -147,7 +156,7 @@ describe('CustomerAppProfile (delete account through the erasure flow)', () => {
     const user = userEvent.setup()
     renderScreen(CustomerAppProfile, { role: 'customer' })
 
-    await user.click(await screen.findByRole('button', { name: 'Request account deletion' }))
+    await user.click(await screen.findByRole('button', { name: 'Request data erasure' }))
     await user.click(screen.getByRole('button', { name: 'Submit request' }))
 
     /* The failure is an alert, and the submitted state never appears: the

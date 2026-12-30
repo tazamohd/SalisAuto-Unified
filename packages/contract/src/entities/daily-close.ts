@@ -18,6 +18,13 @@ import { paymentMethod, type PaymentMethod } from './payment'
 export const dailyCloseStatus = z.enum(['open', 'closed'])
 export type DailyCloseStatus = z.infer<typeof dailyCloseStatus>
 
+/** A day is counted as often as needed while open, and closed once. There is no
+ *  reopening: a closed day is the record of what was in the drawer. */
+export const DAILY_CLOSE_STATUS_TRANSITIONS: Readonly<Record<DailyCloseStatus, readonly DailyCloseStatus[]>> = {
+  open: ['closed'],
+  closed: [],
+}
+
 /** Which drawer a tender lands in. Cheques and store credit are neither cash
  *  in the till nor a card or transfer settlement, so they are reported apart
  *  and never folded into the counted cash. */

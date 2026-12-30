@@ -75,12 +75,29 @@ export interface MoyasarMock extends HttpMock {
   invoices: Map<string, Record<string, unknown>>
   /** Make the next refund call fail with this HTTP status. */
   failNextRefund(status: number): void
+  /** What becomes of the next create-payment requests, in order:
+   *   - `charged_then_dropped`: the payment is made (or found), the connection dies;
+   *   - `charged_then_500`: the payment is made (or found), the answer is a 500;
+   *   - `not_charged_503`: nothing is made, the answer is a 503;
+   *   - `used_given_id`: a 400 of that type, whatever is on file;
+   *   - `rate_limited`: nothing is made, the answer is a 429. */
+  onNextCharges(...faults: ChargeFault[]): void
 }
+
+export type ChargeFault =
+  | 'charged_then_dropped'
+  | 'charged_then_500'
+  | 'not_charged_503'
+  | 'used_given_id'
+  | 'rate_limited'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
 export async function startMoyasarMock(secretKey: string): Promise<MoyasarMock> {
   const payments = new Map<string, Record<string, unknown>>()
   const invoices = new Map<string, Record<string, unknown>>()
   let refundFailure: number | null = null
+  const chargeFaults: ChargeFault[] = []
   const expectedAuth = `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`
   let seq = 0
   const id = (prefix: string) => `${prefix}_${(++seq).toString().padStart(6, '0')}${randomBytes(3).toString('hex')}`
@@ -115,8 +132,29 @@ export async function startMoyasarMock(secretKey: string): Promise<MoyasarMock> 
       if (source?.type !== 'token' || !source.token) {
         return json(res, 400, { type: 'invalid_request_error', message: 'source is invalid' })
       }
+      /* docs.moyasar.com/api/idempotency: the payment's id is the `given_id`;
+       * sent again it returns that payment, and for a different payment it is
+       * a 400 `used_given_id`. */
+      const givenId = input.given_id
+      if (givenId !== undefined && !(typeof givenId === 'string' && UUID.test(givenId))) {
+        return json(res, 400, { type: 'validation_error', message: 'Data validation failed', errors: { given_id: ['invalid'] } })
+      }
+      const fault = chargeFaults.shift()
+      if (fault === 'not_charged_503') return json(res, 503, { type: 'api_error', message: 'unavailable' })
+      if (fault === 'rate_limited') return json(res, 429, { type: 'rate_limit_error', message: 'too many requests' })
+      const used = () => json(res, 400, { type: 'used_given_id', message: 'given_id is already used' })
+      if (fault === 'used_given_id') return used()
+      const answer = (payment: Record<string, unknown>) => {
+        if (fault === 'charged_then_dropped') return void res.destroy()
+        if (fault === 'charged_then_500') return json(res, 500, { type: 'api_error', message: 'unexpected' })
+        return json(res, 201, payment)
+      }
+      const existing = typeof givenId === 'string' ? payments.get(givenId) : undefined
+      if (existing) {
+        return existing.amount === input.amount && existing.currency === input.currency ? answer(existing) : used()
+      }
       const payment = {
-        id: id('pay'),
+        id: typeof givenId === 'string' ? givenId : id('pay'),
         status: 'initiated',
         amount: input.amount,
         currency: input.currency,
@@ -126,7 +164,10 @@ export async function startMoyasarMock(secretKey: string): Promise<MoyasarMock> 
         source: { type: 'token', transaction_url: `https://3ds.moyasar.test/${seq}`, message: null },
       }
       payments.set(payment.id, payment)
-      return json(res, 201, payment)
+      return answer(payment)
+    }
+    if (parts[1] === 'payments' && req.method === 'GET' && parts.length === 2) {
+      return json(res, 200, { payments: [...payments.values()] })
     }
     if (parts[1] === 'payments' && req.method === 'GET' && parts[2]) {
       const payment = payments.get(parts[2])
@@ -156,6 +197,9 @@ export async function startMoyasarMock(secretKey: string): Promise<MoyasarMock> 
     invoices,
     failNextRefund(status) {
       refundFailure = status
+    },
+    onNextCharges(...faults) {
+      chargeFaults.push(...faults)
     },
     pay(ref, options = {}) {
       const invoice = invoices.get(ref)

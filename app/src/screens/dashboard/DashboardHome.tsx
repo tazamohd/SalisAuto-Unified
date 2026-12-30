@@ -5,7 +5,6 @@ import { DatePill } from '@/components/ui/DatePill'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { SectionTitle } from '@/components/dashboard/DashboardCards'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { formatSar, parseSar } from '@/components/ui/Money'
@@ -16,6 +15,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { activeJobCount, useJobStatusCounts } from './role-counts'
+import { StageBadge } from '@/screens/workshop/StageBadge'
 
 export function DashboardHome() {
   const { t, rtl } = usePreferences()
@@ -30,19 +31,16 @@ export function DashboardHome() {
     () => jobs.reduce((sum, j) => sum + parseSar((j as unknown as Record<string, string>).total ?? '0'), 0),
     [jobs]
   )
-  const todayJobs = useMemo(
-    () => jobs.filter((j) => j.st !== 'completed' && j.st !== 'delivered').length,
-    [jobs]
-  )
+  const openJobs = activeJobCount(useJobStatusCounts())
 
   const recentJobs = useMemo(() => jobs.slice(0, 5), [jobs])
   const upcomingAppointments = useMemo(() => appointments.slice(0, 5), [appointments])
 
   const jobColumns: Column<(typeof recentJobs)[number]>[] = [
-    { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-detail?id=${job.id}` },
+    { header: 'Job', kind: 'id', cell: (job) => job.id, to: (job) => `/job-card-detail?id=${job.id}` },
     { header: 'Customer', cell: (job) => <span className="font-medium text-heading">{job.cust}</span> },
     { header: 'Vehicle', cell: (job) => job.veh },
-    { header: 'Status', cell: (job) => <StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip> },
+    { header: 'Status', cell: (job) => <StageBadge job={job} /> },
   ]
 
   const apptColumns: Column<(typeof upcomingAppointments)[number]>[] = [
@@ -101,7 +99,7 @@ export function DashboardHome() {
 
       <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
         <KpiCard dense={isMobile} label={t('Revenue')} labelEn="Revenue" value={formatSar(revenue)} context={t('All time')} />
-        <KpiCard dense={isMobile} label={t('Jobs Today')} labelEn="Jobs Today" value={String(todayJobs)} context={t('Active')} to="/job-cards" />
+        <KpiCard dense={isMobile} label={t('Jobs Today')} labelEn="Jobs Today" value={openJobs === undefined ? '—' : String(openJobs)} context={t('Active')} to="/job-cards" />
         <KpiCard dense={isMobile} label={t('Appointments')} labelEn="Appointments" value={String(appointments.length)} context={t('Scheduled')} />
         <KpiCard dense={isMobile} label={t('Customers')} labelEn="Customers" value={String(customers.length)} context={t('Total registered')} />
       </KpiGrid>
@@ -118,13 +116,13 @@ export function DashboardHome() {
             rows={recentJobs}
             rowKey={(job) => job.id}
             empty={t('No job cards yet')}
-            onRowClick={isMobile ? (job) => navigate(`/job-detail?id=${job.id}`) : undefined}
+            onRowClick={isMobile ? (job) => navigate(`/job-card-detail?id=${job.id}`) : undefined}
             mobileCard={(job) => (
               <>
                 <MobileCardHeader
                   title={job.id}
                   code
-                  trailing={<StatusChip tone={toneOf(job.st)}>{t(job.st.replace(/_/g, ' '))}</StatusChip>}
+                  trailing={<StageBadge job={job} />}
                 />
                 <MobileCardRow>{job.cust}</MobileCardRow>
                 <MobileCardRow>{job.veh}</MobileCardRow>

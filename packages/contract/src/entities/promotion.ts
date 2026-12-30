@@ -31,6 +31,13 @@ import { normalizeDiscountCode } from '../rules/promotions'
 export const discountCodeStatus = z.enum(['active', 'paused'])
 export type DiscountCodeStatus = z.infer<typeof discountCodeStatus>
 
+/** A code is paused and resumed at will. Running out of time or redemptions is
+ *  worked out from its dates and caps, never stored as a status. */
+export const DISCOUNT_CODE_STATUS_TRANSITIONS: Readonly<Record<DiscountCodeStatus, readonly DiscountCodeStatus[]>> = {
+  active: ['paused'],
+  paused: ['active'],
+}
+
 export const discountCodeKind = z.enum(['percent', 'fixed'])
 export type DiscountCodeKind = z.infer<typeof discountCodeKind>
 

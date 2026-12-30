@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
+import { STORAGE_KEYS } from '@/lib/storage'
 
 /** One tab, two accounts, and the query cache between them (W2).
  *
@@ -260,5 +261,25 @@ describe('the query cache is the previous account’s until the session clears i
     })
     await waitFor(() => expect(screen.getByTestId('vehicles-value').textContent).toContain('Vehicle-B'))
     expect(screen.getByTestId('vehicles-value').textContent).not.toContain('Vehicle-A')
+  })
+
+  it('does not carry the first account’s pending CR number to the next account', async () => {
+    renderSession()
+    await act(async () => {
+      await captured!.signInWithPassword(ACCOUNT_A.email, 'password')
+    })
+    await waitFor(() => expect(screen.getByTestId('account').textContent).toBe(ACCOUNT_A.id))
+
+    /* A signed up with a CR number and left before sending the registration. */
+    window.sessionStorage.setItem(STORAGE_KEYS.pendingCrNumber, '1010123456')
+
+    await act(async () => {
+      await captured!.signOut()
+    })
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('anonymous'))
+
+    /* The tab is the same, the account is not: B's registration form must not
+     * start with A's number. */
+    expect(window.sessionStorage.getItem(STORAGE_KEYS.pendingCrNumber)).toBeNull()
   })
 })

@@ -1,0 +1,12 @@
+# Runs salis-backup@<env>.service every night at 00:15 UTC (03:15 in Riyadh),
+# whatever the host's own time zone is.
+[Unit]
+Description=Nightly SALIS AUTO %i backup
+
+[Timer]
+OnCalendar=*-*-* 00:15:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

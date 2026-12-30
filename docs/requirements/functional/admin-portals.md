@@ -182,6 +182,7 @@ The following public (unauthenticated) endpoints are exposed:
 | POST /auth/reset-password     | Password reset with token            |
 | POST /auth/request-otp        | Request OTP (email or SMS)           |
 | POST /auth/verify-otp         | Verify 6-digit OTP                   |
+| POST /auth/verify-otp/organization | Choose the account when a phone number has several |
 | POST /auth/2fa/enrol          | Two-factor enrollment                |
 | POST /auth/2fa/verify         | Two-factor verification              |
 | POST /auth/biometric/enrol    | WebAuthn enrollment                  |

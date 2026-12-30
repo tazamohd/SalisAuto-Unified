@@ -138,6 +138,13 @@ export function NativeBridge() {
   return null
 }
 
+/** Where a hosted payment page sends the customer back to the app:
+ *  `com.salisauto.app://customer-app/orders?card-return=1&<query>`. That query is the
+ *  provider's and is carried through untouched. Anyone can open this URL, so
+ *  the screen behind it must ask the API what was paid and never believe the
+ *  query. */
+export const PAYMENT_RETURN_PATH = '/customer-app/orders?card-return=1'
+
 /** The in-app path a deep link points at, or `null` if it points elsewhere.
  *
  *  Custom schemes (`com.salisauto.app://job-cards`) and https links both reach

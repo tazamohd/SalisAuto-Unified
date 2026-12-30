@@ -328,7 +328,7 @@ Y = Allowed, N = Forbidden (403), Own = Only own records
 
 ### 8.2 RBAC Test Generation
 
-Tests are generated from `data/generated/rbac.ts` to ensure the test matrix matches the design-data pipeline:
+Tests are generated from `data/generated/rbac.ts` (an authored file, the frontend source of truth for the matrix) to ensure the test matrix matches it:
 
 ```typescript
 import { rbacMatrix } from '@/data/generated/rbac';

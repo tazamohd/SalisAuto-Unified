@@ -24,6 +24,8 @@ import { authFailureReply, facts, parse, presentUser, signInFacts, unavailable }
 import type { AuthService } from './service'
 import { SsoRefused, type SsoService } from './sso'
 import { PasskeyRefused, type WebAuthnService } from './webauthn'
+import { isCustomerPrincipal, PinRefused, type CustomerPinService } from './customer-pin'
+import { pinRefusalReply } from './customer-pin-routes'
 
 export interface FactorRouteDeps {
   config: AuthConfig
@@ -31,6 +33,8 @@ export interface FactorRouteDeps {
   mfa: MfaService
   webauthn: WebAuthnService
   sso: SsoService
+  /** Consumes the fresh account-bound code a customer's passkey enrolment needs. */
+  customerPin: CustomerPinService
   /** `NODE_ENV === 'production'`: the device correlator these sign-in paths
    *  set is then `Secure` even on a loopback host, exactly as the refresh
    *  cookie is. */
@@ -43,6 +47,10 @@ const passkeyRegisterBody = z.object({
   challengeId: z.string().min(10).max(40),
   response: z.record(z.string(), z.unknown()),
   name: z.string().trim().max(80).optional(),
+  /** Customers only: the challenge id and code from
+   *  `POST /auth/customer/pin/request-otp`. Staff enrolment does not take them. */
+  otpChallengeId: z.string().min(10).max(40).optional(),
+  otpCode: z.string().trim().min(4).max(12).optional(),
 })
 const passkeyVerifyBody = z.object({ challengeId: z.string().min(10).max(40), response: z.record(z.string(), z.unknown()) })
 const ssoStartBody = z.object({ orgSlug: z.string().trim().min(1).max(80), redirectUri: z.string().trim().url().max(500) })
@@ -107,12 +115,13 @@ function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {
     return refusal(reply, request, error.code === 'already_enabled' ? 409 : 400, error.message)
   }
   if (error instanceof PasskeyRefused) return refusal(reply, request, 400, error.message)
+  if (error instanceof PinRefused) return pinRefusalReply(reply, request, error)
   if (error instanceof SsoRefused) return refusal(reply, request, error.status, error.message)
   return authFailureReply(reply, request, error)
 }
 
 export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps): void {
-  const { config, service, mfa, webauthn, sso, production } = deps
+  const { config, service, mfa, webauthn, sso, customerPin, production } = deps
   const limit = { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE, timeWindow: '1 minute' } } }
   const accountOf = async (principal: Principal) => {
     const user = await service.me(principal)
@@ -206,8 +215,20 @@ export function registerFactorRoutes(app: FastifyInstance, deps: FactorRouteDeps
     assertFactorChangeAllowed(request)
     const body = parse(passkeyRegisterBody, request.body)
     try {
+      const principal = principalOf(request)
+      /* A customer's passkey can sign estimates, so adding one is a credential
+       * change like setting a PIN: it needs a fresh code to the account's own
+       * phone, consumed before anything is stored. Without it a stolen session
+       * could enrol its own authenticator and sign with it. Staff enrolment is
+       * unchanged — staff passkeys sign nothing on a customer's behalf. */
+      if (isCustomerPrincipal(principal)) {
+        if (!body.otpChallengeId || !body.otpCode) {
+          return refusal(reply, request, 401, 'Adding a passkey needs a fresh code. Request one and enter it.')
+        }
+        await customerPin.consumeCredentialCode(principal, body.otpChallengeId, body.otpCode)
+      }
       const created = await webauthn.register(
-        principalOf(request),
+        principal,
         { challengeId: body.challengeId, response: body.response as unknown as RegistrationResponseJSON, name: body.name },
         facts(request),
       )

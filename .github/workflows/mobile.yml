@@ -18,9 +18,17 @@
 # artifact name and the job summary.
 #
 #   Android: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
-#            ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#            ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD,
+#            ANDROID_GOOGLE_SERVICES_JSON_BASE64 (push)
 #   iOS:     IOS_CERTIFICATE_P12_BASE64, IOS_CERTIFICATE_PASSWORD,
 #            IOS_PROVISIONING_PROFILE_BASE64, IOS_TEAM_ID
+#
+# Two kinds of build (input `build_kind`):
+#   live  the store candidate. Talks to the API named by the repository variable
+#         MOBILE_API_URL (https://<api-host>/api/v1) and fails without it. Only
+#         a live build is ever signed.
+#   demo  fixture data, no API. Never signed: a debug APK and a simulator app,
+#         which neither store accepts. Every push to main builds this one.
 #
 # Versioning: scripts/mobile-version.mjs — the build number is the run number,
 # the version is the tag (or the committed default off a tag).
@@ -30,6 +38,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_kind:
+        description: 'live = store candidate (needs the MOBILE_API_URL variable); demo = fixture data, never signed'
+        type: choice
+        options: [live, demo]
+        default: live
 
 concurrency:
   group: mobile-${{ github.ref }}
@@ -37,6 +51,9 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  BUILD_KIND: ${{ github.event_name == 'workflow_dispatch' && inputs.build_kind || 'demo' }}
 
 jobs:
   android:
@@ -79,6 +96,11 @@ jobs:
       - name: Signing key
         id: signing
         run: |
+          if [ "$BUILD_KIND" != "live" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Demo build — never signed."
+            exit 0
+          fi
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "::notice::No Android signing secrets — building an unsigned debug APK."
@@ -88,10 +110,24 @@ jobs:
           echo "SALIS_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/salis-release.jks" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
+      # Push on Android needs the Firebase client file, which is not in the
+      # repository. A signed build without it would fail when a user allows
+      # notifications, so that combination stops here.
+      - name: Firebase client file
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          elif [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            echo "::error::A signed build needs the ANDROID_GOOGLE_SERVICES_JSON_BASE64 secret (Firebase google-services.json)."
+            exit 1
+          fi
+
       - name: Build the web app
-        # The packaged app ships the fixture demo — there is no API origin in
-        # the bundle — so the build declares that rather than leaving it to
-        # be inferred (scripts/check-api-config.mjs).
+        # A live build takes its API address from the MOBILE_API_URL variable
+        # and scripts/check-api-config.mjs fails it when that is missing or not
+        # an absolute https address; a demo build declares that it is one.
         #
         # VITE_MOBILE_BUILD_* stamps the run's own facts into the bundle the
         # native shells package, so /native/android and /native/i-os can show
@@ -100,7 +136,9 @@ jobs:
         # They are the same step outputs the gradle build below receives, so
         # the page and the manifest cannot disagree.
         env:
-          SALIS_BUILD_KIND: demo
+          SALIS_BUILD_KIND: ${{ env.BUILD_KIND == 'live' && 'production' || 'demo' }}
+          SALIS_BUILD_TARGET: native
+          VITE_API_URL: ${{ env.BUILD_KIND == 'live' && vars.MOBILE_API_URL || '' }}
           VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
           VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
@@ -139,12 +177,12 @@ jobs:
       - name: Summary
         run: |
           kind=$([ "${{ steps.signing.outputs.signed }}" = "true" ] && echo "signed release (AAB + APK)" || echo "unsigned debug APK")
-          echo "### Android ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Android ${BUILD_KIND} build ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload
         uses: actions/upload-artifact@v5
         with:
-          name: salis-android-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
+          name: salis-android-${{ env.BUILD_KIND }}-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
           path: |
             app/android/app/build/outputs/bundle/release/*.aab
             app/android/app/build/outputs/apk/release/*.apk
@@ -194,6 +232,11 @@ jobs:
         env:
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
         run: |
+          if [ "$BUILD_KIND" != "live" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Demo build — never signed."
+            exit 0
+          fi
           if [ -z "$IOS_CERTIFICATE_P12_BASE64" ] || [ -z "$IOS_PROVISIONING_PROFILE_BASE64" ] || [ -z "$IOS_TEAM_ID" ]; then
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "::notice::No iOS signing secrets — building an unsigned simulator app."
@@ -223,11 +266,11 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build the web app
-        # Same declaration as the Android build: the packaged app ships the
-        # fixture demo, and says so. VITE_MOBILE_BUILD_* is the same run stamp
-        # the Android job passes — see that job's comment.
+        # Same declaration as the Android build — see that job's comment.
         env:
-          SALIS_BUILD_KIND: demo
+          SALIS_BUILD_KIND: ${{ env.BUILD_KIND == 'live' && 'production' || 'demo' }}
+          SALIS_BUILD_TARGET: native
+          VITE_API_URL: ${{ env.BUILD_KIND == 'live' && vars.MOBILE_API_URL || '' }}
           VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
           VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
@@ -279,12 +322,12 @@ jobs:
       - name: Summary
         run: |
           kind=$([ "${{ steps.signing.outputs.signed }}" = "true" ] && echo "signed App Store IPA" || echo "unsigned simulator app")
-          echo "### iOS ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
+          echo "### iOS ${BUILD_KIND} build ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload
         uses: actions/upload-artifact@v5
         with:
-          name: salis-ios-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
+          name: salis-ios-${{ env.BUILD_KIND }}-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
           path: ${{ runner.temp }}/out/*
           if-no-files-found: error
           retention-days: 30

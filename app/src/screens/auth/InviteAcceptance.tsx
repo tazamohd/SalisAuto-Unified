@@ -9,7 +9,8 @@ import { AuthLayout } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isRoleId, roleMeta } from '@/data/rbac'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { API_URL, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 
 /** The server's `MIN_PASSWORD_LENGTH` (`server/src/auth/password.ts`). */
 const MIN_PASSWORD_LENGTH = 12
@@ -44,35 +45,36 @@ interface InviteAcceptance {
   membership?: InviteMembership
 }
 
+/** The invite behind a link, or null when the server says the link is bad.
+ *  Throws when there was no answer to read. Public, like every call here: the
+ *  token in the link is the whole credential, so no session goes with it. */
 async function fetchInvite(token: string): Promise<InvitePreview | null> {
-  const response = await fetch(`${API_URL.replace(/\/$/, '')}/auth/invite/${encodeURIComponent(token)}`, {
-    headers: { accept: 'application/json' },
-  })
-  if (!response.ok) return null
-  return (await response.json()) as InvitePreview
+  try {
+    return await apiCall<InvitePreview>('GET', `auth/invite/${encodeURIComponent(token)}`, { anonymous: true })
+  } catch (error) {
+    if (error instanceof RepositoryError && error.status) return null
+    throw error
+  }
 }
 
 async function acceptInvite(
   token: string,
   password: string,
 ): Promise<{ ok: true; membership?: InviteMembership } | { ok: false; message: string; invalid: boolean }> {
-  const response = await fetch(
-    `${API_URL.replace(/\/$/, '')}/auth/invite/${encodeURIComponent(token)}/accept`,
-    {
-      method: 'POST',
-      headers: { accept: 'application/json', 'content-type': 'application/json' },
-      body: JSON.stringify({ password }),
-    },
-  )
-  const text = await response.text()
-  const body = text
-    ? (JSON.parse(text) as InviteAcceptance & { error?: { message?: string } })
-    : null
-  if (!response.ok) {
-    const message = body?.error?.message ?? INVALID_INVITE
-    return { ok: false, message, invalid: message === INVALID_INVITE }
+  try {
+    const body = await apiCall<InviteAcceptance | null>('POST', `auth/invite/${encodeURIComponent(token)}/accept`, {
+      body: { password },
+      anonymous: true,
+      fallbackMessage: INVALID_INVITE,
+    })
+    return { ok: true, membership: body?.membership }
+  } catch (error) {
+    if (error instanceof RepositoryError && error.status) {
+      const message = error.message || INVALID_INVITE
+      return { ok: false, message, invalid: message === INVALID_INVITE }
+    }
+    throw error
   }
-  return { ok: true, membership: body?.membership }
 }
 
 /** Accept an invite to a staff account created by `POST /admin/staff` (Phase

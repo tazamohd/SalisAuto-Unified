@@ -83,16 +83,16 @@ Navigate to **Workshop > Delivery** (`/workshop-delivery`).
 
 After QC passes, you coordinate the vehicle handover:
 
-1. Complete the **Delivery Checklist**:
-   - Customer Notified
-   - Keys Returned
-   - Documents Ready
-   - Invoice Attached
-   - Cleaned
-   - Quality Check
-2. All items must be checked before the **Complete Delivery** button becomes active.
-3. The customer signs for receipt of the vehicle.
-4. The job card moves to Invoiced/Closed status.
+1. Raise and issue the invoice if it is not issued yet, and collect the payment.
+2. Complete the **Handover checklist**:
+   - Customer notified
+   - Work explained to customer
+   - Old parts handed over
+   - Belongings returned
+   - Final walk-around
+   - Keys handed over
+3. The customer signs on the same screen under "I confirm I received the vehicle in good condition". Select **Confirm Signature**.
+4. Select **Complete Delivery**. It is refused, with the reason, until all six checks are ticked and the signature is confirmed.
 
 ---
 
@@ -208,15 +208,18 @@ Navigate to **Workshop > Quality Check** (`/workshop-qc`).
 
 | Check Item | What to Verify |
 |---|---|
-| Repair Verified | All repair items from the estimate are completed |
-| Fluids Topped | All fluid levels are correct |
-| Test Drive | Vehicle drives correctly (if applicable) |
-| Cleaned | Vehicle interior and exterior are clean |
-| Quality Check | Overall quality meets standards |
-| Documents Ready | Service documentation is complete |
+| All repair items verified | All repair items from the estimate are completed |
+| Fluids topped up | All fluid levels are correct |
+| Road test passed | Vehicle drives correctly |
+| No warning lights on dash | The dashboard shows no warning light |
+| Service reminder reset | The car's own service reminder is reset |
+| Vehicle cleaned inside & out | Interior and exterior are clean |
+| Old parts bagged for customer | Replaced parts are bagged, ready to hand over |
 
-4. The counter shows progress (e.g., "4/6 checks recorded").
-5. When all items are checked, click **Pass QC** to advance to Delivery.
+A workshop that has set its own list under organisation decisions sees that list instead.
+
+4. The counter and the bar show progress (e.g., "5 / 7"). If the car was driven, enter the distance and the odometer afterwards; both are optional, and an odometer below the check-in reading is refused. Notes are saved with either decision.
+5. When all items are checked, click **Approve QC** to advance to Delivery.
 
 ### Failing a QC Check
 

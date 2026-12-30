@@ -11,11 +11,9 @@ import { expectNoEndpointText } from '../not-available'
  *  name the gate looks for.
  *
  *  SCOPE. Both compositions, on the demo build, opened on a fixture vehicle by
- *  plate. Transfer owner, the deferred item's automatic reminder, the
- *  document «Remind customer», the engine-to-tyres specs and the mileage
- *  forecast are deliberately absent; see WAVE-0, VehicleProfile. The demo
- *  build serves no expiry dates, work lines or declined jobs, so those panels
- *  show their own states here rather than rows.
+ *  plate. The demo build serves no expiry dates, work lines, declined jobs or
+ *  recorded specs, so those panels show their own states here rather than
+ *  rows; `live/vehicle-profile.spec.ts` drives them on a real server.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
@@ -53,8 +51,10 @@ test.describe('VehicleProfile — desktop', () => {
 
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       const main = page.locator('main')
-      // The one orange action goes to check-in.
-      await expect(main.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
+      // The one orange action opens the job card form.
+      await main.locator('button.bg-salis-orange').click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await page.keyboard.press('Escape')
       // The history rows are disclosures; the fixture's one job card is one.
       await expect(main.locator('button[aria-expanded]').first()).toBeVisible()
       await expectNoEndpointText(page)
@@ -110,7 +110,7 @@ test.describe('VehicleProfile — mobile', () => {
       await expectShellAppBarForRecord(page)
 
       // The new job card is the action bar's primary.
-      await expectInBottomActionBar(page, page.locator('main a[href="/workshop-check-in"]'))
+      await expectInBottomActionBar(page, page.locator('main button.bg-salis-orange'))
 
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

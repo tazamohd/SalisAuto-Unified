@@ -4,7 +4,7 @@
  *  same `jobs` collection. They are gone from the screen list and the
  *  navigation, and their old URLs still land on the kept list. */
 import { describe, expect, it } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
@@ -13,6 +13,7 @@ import { RepositoryProvider } from '@/providers/RepositoryProvider'
 import { ToastProvider } from '@/components/ui/Toast'
 import { STORAGE_KEYS } from '@/lib/storage'
 import { AppRoutes } from '@/routes'
+import { JOBS } from '@/data/generated/tables'
 import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { REGISTRY } from '@/data/generated/master-registry'
@@ -64,11 +65,19 @@ describe('retired technician job lists', () => {
     await waitFor(() => expect(screen.getByTestId('path').textContent).toBe(KEPT), { timeout: 15_000 })
   }, 20_000)
 
-  it('the kept list renders real job cards with counts and stage progress', async () => {
+  it('the kept list renders real job cards with counts, the open ones up next', async () => {
     mount(KEPT)
     expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
     expect(screen.getByText('Active Jobs')).toBeInTheDocument()
     expect(screen.getByText('Assigned Jobs')).toBeInTheDocument()
-    expect(screen.getAllByText('Progress').length).toBeGreaterThan(0)
+    /* The TechMyJobs board has no per-job progress bar (WAVE-0, BOARD-015):
+     * the group a card is in says where it stands. A seeded job carries no
+     * stage, so every open one is up next and the finished ones are not. */
+    const upNext = within(screen.getByRole('region', { name: 'Up next' }))
+      .getAllByRole('link')
+      .map((link) => link.textContent ?? '')
+    const open = JOBS.filter((job) => !['completed', 'delivered', 'cancelled'].includes(job.st))
+    expect(upNext).toHaveLength(open.length)
+    for (const job of open) expect(upNext.some((text) => text.includes(job.id))).toBe(true)
   })
 })

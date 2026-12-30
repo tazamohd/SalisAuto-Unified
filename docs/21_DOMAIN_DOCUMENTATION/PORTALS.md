@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-12-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 19 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -52,21 +52,23 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 2 |
+| POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 2 |
 | GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 2 |
-| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 2 |
+| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 4 |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | explicit | — | 1 |
-| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 3 |
 | GET | `/api/v1/portal/customer/summary` | portalcustomer:v | explicit | — | 3 |
 | GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/supplier/overview` | portalsupplier:v | explicit | — | 2 |
 | GET | `/api/v1/portal/technician/documentation` | portaltech:v | explicit | — | 1 |
-| GET | `/api/v1/portal/technician/parts` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/portal/technician/job-summary` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/portal/technician/parts` | portaltech:v | explicit | — | 3 |
 | GET | `/api/v1/portal/technician/software` | portaltech:v | explicit | — | 1 |
-| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 3 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
+| GET | `/api/v1/technician-profile/me/kpis` | portaltech:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -132,7 +134,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/chat.ts`, `server/src/routes/portal.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

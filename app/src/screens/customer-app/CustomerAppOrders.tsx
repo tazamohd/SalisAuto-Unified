@@ -1,5 +1,6 @@
 // Design: project/workshop-flow/CustomerPay.dc.html
-import { useNavigate } from 'react-router'
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
+import { useNavigate, useSearchParams } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { Money, moneyText } from '@/components/ui/Money'
@@ -10,17 +11,18 @@ import { usePagedCollection } from '@/data/useCollection'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
 import { CustomerWorkCards } from './CustomerWorkCards'
+import { CardPaymentReturn } from './CardPaymentReturn'
 import { RateVisit } from './RateVisit'
 
 /** Customer app · My Orders (BLK-013) — the Invoices tab, and the screen the
  *  workshop-flow `CustomerPay` board is ported onto (PLAN.md class C, decided
  *  at port time): its invoice and payment card is `CustomerWorkCards`' invoice
- *  block, which already answers "Pay online" with the server's G-16 refusal.
- *  Online methods stay refused; paying at the counter is the real path.
+ *  block, with card payment where the server offers it and the counter note.
  *
  *  Was an honest empty state describing a parts e-commerce order that does not
  *  exist. What a workshop customer actually orders is **work on their car**,
@@ -64,7 +66,22 @@ function Section({ title, total }: { title: string; total: number | undefined })
   )
 }
 
+/** The Invoices tab, or — back from the card gateway — what became of the
+ *  payment (`CardPaymentReturn`). */
 export function CustomerAppOrders() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppOrdersRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppOrdersRecords() {
+  const [params] = useSearchParams()
+  return params.has('card-return') ? <CardPaymentReturn /> : <Orders />
+}
+
+function Orders() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -138,7 +155,7 @@ export function CustomerAppOrders() {
             {jobRows.map((job, index) => (
               <MobileCard
                 key={job._id ?? `${job.id}-${index}`}
-                onClick={() => navigate('/customer-app/service-tracking')}
+                onClick={() => navigate(`/customer-app/service-tracking?job=${encodeURIComponent(job.id)}`)}
               >
                 <MobileCardHeader
                   title={job.veh}
@@ -187,7 +204,7 @@ export function CustomerAppOrders() {
                 <MobileCard key={invoice._id ?? `${invoice.id}-${index}`}>
                   <MobileCardHeader
                     leading={<MonoId id={invoice.id} className="text-[13px]" />}
-                    trailing={<InvoiceStatusBadge value={invoice.status} />}
+                    trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
                   />
                   <MobileCardRow label="Total" value={<Money sar={fromHalalas(money.totalHalalas)} />} />
                   {money.fromServer && money.balanceHalalas > 0 ? (
@@ -224,7 +241,7 @@ export function CustomerAppOrders() {
             icon="Wrench"
             title={job.veh}
             subtitle={<MonoId id={job.id} className="text-xs font-normal text-muted" />}
-            onClick={() => navigate('/customer-app/service-tracking')}
+            onClick={() => navigate(`/customer-app/service-tracking?job=${encodeURIComponent(job.id)}`)}
             trailing={<StatusChip tone={toneOf(job.stage ?? job.st)}>{t(job.stage ?? job.st)}</StatusChip>}
           />
         ))
@@ -273,7 +290,7 @@ export function CustomerAppOrders() {
                   ) : null}
                 </>
               }
-              trailing={<InvoiceStatusBadge value={invoice.status} />}
+              trailing={<InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />}
             />
           )
         })

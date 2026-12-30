@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
-import { EmptyState, Loading, Skeleton } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { isLive, type DeclinedJobRow } from '@/data/repository'
@@ -99,10 +99,15 @@ export const DEFERRED_OPEN: ReadonlySet<DeclinedJobRow['status']> = new Set([
 
 /** The orange card the board puts at the top of the main column: work the
  *  customer declined on an estimate for this car, recorded by the decline
- *  route. The board's automatic reminder line is not drawn — nothing
- *  schedules one — and the follow-up date the advisor set is shown instead
- *  where there is one. */
-export function DeferredWork({ rows }: { rows: readonly DeclinedJobRow[] }) {
+ *  route, with the follow-up date the advisor set where there is one and,
+ *  under each, the reminder the screen passes in. */
+export function DeferredWork({
+  rows,
+  reminder,
+}: {
+  rows: readonly DeclinedJobRow[]
+  reminder?: (row: DeclinedJobRow) => ReactNode
+}) {
   const { t, language } = usePreferences()
   if (rows.length === 0) return null
   return (
@@ -116,12 +121,13 @@ export function DeferredWork({ rows }: { rows: readonly DeclinedJobRow[] }) {
           <li key={row._id ?? `${row.estimateId}-${row.description}`} className="flex flex-col gap-0.5">
             <span className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-heading">
               <span className="min-w-0">{row.description}</span>
-              <Money halalas={row.valueHalalas} className="font-semibold" />
+              {row.valueHalalas === null ? null : <Money halalas={row.valueHalalas} className="font-semibold" />}
             </span>
             <span className="text-xs text-orange-ink">
               {row.declinedAt ? `${t('Declined')} ${formatDate(row.declinedAt, language)}` : t('Declined')}
               {row.followUpDate ? ` · ${t('Follow-up')} ${formatDate(row.followUpDate, language)}` : ''}
             </span>
+            {reminder?.(row)}
           </li>
         ))}
       </ul>
@@ -166,11 +172,16 @@ export function ServiceHistory({
   jobs,
   billed,
   loading,
+  error,
+  onRetry,
 }: {
   jobs: readonly JobWithKm[]
   /** Issued invoice totals in halalas, keyed by the job card's own id. */
   billed: ReadonlyMap<string, number>
   loading: boolean
+  /** A failed read is not an empty history. */
+  error: Error | null
+  onRetry: () => void
 }) {
   const { t, language } = usePreferences()
   const [open, setOpen] = useState('')
@@ -179,12 +190,14 @@ export function ServiceHistory({
       title="Service history"
       aside={
         <span dir="ltr" className="text-xs text-muted">
-          {jobs.length}
+          {loading || error ? null : jobs.length}
         </span>
       }
     >
       {loading ? (
         <Loading label={t('Loading...')} />
+      ) : error ? (
+        <ErrorState title="The service history could not be loaded" description={error.message} onRetry={onRetry} />
       ) : jobs.length === 0 ? (
         <EmptyState icon="Wrench" title="No job cards yet" description="A job card is raised at check-in." />
       ) : (
@@ -242,9 +255,9 @@ export function ServiceHistory({
 // ── Specs ───────────────────────────────────────────────────────────────────
 
 /** The board's specs grid, from what the vehicle record holds: the label's
- *  parts and the odometer. The board's engine, gearbox, colour, fuel, oil and
- *  tyre size are not drawn — no column holds them, and the offline VIN
- *  decoder deliberately names no model from the VIN. */
+ *  parts, the odometer and what staff recorded on the vehicle form. A cell
+ *  nobody filled in is not drawn. The board's "decoded from VIN" caption is not
+ *  used: people typed these, and the VIN decoder names none of them. */
 export function SpecGrid({ vehicle }: { vehicle: VehicleWithParts }) {
   const { t } = usePreferences()
   const cells: { label: string; value: ReactNode; code?: boolean }[] = [
@@ -252,6 +265,12 @@ export function SpecGrid({ vehicle }: { vehicle: VehicleWithParts }) {
     ...(vehicle.vehicleSeries ? [{ label: 'Model', value: vehicle.vehicleSeries }] : []),
     ...(vehicle.vehicleModel ? [{ label: 'Trim', value: vehicle.vehicleModel }] : []),
     ...(vehicle.vehicleYear ? [{ label: 'Year', value: String(vehicle.vehicleYear), code: true }] : []),
+    ...(vehicle.engine ? [{ label: 'Engine', value: <bdi>{vehicle.engine}</bdi> }] : []),
+    ...(vehicle.gearbox ? [{ label: 'Gearbox', value: <bdi>{vehicle.gearbox}</bdi> }] : []),
+    ...(vehicle.colour ? [{ label: 'Colour', value: <bdi>{vehicle.colour}</bdi> }] : []),
+    ...(vehicle.fuel ? [{ label: 'Fuel', value: <bdi>{vehicle.fuel}</bdi> }] : []),
+    ...(vehicle.engineOil ? [{ label: 'Engine oil', value: vehicle.engineOil, code: true }] : []),
+    ...(vehicle.tyreSize ? [{ label: 'Tyre size', value: vehicle.tyreSize, code: true }] : []),
     ...(vehicle.mileage ? [{ label: 'Odometer', value: vehicle.mileage, code: true }] : []),
   ]
   if (cells.length === 0) return null

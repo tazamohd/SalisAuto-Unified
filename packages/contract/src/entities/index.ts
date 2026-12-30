@@ -6,6 +6,7 @@ export * from './vehicle-party'
 export * from './appointment'
 export * from './jobCard'
 export * from './estimate'
+export * from './customer-signature'
 export * from './invoice'
 export * from './journal'
 export * from './journal-search'
@@ -16,18 +17,28 @@ export * from './part'
 export * from './crm'
 export * from './declined-job'
 export * from './inspection'
+export * from './inspection-points'
+export * from './job-total'
+export * from './job-card-note'
+export * from './repair-guide'
+export * from './technician-skills'
 export * from './diagnostics'
 export * from './approval'
+export * from './arrivalSignoff'
 export * from './deliverySignoff'
 /* -- MM-09: QR gate pass — the one-time release of a vehicle from the yard -- */
 export * from './gatePass'
 /* -- end MM-09 -- */
 export * from './odometer'
 export * from './cannedJob'
+export * from './service-catalog'
 export * from './fleet'
 export * from './fleet-portal'
 export * from './department'
+export * from './technician'
 export * from './feedback'
+export * from './reviews'
+export * from './campaign-sends'
 export * from './public'
 export * from './bankStatement'
 export * from './bank-reconciliation'
@@ -44,6 +55,8 @@ export * from './notification'
 export * from './parts-network'
 export * from './warehouse'
 export * from './training'
+export * from './certification'
+export * from './training-session'
 export * from './dashboard-widget'
 export * from './subscription'
 export * from './org-decisions'
@@ -75,10 +88,13 @@ export * from './ai'
 // ── BLK-013 wave 2 · pack AH1 ──
 export * from './csv'
 export * from './data-import'
+export * from './import-templates'
 export * from './odoo-import'
 export * from './payment-token'
 export * from './customer-app'
+export * from './card-payments'
 export * from './customer-work'
+export * from './customer-booking'
 // ── MM-08 · customer notification preferences and marketing consent ──
 export * from './customer-notification-preferences'
 // ── BLK-013 wave 2 · pack AG ──
@@ -140,6 +156,7 @@ export * from './job-timer'
 /* ── end CC-01 ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
+export * from './rotation'
 /* ── end pack U ── */
 export * from './push'
 export * from './ai'
@@ -176,6 +193,7 @@ export * from './registration'
 /* -- end V5-01 -- */
 /* -- V5-03: the Integration Center's one status model -- */
 export * from './integration-center'
+export * from './card-accounts'
 export * from './parts-catalog'
 /* -- end V5-03 -- */
 /* -- V5-04: data retention policies and the data-class taxonomy -- */
@@ -229,3 +247,14 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+/* -- HR: employee cost breakdown -- */
+export * from './employee-cost'
+/* -- end employee cost breakdown -- */
+/* BOARD-049: the technicians and bays board. */
+export * from './technician-board'
+export * from './technician-kpis'
+/* BOARD-011: the staff customer list and its figures. */
+export * from './customer-register'
+export * from './customer-note'
+export * from './vehicle-register'
+export * from './audit-phrases'

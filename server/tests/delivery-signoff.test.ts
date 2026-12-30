@@ -304,18 +304,48 @@ describe('completing the checklist', () => {
     const patched = await patch(`/delivery-signoffs/${id}`, advisor, {
       checklist: {
         customerNotified: true,
+        workExplained: true,
+        oldPartsReturned: true,
+        belongingsReturned: true,
+        finalWalkAround: true,
         keysReturned: true,
-        documentsReady: true,
-        invoiceAttached: true,
-        cleaned: true,
-        qualityCheck: true,
       },
       odometerOut: 42195,
     })
     expect(patched.statusCode, patched.body).toBe(200)
     const row = patched.json() as { checklist: Record<string, boolean>; odometerOut: number }
-    expect(row.checklist.qualityCheck).toBe(true)
+    expect(row.checklist).toEqual({
+      customerNotified: true,
+      workExplained: true,
+      oldPartsReturned: true,
+      belongingsReturned: true,
+      finalWalkAround: true,
+      keysReturned: true,
+    })
     expect(row.odometerOut).toBe(42195)
+  })
+
+  /* BOARD-009 changed which checks the desk walks. A sign-off from before
+   * holds four that are no longer asked, and saving it again must not lose
+   * them. */
+  it('changes the checks a patch names and keeps the ones it does not', async () => {
+    const { advisor, id } = await captureSignature(TECH_USER, 'SIGNOFF-UPDATE-OLD')
+    await asPlatform((tx) =>
+      tx.execute(sql`
+        update delivery_signoffs
+           set checklist = '{"customerNotified":true,"cleaned":true,"qualityCheck":true}'::jsonb
+         where id = ${id}
+      `),
+    )
+
+    const patched = await patch(`/delivery-signoffs/${id}`, advisor, { checklist: { workExplained: true } })
+    expect(patched.statusCode, patched.body).toBe(200)
+    expect((patched.json() as { checklist: Record<string, boolean> }).checklist).toEqual({
+      customerNotified: true,
+      workExplained: true,
+      cleaned: true,
+      qualityCheck: true,
+    })
   })
 })
 

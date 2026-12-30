@@ -144,7 +144,7 @@ describe('which customer and vehicle the screen shows', () => {
     /* The fetch settles: the next render has the card. (A mock cannot trigger
      * that on its own, so the tree is asked to render once more.) */
     expect(await screen.findByText('AAA 1111')).toBeInTheDocument()
-    expect(screen.getByLabelText('Odometer Reading')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Odometer Reading' })).toBeInTheDocument()
   })
 
   it('fetches the linked records by their ids and never searches by name', async () => {
@@ -210,11 +210,11 @@ describe('the intake the screen sends', () => {
     render(LINKED_JOB)
     await screen.findByText('AAA 1111')
 
-    await user.type(screen.getByLabelText('Odometer Reading'), '41250')
+    await user.type(screen.getByRole('textbox', { name: 'Odometer Reading' }), '41250')
     await user.click(screen.getByRole('radio', { name: 'Empty' }))
     await user.click(screen.getByRole('checkbox', { name: 'Documents' }))
     await user.click(screen.getByRole('checkbox', { name: 'Spare key' }))
-    await user.type(screen.getByLabelText('Reported Issues'), 'Grinding from the front left when braking')
+    await user.type(screen.getByRole('textbox', { name: 'Reported Issues' }), 'Grinding from the front left when braking')
     await completeCheckIn()
 
     await waitFor(() => expect(transitionJob).toHaveBeenCalledTimes(1))
@@ -248,7 +248,7 @@ describe('the intake the screen sends', () => {
     render(LINKED_JOB)
     await screen.findByText('AAA 1111')
 
-    await user.type(screen.getByLabelText('Odometer Reading'), '0')
+    await user.type(screen.getByRole('textbox', { name: 'Odometer Reading' }), '0')
     await completeCheckIn()
 
     await waitFor(() => expect(transitionJob).toHaveBeenCalledTimes(1))
@@ -260,7 +260,7 @@ describe('the intake the screen sends', () => {
     render(LINKED_JOB)
     await screen.findByText('AAA 1111')
 
-    await user.type(screen.getByLabelText('Odometer Reading'), '41,250')
+    await user.type(screen.getByRole('textbox', { name: 'Odometer Reading' }), '41,250')
     await completeCheckIn()
 
     expect(await screen.findByText('Enter the odometer as a whole number of kilometres, digits only.')).toBeInTheDocument()
@@ -279,13 +279,13 @@ describe('the intake the screen sends', () => {
     render(LINKED_JOB)
     await screen.findByText('AAA 1111')
 
-    await user.type(screen.getByLabelText('Odometer Reading'), '40000')
+    await user.type(screen.getByRole('textbox', { name: 'Odometer Reading' }), '40000')
     await completeCheckIn()
 
     expect(await screen.findByText(/needs a supervisor override/)).toBeInTheDocument()
     /* The reading is still in the field, the form is still the check-in form,
      * and nothing was cleared or navigated: a refusal is not a completion. */
-    await waitFor(() => expect(screen.getByLabelText('Odometer Reading')).toHaveValue('40000'))
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Odometer Reading' })).toHaveValue('40000'))
     expect(screen.getByRole('button', { name: /Complete Check-In/ })).toBeEnabled()
   })
 
@@ -296,7 +296,7 @@ describe('the intake the screen sends', () => {
     render(LINKED_JOB)
     await screen.findByText('AAA 1111')
 
-    await user.type(screen.getByLabelText('Odometer Reading'), '41250')
+    await user.type(screen.getByRole('textbox', { name: 'Odometer Reading' }), '41250')
     const button = screen.getByRole('button', { name: /Complete Check-In/ })
     await user.dblClick(button)
     await waitFor(() => expect(transitionJob).toHaveBeenCalledTimes(1))

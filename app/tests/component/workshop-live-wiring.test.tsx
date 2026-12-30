@@ -396,6 +396,8 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
             cust: 'Test Customer',
             veh: 'Toyota Camry 2024',
             amount: 'SAR 500.00',
+            totalHalalas: 50_000,
+            _version: 3,
             status: 'sent',
             validUntil: null,
           })
@@ -441,11 +443,107 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
     expect(sign).toHaveBeenCalledWith(expect.any(String), {
       challengeId: 'c1',
+      version: 3,
+      totalHalalas: 50_000,
       signatureShape: 'typed',
       fullName: 'Test Customer',
       consent: true,
     })
     expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+  })
+
+  /* After signing, the screen refetches the estimate, which now carries
+   * `customerSignedAt`. The person who just signed must still see the
+   * confirmation, not the "already signed" notice meant for a later visit. */
+  it('keeps the confirmation after the refetch shows the estimate signed', async () => {
+    const user = userEvent.setup()
+    let signed = false
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9001',
+        id: 'EST-9001',
+        cust: 'Test Customer',
+        veh: 'Toyota Camry 2024',
+        amount: 'SAR 500.00',
+        totalHalalas: 50_000,
+        _version: signed ? 4 : 3,
+        status: 'sent',
+        validUntil: null,
+        ...(signed ? { customerSignedAt: '2026-12-09T10:00:00Z', customerSignatureChannel: 'otp' } : {}),
+      })
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = () => Promise.resolve({ verified: true, challengeId: 'c1' })
+    wire.otpSign = () => {
+      signed = true
+      return Promise.resolve({ signed: true })
+    }
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
+    await user.click(await screen.findByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByPlaceholderText('Type your full name'), 'Test Customer')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
+    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+    expect(screen.queryByText('This estimate has already been signed by the customer.')).toBeNull()
+  })
+
+  /* The estimate was repriced while the customer was signing. The signature
+   * must name what they were shown, the refusal must not read as "signed", and
+   * the new total must be on screen before they start again. */
+  it('says the estimate changed, shows the new total and signs nothing', async () => {
+    const user = userEvent.setup()
+    let revised = false
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9001',
+        id: 'EST-9001',
+        cust: 'Test Customer',
+        veh: 'Toyota Camry 2024',
+        amount: revised ? 'SAR 900.00' : 'SAR 500.00',
+        totalHalalas: revised ? 90_000 : 50_000,
+        _version: revised ? 4 : 3,
+        status: 'sent',
+        validUntil: null,
+      })
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = () => Promise.resolve({ verified: true, challengeId: 'c1' })
+    const sign = vi.fn(() => {
+      revised = true
+      return Promise.reject(new RepositoryError('version_conflict', 'This estimate changed.', { status: 409 }))
+    })
+    wire.otpSign = sign
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
+    await user.click(await screen.findByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByPlaceholderText('Type your full name'), 'Test Customer')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
+
+    expect(
+      await screen.findByText('This estimate changed while you were signing. Check the new total, then send a new code.'),
+    ).toBeInTheDocument()
+    expect(sign).toHaveBeenCalledWith('id-EST-9001', expect.objectContaining({ version: 3, totalHalalas: 50_000 }))
+    expect(screen.getByText(/900\.00\s*SAR/)).toBeInTheDocument()
+    expect(screen.queryByText('Signed and authorised')).toBeNull()
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeEnabled()
+    /* The signature was for the old estimate, so it is not carried over. */
+    await user.click(screen.getByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '654321')
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
+    await user.click(await screen.findByRole('tab', { name: 'Type' }))
+    expect(screen.getByPlaceholderText('Type your full name')).toHaveValue('')
   })
 
   /* The server answers a wrong code with 401 and a dead challenge with 410,
@@ -553,6 +651,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         cust: 'Test Customer',
         veh: 'Kia Sportage',
         amount: '500.00 SAR',
+        totalHalalas: 50_000,
+        _version: 7,
         status: 'approved',
         customerSignedAt: null,
         validUntil: null,
@@ -570,7 +670,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     })
 
     expect(
-      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+      await screen.findByText('Shop approval is recorded. The customer signature is still required.'),
     ).toBeInTheDocument()
     expect(screen.getByText('Shop approval')).toBeInTheDocument()
     expect(screen.getByText('Customer signature')).toBeInTheDocument()
@@ -591,6 +691,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
     expect(otpSign).toHaveBeenCalledWith('id-EST-9011', {
       challengeId: 'c-approved',
+      version: 7,
+      totalHalalas: 50_000,
       signatureShape: 'typed',
       fullName: 'Test Customer',
       consent: true,
@@ -617,7 +719,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(await screen.findByText('This estimate has already been signed by the customer.')).toBeInTheDocument()
     expect(screen.getByText('Shop approval')).toBeInTheDocument()
     expect(screen.getByText('Waiting')).toBeInTheDocument()
-    expect(screen.getByText(/Signed/)).toBeInTheDocument()
+    /* The status chip and the signature record both say so. */
+    expect(screen.getAllByText(/Signed/).length).toBeGreaterThanOrEqual(2)
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 
@@ -670,23 +773,25 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     })
     /* SAL-12: the server has said there is no such estimate, so there is
      * nothing to sign and nothing to approve. A link whose details merely
-     * failed to load is a different case — the signature still stands, because
-     * the code is settled against the server's own record by id. */
+     * failed to load is a different case: it can be read again. */
     expect(await screen.findByText('No estimate attached')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).not.toBeInTheDocument()
   })
 
-  it('still offers the signature step when the details failed to load for another reason', async () => {
+  it('does not offer a signature while the details have not loaded', async () => {
     wire.estimateGet = () => Promise.reject(new RepositoryError('network_error' as never, 'The server could not be reached.'))
-    wire.otpRequest = () => Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    const request = vi.fn()
+    wire.otpRequest = request
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9098',
     })
     expect(await screen.findByText('Estimate details are not available here')).toBeInTheDocument()
-    // The signature step is independent of whether the preview loaded — the
-    // server settles it against its own record by id.
-    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeInTheDocument()
+    /* A signature covers the version and total on screen; with neither there
+     * is nothing for the customer to agree to. */
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeDisabled()
+    expect(screen.getByText('The estimate has not loaded, so it cannot be signed yet.')).toBeInTheDocument()
+    expect(request).not.toHaveBeenCalled()
   })
 })
 

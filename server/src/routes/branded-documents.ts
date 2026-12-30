@@ -28,40 +28,29 @@
  *  answers 503 and says so; nothing is sent and nothing is recorded as sent.
  *  Many mail apps drop inline images, so an e-mailed copy can lose the logo;
  *  the archived file is the copy of record.
+ *
+ *  The rules live in `modules/branded-documents/branded-documents.service.ts`
+ *  and the queries in its repository; this file parses, checks the grants and
+ *  presents.
  */
-import { createHash } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
-import { and, desc, eq, isNull } from 'drizzle-orm'
-import { ulid } from 'ulid'
 import {
   brandedDocumentRequest,
   brandedDocumentSend,
-  LOCKED_LABELS,
-  renderBrandedDocument,
-  sampleBrandedData,
+  fieldHidden,
   type BrandedDocumentArchiveRow,
-  type BrandedDocumentPreview,
   type BrandedKind,
   type BrandedLocale,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { brandedDocuments, organizations } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { withTenant, type Principal } from '../db/tenant'
 import type { Env } from '../env'
-import { badRequest, forbidden, notFound, ruleViolated } from '../http/errors'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import type { EmailSender } from '../integrations/email'
 import { requirePermission } from '../security/permissions'
 import type { DocumentStore } from '../storage/documents'
-import {
-  loadAssets,
-  loadBranchDetails,
-  loadProfile,
-  loadRecord,
-  loadSampleTemplateBody,
-  loadTemplateBody,
-  type AssembledRecord,
-} from '../branding/assemble'
+import * as branded from '../modules/branded-documents/branded-documents.service'
+import type { BrandedDocumentRow } from '../modules/branded-documents/branded-documents.repository'
 import type { RouteDeps } from './collections'
 
 export interface BrandedDocumentDeps extends RouteDeps {
@@ -78,11 +67,28 @@ const MODULE_FOR_KIND: Readonly<Record<BrandedKind, string>> = {
 
 const KINDS: readonly BrandedKind[] = ['invoice', 'estimate', 'job-card']
 const NON_STAFF_SCOPES: readonly string[] = ['self', 'external']
+/** Documents that print what the customer is charged. */
+const PRICED_KINDS: readonly BrandedKind[] = ['invoice', 'estimate']
 
 function staffOnly(principal: Principal): void {
   if (NON_STAFF_SCOPES.includes(principal.scope)) {
-    throw forbidden('Branded documents are produced by staff. A customer opens their copy from the portal.')
+    throw forbidden({
+      en: 'Branded documents are produced by staff. A customer opens their copy from the portal.',
+      ar: 'يُصدر الموظفون هذه المستندات، ويفتح العميل نسخته من البوابة.',
+    })
   }
+}
+
+/** The document's own module, and the prices printed in it. A finished page
+ *  cannot have a figure taken out of it, so a role the prices are hidden from
+ *  is refused the document rather than given one without them. */
+function requireDocument(principal: Principal, kind: BrandedKind, action: 'v' | 'c'): void {
+  requirePermission(principal, MODULE_FOR_KIND[kind], action)
+  if (!PRICED_KINDS.includes(kind) || !fieldHidden('Estimate prices', principal.role)) return
+  throw forbidden({
+    en: 'This document shows prices, which are hidden for your role. Ask the service advisor for a copy.',
+    ar: 'يعرض هذا المستند أسعارًا مخفية عن دورك. اطلب نسخة من مستشار الخدمة.',
+  })
 }
 
 function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } }, body: unknown): T {
@@ -94,67 +100,7 @@ function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | 
   return parsed.data
 }
 
-const todayInRiyadh = (): string =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
-
-interface Drawn {
-  preview: BrandedDocumentPreview
-  record: AssembledRecord | null
-  brandVersion: number | null
-  orgName: string
-}
-
-/** Draws one document inside an open tenant transaction. */
-async function draw(
-  tx: Tx,
-  deps: BrandedDocumentDeps,
-  principal: Principal,
-  request: { kind: BrandedKind; locale: BrandedLocale; record?: string; templateId?: string; sample?: boolean },
-): Promise<Drawn> {
-  const { kind, locale } = request
-  const sample = request.sample === true
-  const profile = await loadProfile(tx, principal.orgId)
-  const assets = await loadAssets(tx, deps.documentStore, principal.orgId, profile)
-
-  let record: AssembledRecord | null = null
-  let data = sampleBrandedData(kind, locale)
-  if (!sample) {
-    record = await loadRecord(tx, principal.orgId, kind, request.record as string, locale, deps.env.VAT_RATE_BPS, todayInRiyadh())
-    data = record.data
-  }
-  if (request.templateId) {
-    data = {
-      ...data,
-      bodyText: sample
-        ? await loadSampleTemplateBody(tx, kind, locale, request.templateId)
-        : await loadTemplateBody(tx, kind, locale, request.templateId, (record as AssembledRecord).values),
-    }
-  }
-
-  const branchId = record?.branchId ?? principal.branchId
-  const branch = await loadBranchDetails(tx, principal.orgId, branchId)
-  const rendered = renderBrandedDocument({ kind, locale, profile, branch, assets, data, sample })
-  const [org] = await tx.select({ name: organizations.name, nameAr: organizations.nameAr }).from(organizations).where(eq(organizations.id, principal.orgId)).limit(1)
-
-  return {
-    preview: {
-      kind,
-      locale,
-      sample,
-      html: rendered.html,
-      lockedBlocks: rendered.lockedBlocks,
-      emptyBlocks: rendered.emptyBlocks,
-      recordCode: record?.recordCode ?? null,
-    },
-    record,
-    brandVersion: profile?.version ?? null,
-    orgName: (locale === 'ar' ? org?.nameAr : null) ?? org?.name ?? '',
-  }
-}
-
-const titleOf = (kind: BrandedKind, locale: BrandedLocale, code: string) => `${LOCKED_LABELS.title[kind][locale]} ${code}`
-
-function present(row: typeof brandedDocuments.$inferSelect): BrandedDocumentArchiveRow {
+function present(row: BrandedDocumentRow): BrandedDocumentArchiveRow {
   return {
     id: row.id,
     kind: row.kind as BrandedKind,
@@ -173,9 +119,8 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     const principal = principalOf(request)
     staffOnly(principal)
     const input = parse(brandedDocumentRequest, request.body)
-    requirePermission(principal, MODULE_FOR_KIND[input.kind], 'v')
-    const drawn = await withTenant(deps.db, principal, (tx) => draw(tx, deps, principal, input))
-    return drawn.preview
+    requireDocument(principal, input.kind, 'v')
+    return withTenant(deps.db, principal, (tx) => branded.preview(tx, deps, principal, input))
   })
 
   app.post('/branded-documents', async (request, reply) => {
@@ -183,46 +128,9 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     staffOnly(principal)
     const input = parse(brandedDocumentRequest, request.body)
     if (input.sample) throw badRequest('A sample is not archived.', 'sample')
-    requirePermission(principal, MODULE_FOR_KIND[input.kind], 'c')
+    requireDocument(principal, input.kind, 'c')
 
-    const row = await withTenant(deps.db, principal, async (tx) => {
-      const drawn = await draw(tx, deps, principal, input)
-      const record = drawn.record as AssembledRecord
-      if (input.kind === 'invoice' && !record.issued) {
-        throw ruleViolated('A draft invoice is not a tax document and is not archived. Issue it first.', 'record')
-      }
-      const html = drawn.preview.html
-      const [created] = await tx
-        .insert(brandedDocuments)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: record.branchId,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-          kind: input.kind,
-          locale: input.locale,
-          recordId: record.recordId,
-          recordCode: record.recordCode,
-          templateId: input.templateId ?? null,
-          title: titleOf(input.kind, input.locale, record.recordCode),
-          html,
-          sha256: createHash('sha256').update(html).digest('hex'),
-          sizeBytes: Buffer.byteLength(html),
-          brandVersion: drawn.brandVersion,
-        })
-        .returning()
-      if (!created) throw notFound('Branded document')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'branded_document',
-        entityId: created.id,
-        after: { ...created, html: undefined },
-        ...metaOf(request),
-      })
-      return created
-    })
+    const row = await withTenant(deps.db, principal, (tx) => branded.archive(tx, deps, principal, input, metaOf(request)))
     reply.code(201)
     return present(row)
   })
@@ -233,36 +141,18 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
     const query = (request.query ?? {}) as { kind?: string; record?: string }
     const kind = KINDS.find((k) => k === query.kind)
     if (query.kind && !kind) throw badRequest('Unknown document kind.', 'kind')
-    requirePermission(principal, kind ? MODULE_FOR_KIND[kind] : 'admin', 'v')
+    if (kind) requireDocument(principal, kind, 'v')
+    else requirePermission(principal, 'admin', 'v')
     const rows = await withTenant(deps.db, principal, (tx) =>
-      tx
-        .select()
-        .from(brandedDocuments)
-        .where(
-          and(
-            isNull(brandedDocuments.deletedAt),
-            kind ? eq(brandedDocuments.kind, kind) : undefined,
-            query.record ? eq(brandedDocuments.recordCode, query.record) : undefined,
-          ),
-        )
-        .orderBy(desc(brandedDocuments.createdAt))
-        .limit(100),
+      branded.listArchive(tx, { kind, recordCode: query.record }),
     )
     return { rows: rows.map(present) }
   })
 
   async function archived(principal: Principal, id: string, action: 'v' | 'c') {
     staffOnly(principal)
-    const row = await withTenant(deps.db, principal, async (tx) => {
-      const [found] = await tx
-        .select()
-        .from(brandedDocuments)
-        .where(and(eq(brandedDocuments.id, id), isNull(brandedDocuments.deletedAt)))
-        .limit(1)
-      return found
-    })
-    if (!row) throw notFound('Branded document')
-    requirePermission(principal, MODULE_FOR_KIND[row.kind as BrandedKind], action)
+    const row = await withTenant(deps.db, principal, (tx) => branded.archivedDocument(tx, id))
+    requireDocument(principal, row.kind as BrandedKind, action)
     return row
   }
 
@@ -288,34 +178,22 @@ export function registerBrandedDocumentRoutes(app: FastifyInstance, deps: Brande
 
     const to =
       input.to ??
-      (await withTenant(deps.db, principal, async (tx) => {
-        const record = await loadRecord(tx, principal.orgId, row.kind as BrandedKind, row.recordId, locale, deps.env.VAT_RATE_BPS, todayInRiyadh())
-        return record.customerEmail
-      }))
+      (await withTenant(deps.db, principal, (tx) => branded.recordEmail(tx, deps, principal, row, locale)))
     if (!to) throw badRequest('The customer has no email on record. Give an address to send to.', 'to')
 
-    const [org] = await withTenant(deps.db, principal, (tx) =>
-      tx.select({ name: organizations.name, nameAr: organizations.nameAr }).from(organizations).where(eq(organizations.id, principal.orgId)).limit(1),
-    )
+    const orgName = await withTenant(deps.db, principal, (tx) => branded.senderName(tx, principal, locale))
     const sent = await deps.email.send({
       to,
       locale,
       template: {
         kind: 'branded-document',
-        orgName: (locale === 'ar' ? org?.nameAr : null) ?? org?.name ?? '',
+        orgName,
         title: row.title,
         documentHtml: row.html,
       },
     })
     await withTenant(deps.db, principal, (tx) =>
-      writeAudit(tx, {
-        actor: principal,
-        action: 'command',
-        entity: 'branded_document',
-        entityId: row.id,
-        after: { command: 'send', locale, mock: sent.mock, to: to.replace(/^(.).*@/, '$1***@') },
-        ...metaOf(request),
-      }),
+      branded.recordSend(tx, principal, row, { locale, mock: sent.mock, to }, metaOf(request)),
     )
     reply.code(202)
     return { sent: true, mock: sent.mock, locale }

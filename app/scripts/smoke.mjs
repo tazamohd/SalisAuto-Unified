@@ -20,6 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BASE, isExternal, launchBrowser, newContext } from './lib/browser.mjs'
+import { ROUTE_REDIRECTS } from './lib/route-redirects.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -48,6 +49,18 @@ function loadRegistry() {
 
 const REGISTRY = loadRegistry()
 
+/** What staff read on a customer's own screens: the sweep below runs as the
+ *  owner, who has no records there. The same screens are opened as a customer
+ *  in the customer-app check, with the text a customer reads. */
+const STAFF_IN_CUSTOMER_PORTAL = 'This is the customer’s own portal'
+const CUSTOMER_OWN_SCREENS = {
+  '/customer-app/home': 'My Vehicles',
+  '/customer-app/garage': 'My Garage',
+  '/customer-app/orders': 'My Orders',
+  '/customer-app/service-tracking': 'Progress',
+  '/customer-portal/booking': 'Booking',
+}
+
 /** Content each rebuilt screen must actually show. Route coverage proves a
  *  screen mounts; these prove it mounted the right screen — a router that sent
  *  every path to the dashboard would otherwise pass. Screens not listed are
@@ -59,9 +72,8 @@ const EXPECTED_TEXT = {
   '/login': 'Sign In',
   '/dashboard': 'Dashboard',
   '/job-cards': 'Job Cards',
-  '/job-detail': 'Timeline',
   '/workshop-check-in': 'Vehicle Check-In',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   '/workshop-estimate': 'Cost Estimate',
   '/workshop-qc': 'Quality Check',
   '/workshop-signature': 'Customer Signature',
@@ -109,7 +121,7 @@ const EXPECTED_TEXT = {
   '/bidashboard': 'Ledger Composition',
   '/lead-pipeline': 'Open Pipeline',
   '/opportunities': 'Weighted Forecast',
-  '/campaigns': 'Open Rate',
+  '/campaigns': 'Scheduled and sent',
   '/email-marketing': 'Email Marketing',
   '/smscampaigns': 'SMS Campaigns',
   '/customer-segments': 'Customer Segments',
@@ -118,12 +130,12 @@ const EXPECTED_TEXT = {
   '/agent-dashboard': 'Tasks Handled',
   '/conversation-history': 'Conversation History',
   '/integrations': 'Connected',
-  '/customer-app/home': 'My Vehicles',
-  '/customer-app/garage': 'My Garage',
+  '/customer-app/home': STAFF_IN_CUSTOMER_PORTAL,
+  '/customer-app/garage': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/wallet': 'No wallet balance is shown',
-  '/customer-app/orders': 'My Orders',
+  '/customer-app/orders': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/marketplace': 'Marketplace',
-  '/customer-app/service-tracking': 'Progress',
+  '/customer-app/service-tracking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-app/notifications': 'Notifications',
   '/customer-app/profile': 'Logout',
   '/forgot-password': 'Reset Password',
@@ -526,7 +538,6 @@ const EXPECTED_TEXT = {
   '/user-feedback': "User Feedback",
   '/user-management': "User Management",
   '/user-profile': "User Profile",
-  '/user-settings': "User Settings",
   '/vehicle-cost': "Vehicle Cost",
   '/vehicle-finance': "Vehicle Finance",
   '/vehicle-history': "Vehicle History",
@@ -1356,10 +1367,7 @@ const EXPECTED_TEXT = {
   '/vehicle-detail': "VehicleDetail",
   '/whats-app-campaigns': "WhatsAppCampaigns",
   '/workspace-selection': "WorkspaceSelection",
-  '/dashboard-home': "Dashboard Home",
   '/welcome-page': "Welcome Page",
-  '/dashboard-main': "Dashboard Main",
-  '/customers-list': "Customers List",
   '/customer-reviews-ratings': "Customer Reviews Ratings",
   '/referral-program': "Referral Program",
   '/customer-ltv-analysis': "Customer LTV Analysis",
@@ -1367,7 +1375,6 @@ const EXPECTED_TEXT = {
   '/calendar': "Calendar",
   '/smart-assignment': "Smart Assignment",
   '/routing-optimizer': "Routing Optimizer",
-  '/vehicles-list': "Vehicles List",
   '/vehicle-inspections': "Vehicle Inspections",
   '/vehicle-checklist': "Vehicle Checklist",
   '/vehicle-health-monitoring': "Vehicle Health Monitoring",
@@ -1382,7 +1389,6 @@ const EXPECTED_TEXT = {
   '/live-service-tracking': "Live Service Tracking",
   '/computer-vision-qc': "Computer Vision QC",
   '/refund-management': "Refund Management",
-  '/inventory-management': "Inventory Management",
   '/parts-availability': "Parts Availability",
   '/parts-auto-reorder': "Parts Auto Reorder",
   '/smart-parts-recommender': "Smart Parts Recommender",
@@ -1465,7 +1471,6 @@ const EXPECTED_TEXT = {
   '/vat-settings': "VAT Settings",
   '/emerging-technologies': "Emerging Technologies",
   '/io-t-dashboard': "IoT Dashboard",
-  '/system-settings': "System Settings",
   '/tasks': "Tasks",
   '/flow-spec': "FlowSpec",
   '/index': "Index",
@@ -1526,6 +1531,7 @@ const EXPECTED_TEXT = {
   '/blocked-work': "Blocked-Work",
   '/reception-queue': "Reception-Queue",
   '/book-appointment': "BookAppointment",
+  '/booking-services': "Booking-Services",
   '/floor-board': "Floor-Board",
   '/claims/settlements': "Claim-Settlement",
   '/claims/detail': "ClaimDetail",
@@ -1543,10 +1549,12 @@ const EXPECTED_TEXT = {
   '/notification-settings': "Notification-Settings",
   '/system-status': "System-Status",
   '/accounting/configuration': "Accounting-Config",
-  '/supplier-bill-detail': "Supplier bill not found",
-  '/purchase-order-detail': "Purchase order not found",
+  '/supplier-bill-detail': "No supplier bill chosen",
+  '/purchase-order-detail': "No purchase order chosen",
   '/part-detail': "Part not found",
   '/goods-receipt': "Purchase order not found",
+  '/certifications': "Certifications",
+  '/my-training': "My-Training",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
@@ -1564,21 +1572,22 @@ Object.assign(EXPECTED_TEXT, {
   // The estimate and inspection boards (#260) title the page itself; the
   // older screens' section headings these entries named are gone with them.
   '/workshop-estimate': 'Cost Estimate',
-  '/workshop-inspection': 'Vehicle Inspection',
+  '/workshop-inspection': 'Multi-point inspection',
   // SAL-12: the bare approval link carries no estimate, so it says so rather
   // than drawing work lines. The estimate itself (`?estimate=`) is asserted
   // in e2e/customer-estimate-approval.spec.ts and the customer-portal golden
   // path.
   '/customer-approval': 'No estimate attached',
   // Both detail pages are opened from a row (`?id=`); bare, they render
-  // their own not-found state, which is still their screen and not a crash.
-  '/supplier-bill-detail': 'Supplier bill not found',
-  '/purchase-order-detail': 'Purchase order not found',
+  // their own nothing-chosen state, which is still their screen and not a crash.
+  '/supplier-bill-detail': 'No supplier bill chosen',
+  '/purchase-order-detail': 'No purchase order chosen',
   '/accounting/configuration': 'Accounting Settings',
   '/accounting/configuration/import-odoo': 'Import from Odoo',
   '/blocked-work': 'Blocked Work',
   '/reception-queue': "Today's arrivals",
-  '/book-appointment': 'Book an appointment',
+  '/book-appointment': 'Book appointment',
+  '/booking-services': 'Services & prices',
   '/floor-board': 'Floor Board',
   '/claims/settlements': 'Insurer settlements',
   '/claims/detail': 'Insurance claim',
@@ -1600,6 +1609,8 @@ Object.assign(EXPECTED_TEXT, {
   '/odoo-import': 'from Odoo',
   '/notification-settings': 'Notification settings',
   '/system-status': 'System status',
+  '/certifications': 'Certificates',
+  '/my-training': 'My certificates and training',
   // The three ungated public links, visited here with no token and (in the
   // smoke build) no VITE_API_URL. Each must render its own refusal rather
   // than a blank page or the sign-in screen. Estimate approval checks the API
@@ -1635,7 +1646,7 @@ Object.assign(EXPECTED_TEXT, {
   '/customer-app/appointments': 'Bookings',
   '/customer-app/insurance': 'Insurance',
   '/customer-app/loans': 'Loans',
-  '/customer-portal/booking': 'Booking',
+  '/customer-portal/booking': STAFF_IN_CUSTOMER_PORTAL,
   '/customer-portal/vehicles': 'My Vehicles',
   '/customer-register': 'Register as a car owner',
   '/find-a-garage': 'Find a Garage',
@@ -1665,7 +1676,6 @@ Object.assign(EXPECTED_TEXT, {
   '/vehicle-detail': 'Vehicles',
   '/whats-app-campaigns': 'WhatsApp Campaigns',
   '/bidashboard': 'BI Dashboard',
-  '/job-detail': 'Timeline',
   // Public portal pages render human-readable titles, not component names
   '/public-portal/about': 'About',
   '/public-portal/accounting': 'Accounting',
@@ -1737,6 +1747,8 @@ Object.assign(EXPECTED_TEXT, {
 /** Routes that deliberately hand off to another screen. Anything else that
  *  redirects is a capability that cannot be reached at its own address. */
 const EXPECTED_REDIRECTS = {
+  // The duplicate-concept routes, from the file the router itself reads.
+  ...ROUTE_REDIRECTS,
   '/customer-app': '/customer-app/home',
   '/support': '/call-center',
 }
@@ -1782,6 +1794,14 @@ const SHELL_CONTRACT = {
     if (page.aside) problems.push('portal shell rendered the operational sidebar')
     return problems
   },
+  /* The technician shell resolves by role: a technician gets the portal
+   * chrome, everyone else the operational one. The registry walk signs in as
+   * the owner (see `openPage`), so a route that declares this shell is judged
+   * here against the operational shell it draws for that role - the same
+   * 1-2 sidebars and one <main> the AppShell contract demands. A walk that
+   * seeded the technician role instead would find no operational sidebar at
+   * all, which the caller already treats as a screen with its own layout. */
+  TechnicianShell: (page) => SHELL_CONTRACT.AppShell(page),
   KioskShell: (page) => {
     const problems = []
     if (page.aside) problems.push('kiosk shell rendered the operational sidebar')
@@ -1959,8 +1979,13 @@ const recordExternalFailure = (url, error) => {
     /* Only where the assertion will actually run. Feature-map routes render
      * generic content and their text check is skipped below, so waiting on
      * them buys nothing and costs the full timeout each — with ~175 of them
-     * that alone took smoke from 2m30 to 7m40. */
-    const awaited = entry.domain === 'featuremap' ? undefined : EXPECTED_TEXT[entry.route]
+     * that alone took smoke from 2m30 to 7m40.
+     *
+     * A redirected route is held to its destination: that screen's path, and
+     * that screen's text whatever domain the old route belonged to. */
+    const destination = EXPECTED_REDIRECTS[entry.route] ?? entry.route
+    const genericContent = entry.domain === 'featuremap' && destination === entry.route
+    const awaited = genericContent ? undefined : EXPECTED_TEXT[destination]
     if (awaited) {
       const spacedAwaited = awaited
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -1994,7 +2019,6 @@ const recordExternalFailure = (url, error) => {
       }
     }, PENDING_MARKER)
 
-    const destination = EXPECTED_REDIRECTS[entry.route] ?? entry.route
     if (!(entry.route in TIMED_REDIRECTS) && rendered.route !== destination) {
       problems.push(`landed on ${rendered.route}, expected ${destination}`)
     }
@@ -2039,17 +2063,16 @@ const recordExternalFailure = (url, error) => {
 
     /* Expected text must be on the page itself: the Workshop Flow sidebar no
      * longer lists every screen, so a route's own heading is what proves it. */
-    const expected = EXPECTED_TEXT[entry.route]
+    const expected = EXPECTED_TEXT[destination]
     if (expected && !rendered.pending && !rendered.text.includes(expected)) {
       // Feature-map screens render the same generic content for every route —
-      // skip the title check there, since the registry title is the only
-      // signal we have.
-      const isFeatureMap = entry.domain === 'featuremap'
+      // the title check is skipped there (`genericContent`), since the
+      // registry title is the only signal we have.
       // PascalCase titles need human-readable spacing
       const spaced = expected
         .replace(/([a-z])([A-Z])/g, '$1 $2')
         .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-      if (!isFeatureMap && !rendered.text.includes(spaced)) {
+      if (!genericContent && !rendered.text.includes(spaced)) {
         problems.push(`expected text ${JSON.stringify(expected)} not found`)
       }
     }
@@ -2129,7 +2152,9 @@ const recordExternalFailure = (url, error) => {
 // A technician must not see Accounting; an owner must.
 {
   /* The Workshop Flow sidebar has three groups and no ACCOUNTING heading; the
-   * role-gated item every owner sees and no technician does is Invoices. */
+   * role-gated item every owner sees and no technician does is Invoices. A
+   * technician's /dashboard hands over to their portal, whose menu is the rail
+   * (RT5). */
   for (const [role, group, shouldSee] of [
     ['technician', 'INVOICES', false],
     ['owner', 'INVOICES', true],
@@ -2139,7 +2164,8 @@ const recordExternalFailure = (url, error) => {
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
-    const nav = await page.locator('[data-shell-nav="sidebar"]').innerText()
+    const menu = role === 'technician' ? 'rail' : 'sidebar'
+    const nav = await page.locator(`[data-shell-nav="${menu}"]`).innerText()
     const sees = nav.toUpperCase().includes(group)
     if (sees !== shouldSee) {
       failures.push({
@@ -2387,6 +2413,18 @@ const recordExternalFailure = (url, error) => {
   if (width > 431) problems.push(`frame was ${Math.round(width)}px; expected <= 430`)
   if (problems.length) failures.push({ route: 'customer app shell', problems })
   else console.log('  ok  customer app renders its own 430px frame')
+
+  const unread = []
+  for (const [route, text] of Object.entries(CUSTOMER_OWN_SCREENS)) {
+    await page.goto(BASE + route, { waitUntil: 'domcontentloaded' })
+    const shown = await page
+      .waitForFunction((needle) => document.body.innerText.includes(needle), text, { timeout: 10_000 })
+      .then(() => true, () => false)
+    if (!shown) unread.push(`${route}: expected text "${text}" not found`)
+    if ((await page.innerText('body')).includes(STAFF_IN_CUSTOMER_PORTAL)) unread.push(`${route}: a customer read the staff notice`)
+  }
+  if (unread.length) failures.push({ route: 'customer own screens', problems: unread })
+  else console.log(`  ok  a customer reads their own ${Object.keys(CUSTOMER_OWN_SCREENS).length} screens`)
   await context.close()
 }
 

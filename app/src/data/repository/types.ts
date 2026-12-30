@@ -116,11 +116,24 @@ export class RepositoryError extends Error {
    *  refusals that are meant to be read by a person — an integration or a
    *  government dependency that is not configured — and absent otherwise. */
   readonly messages?: { en: string; ar: string }
+  /** The refusal's `Retry-After`, in seconds, when it sent one — a rate limit
+   *  says how long to wait, and a resend timer should wait that long. */
+  readonly retryAfterSeconds?: number
+  /** The refusal's body as the server sent it (parsed when it was JSON), for
+   *  the caller that reads more of it than the fields above. */
+  readonly body?: unknown
 
   constructor(
     code: RepositoryErrorCode,
     message: string,
-    options: { field?: string; status?: number; requestId?: string; messages?: { en: string; ar: string } } = {},
+    options: {
+      field?: string
+      status?: number
+      requestId?: string
+      messages?: { en: string; ar: string }
+      retryAfterSeconds?: number
+      body?: unknown
+    } = {},
   ) {
     super(message)
     this.name = 'RepositoryError'
@@ -129,6 +142,8 @@ export class RepositoryError extends Error {
     this.status = options.status
     this.requestId = options.requestId
     this.messages = options.messages
+    this.retryAfterSeconds = options.retryAfterSeconds
+    this.body = options.body
   }
 }
 

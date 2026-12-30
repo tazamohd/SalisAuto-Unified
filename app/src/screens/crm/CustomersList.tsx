@@ -16,6 +16,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { CustomerFormModal } from '@/screens/registry/CustomerForm'
+import { useLastVisit } from '@/screens/crm/useLastVisit'
 import { rowId } from '@/screens/registry/writes'
 
 const PAGE_SIZE = 25
@@ -42,6 +43,7 @@ export function CustomersList() {
   const { t } = usePreferences()
   const { can } = useSession()
   const navigate = useNavigate()
+  const lastVisit = useLastVisit()
   const isMobile = useIsMobile()
   const [search, setSearchText] = useState('')
   const [page, setPage] = useState(1)
@@ -92,8 +94,8 @@ export function CustomersList() {
     { header: 'Name', cell: (r) => <span className="font-semibold text-heading">{r.name ?? '—'}</span> },
     { header: 'Phone', cell: (r) => <Phone value={r.phone} /> },
     { header: 'Email', cell: (r) => r.email ?? '—', code: true },
-    { header: 'Vehicles', cell: (r) => r.vehicleCount ?? '—', code: true, align: 'end' },
-    { header: 'Last visit', cell: (r) => (r.last ? t(r.last) : '—'), kind: 'date' },
+    { header: 'Vehicles', cell: (r) => r.vehicles ?? '—', code: true, align: 'end' },
+    { header: 'Last visit', cell: (r) => lastVisit(r) ?? '—', kind: 'date' },
     { header: 'Status', cell: statusChip },
     {
       header: 'Action',
@@ -192,8 +194,9 @@ export function CustomersList() {
             <span dir="ltr" className="font-mono">{r.email ?? '—'}</span>
           </MobileCardRow>
           <MobileCardRow label={t('Vehicles')}>
-            <span dir="ltr" className="font-mono">{r.vehicleCount ?? '—'}</span>
+            <span dir="ltr" className="font-mono">{r.vehicles ?? '—'}</span>
           </MobileCardRow>
+          <MobileCardRow label={t('Last visit')}>{lastVisit(r) ?? '—'}</MobileCardRow>
           <Button
             variant="secondary"
             className="w-full"

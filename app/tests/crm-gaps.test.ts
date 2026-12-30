@@ -21,8 +21,19 @@ const HERE = path.dirname(fileURLToPath(new URL(import.meta.url)))
 const REPO = path.resolve(HERE, '..', '..')
 const read = (rel: string) => fs.readFileSync(path.join(REPO, rel), 'utf8')
 
-const registry = read('server/src/registry.ts')
-const schema = read('server/src/db/schema.ts')
+/* The collection registry is a folder (`server/src/registry/`): every file in it. */
+const registry = (fs.readdirSync(path.join(REPO, 'server/src/registry'), { recursive: true }) as string[])
+  .filter((name) => name.endsWith('.ts'))
+  .sort()
+  .map((name) => read(`server/src/registry/${name}`))
+  .join('\n')
+/** The Drizzle schema, one file per domain under `server/src/db/schema/`. */
+const schema = fs
+  .readdirSync(path.join(REPO, 'server/src/db/schema'))
+  .filter((name) => name.endsWith('.ts'))
+  .sort()
+  .map((name) => read(`server/src/db/schema/${name}`))
+  .join('\n')
 const routeFiles = fs
   .readdirSync(path.join(REPO, 'server/src/routes'))
   .filter((name) => name.endsWith('.ts'))

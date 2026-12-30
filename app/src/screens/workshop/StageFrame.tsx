@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { biLabelBoth } from '@/components/ui/BiLabel'
+import { BiLabel, biLabelBoth } from '@/components/ui/BiLabel'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader, type PageHeaderMeta } from '@/components/ui/PageHeader'
-import { BreadcrumbNav, type Crumb } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
@@ -16,9 +16,10 @@ import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { cn } from '@/lib/cn'
 import { useIsMobile, useMediaQuery } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { StageNotice } from './StageNotice'
 import { useJobVehicle } from './jobLinks'
-import { RAIL_STAGES, STAGE_ROUTES, railLabelFor, type JobRow } from './stages'
+import { RAIL_STAGES, STAGE_ROUTES, STAGE_ROUTE_SCREENS, railLabelFor, type JobRow } from './stages'
 import type { JobStageValue } from './useJobStage'
 
 
@@ -167,6 +168,7 @@ export function StageRail({
   className?: string
 }) {
   const { t } = usePreferences()
+  const { canScreen } = useSession()
   const currentIndex = WORKSHOP_STAGES.indexOf(current as (typeof WORKSHOP_STAGES)[number])
   const query = job ? `?id=${encodeURIComponent(job.id)}` : ''
 
@@ -177,7 +179,7 @@ export function StageRail({
           const isCurrent = index === currentIndex
           const isDone = index < currentIndex
           const route = STAGE_ROUTES[stage.id]
-          const linked = Boolean(job) && Boolean(route) && isDone
+          const linked = Boolean(job) && Boolean(route) && isDone && canScreen(STAGE_ROUTE_SCREENS[stage.id])
           const body = (
             <>
               <span
@@ -273,10 +275,13 @@ export function stageCrumbs(title: string, job: JobRow | undefined): Crumb[] {
  *  shell's app bar is the header. */
 export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title: string; job: JobRow | undefined }) {
   const isMobile = useIsMobile()
+  /* 4.4.2 (RQ4) — the phone's six segments mark the CARD's stage, exactly as
+   * the desktop stepper does, so the two agree on the same screen. */
+  const current = (job?.stage ? railLabelFor(job.stage) : stage) as WorkshopStage
   if (isMobile) {
-    return <StageProgressBar current={WORKSHOP_STAGES.indexOf(stage) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
+    return <StageProgressBar current={WORKSHOP_STAGES.indexOf(current) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
   }
-  return <BreadcrumbNav items={stageCrumbs(title, job)} />
+  return <Breadcrumbs separator="slash" items={stageCrumbs(title, job)} />
 }
 
 /** The top of every workshop stage screen (stages 1, 2, 3, 5 and 6; repair
@@ -288,9 +293,13 @@ export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title:
  *  - phone: the navy app bar takes the title and «n من 6», and the six-segment
  *    `StageProgressBar` stands in for the stepper.
  *
- *  `stage` is the screen's own stage, not the card's: the rail tells the user
- *  where in the flow this screen sits, and `JobIdentity` reports the card's
- *  actual stage beside it when the two differ. */
+ *  `stage` is the screen's own stage, and it is what the rail falls back to
+ *  when the card records none. The rail itself marks **the card's** stage
+ *  (4.4.2 · RQ4): a rail that marks the screen's stage tells the reader the
+ *  card is at quality check when the record says it is at repair, and the
+ *  whole workshop reads the card's position off that rail. `JobIdentity` says
+ *  beside it where the card really stands, so the two facts never read as
+ *  one. */
 export function StageHeader({
   stage,
   title,
@@ -301,6 +310,7 @@ export function StageHeader({
   breadcrumb,
   rail,
   dual,
+  subtitle,
   className,
 }: {
   stage: WorkshopStage
@@ -325,11 +335,17 @@ export function StageHeader({
    *  المركبة». A screen opts in once its board is ported; the phone app bar
    *  keeps the single-language title, which is all its one line can hold. */
   dual?: boolean
+  /** Already translated: the line under the title, such as who is reviewing. */
+  subtitle?: string
   className?: string
 }) {
   const { t, rtl, ar } = usePreferences()
   const isMobile = useIsMobile()
-  const n = WORKSHOP_STAGES.indexOf(stage) + 1
+  /* 4.4.2 (RQ4) — the rail marks the CARD's stage, not the screen's: the
+   * stepper is read as the card's place in the flow. A card that records no
+   * stage falls back to the screen's own stage, which is the honest guess. */
+  const current = (job?.stage ? railLabelFor(job.stage) : stage) as WorkshopStage
+  const n = WORKSHOP_STAGES.indexOf(current) + 1
   const total = WORKSHOP_STAGES.length
   const caption = rtl ? `${n} ${t('of')} ${total} · ${n} of ${total}` : `${n} of ${total}`
   useMobileAppBar({ title: t(title), caption })
@@ -340,13 +356,14 @@ export function StageHeader({
       <PageHeader
         title={dual ? biLabelBoth(title, rtl, ar) : title}
         titleEn={dual ? undefined : titleEn}
+        subtitle={subtitle ? <>{subtitle}</> : undefined}
         compact={isMobile}
         breadcrumb={isMobile ? undefined : (breadcrumb ?? stageCrumbs(title, job))}
       >
         {meta}
       </PageHeader>
       {job ? <JobIdentity job={job} screenStage={stage} showPlate={showPlate} /> : null}
-      {isMobile ? null : (rail ?? <WorkflowStepper current={stage} />)}
+      {isMobile ? null : (rail ?? <WorkflowStepper current={current} />)}
     </div>
   )
 }
@@ -429,6 +446,7 @@ export function StagePanel({
   titleAr,
   action,
   tint,
+  dual,
   children,
   className,
   ...rest
@@ -439,17 +457,26 @@ export function StagePanel({
   titleAr?: string
   action?: ReactNode
   tint?: 'blue' | 'orange'
+  /** Draw the heading as the boards do, both languages on one line at the
+   *  board's size. A screen opts in once its board is ported, as with
+   *  `StageHeader`. */
+  dual?: boolean
   children: ReactNode
   className?: string
   id?: string
   'data-testid'?: string
 }) {
+  const isMobile = useIsMobile()
   return (
     <Card tint={tint} className={cn('flex min-w-0 flex-col gap-4 p-5 desktop:p-6', className)} {...rest}>
       <div className="flex items-start justify-between gap-3">
         <h2 className="m-0 flex min-w-0 items-center gap-2 font-display text-base text-heading desktop:text-lg">
           <Icon name={icon} size={18} className="flex-shrink-0 text-link" />
-          <Bilingual en={title} ar={titleAr} />
+          {dual ? (
+            <BiLabel label={title} inline size={isMobile ? 'md' : 'lg'} className="min-w-0 flex-wrap" />
+          ) : (
+            <Bilingual en={title} ar={titleAr} />
+          )}
         </h2>
         {action}
       </div>
@@ -483,8 +510,8 @@ export function InfoField({
   hint,
   redacted,
 }: {
-  /** Already translated. */
-  label: string
+  /** Already translated, or a `BiLabel`. */
+  label: ReactNode
   value: ReactNode
   code?: boolean
   autoFilled?: boolean
@@ -502,7 +529,7 @@ export function InfoField({
         className={cn(
           'flex min-h-11 items-center rounded-md border px-3 text-sm',
           code ? 'font-mono font-semibold' : '',
-          autoFilled ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-inset text-heading',
+          autoFilled ? 'border-blue-tint-border bg-blue-tint text-blue-ink' : 'border-border bg-inset text-heading',
         )}
       >
         {redacted ? '—' : value}

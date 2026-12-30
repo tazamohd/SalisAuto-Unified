@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/DataTable'
@@ -42,6 +43,14 @@ import { AppNote } from './bits'
  *  card, laid out as a stack.
  */
 export function CustomerAppGarage() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppGarageRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppGarageRecords() {
   const { t } = usePreferences()
   const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
   const isMobile = useIsMobile()

@@ -1,3 +1,4 @@
+import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -11,10 +12,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { Money, VatLine } from '@/components/ui/Money'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
+import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
 import { portalApi, type CustomerSummary } from '@/data/repository'
+import { CardPayButton } from './card-payment'
 
 /** The customer's payment history, read through the repository seam.
  *
@@ -56,6 +59,10 @@ type Invoice = RowOf<'invoices'> & {
   svc?: string | null
 }
 
+/** A draft, cancelled or uncleared invoice is not the customer's to pay; the
+ *  server answers 404 for one. */
+const NOT_PAYABLE = ['draft', 'cancelled', 'rejected', 'pending_clearance']
+
 function AggregateNote() {
   const { t } = usePreferences()
   return (
@@ -89,9 +96,9 @@ function PaymentMethodsGap() {
 }
 
 /** One invoice as the customer reads it: ID, status, the VAT 15 % line on its
- *  own row, the total, and what is paid and still owed. No pay button: no
- *  payment gateway is connected for a customer session, and a control over a
- *  capability the system does not have is the failure the note above names. */
+ *  own row, the total, what is paid and still owed, and — while something is
+ *  owed on an issued invoice — the pay action, which shows only what the server
+ *  says it offers. */
 function InvoiceCard({ invoice }: { invoice: Invoice }) {
   const { t } = usePreferences()
   const money = invoiceMoney(invoice)
@@ -102,7 +109,7 @@ function InvoiceCard({ invoice }: { invoice: Invoice }) {
           <MonoId id={invoice.id} />
           <p className="m-0 mt-0.5 truncate text-sm text-body">{derived(invoice.svc)}</p>
         </div>
-        <InvoiceStatusBadge value={invoice.status} />
+        <InvoiceStatusBadge value={invoice.status} late={invoiceIsLate(invoice)} />
       </div>
       {money.fromServer ? (
         <div className="flex flex-col gap-1.5 border-t border-border pt-3">
@@ -138,11 +145,22 @@ function InvoiceCard({ invoice }: { invoice: Invoice }) {
       <p className="m-0 text-xs text-muted">
         {t('Due')}: {t(derived(invoice.due))}
       </p>
+      {invoice._id && money.fromServer && money.balanceHalalas > 0 && !NOT_PAYABLE.includes(invoice.status) ? (
+        <CardPayButton invoiceId={invoice._id} />
+      ) : null}
     </Card>
   )
 }
 
 export function CustomerAppPayments() {
+  return (
+    <CustomerOwnPortal>
+      <CustomerAppPaymentsRecords />
+    </CustomerOwnPortal>
+  )
+}
+
+function CustomerAppPaymentsRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')

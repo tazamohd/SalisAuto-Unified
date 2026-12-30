@@ -80,6 +80,74 @@ export function checkPurchaseOrderSendable(status: string): RuleFailure | null {
   }
 }
 
+/** The expected delivery date cannot fall before the order date.
+ *
+ *  An order cannot be expected to arrive before it was placed. The order
+ *  date is the server's own — it stamps `orderedAt` — so the check is the
+ *  server's; the form reuses this rule for its inline message rather than
+ *  deciding a second time.
+ *
+ *  Both dates are `YYYY-MM-DD`, the shape the API carries, and ISO dates
+ *  order as strings — so this compares days, not instants. An order with no
+ *  date yet is not checked: there is no order date to be before. */
+export function checkPurchaseOrderExpectedDate(args: {
+  /** The expected delivery date, or null when none was set. */
+  expectedDate: string | null | undefined
+  /** The order date — the day the order was raised or placed — or null. */
+  orderedOn: string | null | undefined
+}): RuleFailure | null {
+  const expected = args.expectedDate?.trim() ?? ''
+  const ordered = args.orderedOn?.trim() ?? ''
+  if (!expected || !ordered) return null
+  if (expected >= ordered) return null
+  return {
+    code: 'rule_violated',
+    field: 'expectedDate',
+    /* One sentence, with no dates in it: the screen that shows it names the
+     * field it sits under, and a message carrying a date would be a
+     * different key in the dictionary every day. */
+    message: 'The expected delivery date is before the order date.',
+  }
+}
+
+/** The same rule at the send step, said for the person sending.
+ *
+ *  An order raised as a draft is placed with the supplier when it is sent, so
+ *  its order date becomes the day it is sent. An expected date that has passed
+ *  by then is refused, and the person pressing Send did not type either date:
+ *  "before the order date" would not tell them what went wrong. This sentence
+ *  says it in their terms. Like the rule above it carries no dates, so the
+ *  screen can translate it. */
+export function checkPurchaseOrderSendDate(args: {
+  /** The expected delivery date, or null when none was set. */
+  expectedDate: string | null | undefined
+  /** The day the order is placed: the day it was placed, or the day it is sent. */
+  orderedOn: string | null | undefined
+}): RuleFailure | null {
+  const failure = checkPurchaseOrderExpectedDate(args)
+  if (!failure) return null
+  return {
+    ...failure,
+    message: 'The expected delivery date has passed, so this order cannot be sent to the supplier. Choose today or a later date, then send the order.',
+  }
+}
+
+/** What an edit may change, by the order's status.
+ *
+ *  A draft changes freely. An approved order not yet sent may move its
+ *  expected delivery date and nothing else: the send step refuses a date that
+ *  has passed, so without this the order could never be sent, while the
+ *  supplier, the lines and the money stay what was approved. Every later
+ *  status changes nothing. `fields` names what the edit carries. */
+export function checkPurchaseOrderAmendment(status: string, fields: readonly string[]): RuleFailure | null {
+  if (status === 'draft') return null
+  if (status !== 'approved') {
+    return { code: 'rule_violated', message: 'Only a draft purchase order can be edited.' }
+  }
+  if (fields.length === 1 && fields[0] === 'expectedDate') return null
+  return { code: 'rule_violated', message: 'Only the expected date of an approved purchase order can be changed.' }
+}
+
 /** A purchase order may only be approved while it is a draft. */
 export function checkPurchaseOrderApprovable(status: string): RuleFailure | null {
   if (status === 'draft') return null

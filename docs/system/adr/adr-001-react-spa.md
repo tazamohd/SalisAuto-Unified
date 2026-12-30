@@ -79,7 +79,7 @@ All data access flows through TanStack Query hooks defined in `useCollection.ts`
 | `useCollection(key)` | List rows with search/sort/filter |
 | `usePagedCollection` | List with pagination envelope     |
 | `useEntity(key, id)` | Single record by ULID or code     |
-| `useCreate(key)`     | Optimistic create with rollback   |
+| `useCreate(key)`     | Create, listed once the server answers |
 | `useUpdate(key)`     | Optimistic update + version check |
 | `useDelete(key)`     | Optimistic delete with rollback   |
 | `useBulk(key)`       | Bulk update/delete                |
@@ -156,3 +156,4 @@ Remix was briefly considered as a React-based framework with nested routing and 
 ## Amendments
 
 - 2026-09-21 — hosting targets updated to what the repository deploys: Vercel (`vercel.json`) in production with a GitHub Pages mirror (`.github/workflows/deploy-pages.yml`); Netlify retired and `netlify.toml` removed. The decision itself is unchanged.
+- 2026-12-24 — the GitHub Pages mirror and its workflow were retired; Vercel is the only frontend host. The decision itself is unchanged.

@@ -12,7 +12,7 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-12-26
 
 ## Purpose and scope
 
@@ -46,9 +46,9 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/heatmap` | execreports:v | explicit | — | 2 |
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
+| GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 4 |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 2 |
 | GET | `/api/v1/bi/reports/revenue-by-service` | execreports:v | explicit | — | 1 |
 
@@ -91,7 +91,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/bi-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

@@ -39,7 +39,7 @@ export interface ImpersonationActor {
   userId: string
   orgId: string
   role: RoleId
-  /** Snapshotted onto the row — see the column's own note in `schema.ts`. */
+  /** Snapshotted onto the row — see the column's own note in `db/schema/auth.ts`. */
   email: string
   name: string
 }

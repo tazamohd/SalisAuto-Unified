@@ -55,10 +55,11 @@ describe('the vehicle screen’s odometer history', () => {
     renderWithProviders(<VehicleDetail />, { role: 'owner', route: `/vehicle-detail?id=${vehicle._id}` })
 
     expect(await screen.findByText('Odometer History')).toBeInTheDocument()
+    /* The heading is up while the readings are still loading, so wait for one. */
+    expect(await screen.findByText('49,000 km')).toBeInTheDocument()
     /* Both readings, each with where it was taken. The car’s own odometer
      * figure is in the stat strip too, so the first reading appears twice. */
     expect(screen.getAllByText('50,000 km').length).toBeGreaterThan(0)
-    expect(screen.getByText('49,000 km')).toBeInTheDocument()
     expect(screen.getByText(/Check-in/)).toBeInTheDocument()
     expect(screen.getByText(/Delivery/)).toBeInTheDocument()
     /* The overridden one says so, in orange, and carries the reason. */

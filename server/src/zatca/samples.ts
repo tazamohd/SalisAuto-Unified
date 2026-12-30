@@ -39,14 +39,22 @@ export function complianceSamples(seller: ZatcaSeller, invoiceType: string, sign
   let pih = INITIAL_PIH
   let icv = 0
   for (const profile of profiles) {
+    /* The invoice of THIS profile — the first document in it — is what the
+     * credit note and the debit note correct (BG-3), so its code is held and
+     * referenced. It cannot be a constant: the samples share one chain, so
+     * the second profile's invoice is not "-0001", and a note that named a
+     * document the chain does not contain is refused by the authority. */
+    let invoiceCode = ''
     for (const kind of ['invoice', 'credit', 'debit'] as const) {
       icv += 1
       const uuid = randomUUID()
       const prefix = kind === 'invoice' ? 'SME' : kind === 'credit' ? 'SMC' : 'SMD'
+      const code = `${prefix}-${profile === 'standard' ? 'S' : 'B'}-${String(icv).padStart(4, '0')}`
+      if (kind === 'invoice') invoiceCode = code
       const doc: ZatcaDocument = {
         kind,
         profile,
-        code: `${prefix}-${profile === 'standard' ? 'S' : 'B'}-${String(icv).padStart(4, '0')}`,
+        code,
         uuid,
         issuedAt: new Date(),
         icv,
@@ -58,7 +66,7 @@ export function complianceSamples(seller: ZatcaSeller, invoiceType: string, sign
         ...(kind === 'invoice'
           ? {}
           : {
-              billingReference: { code: `SME-${profile === 'standard' ? 'S' : 'B'}-0001`, issuedAt: null },
+              billingReference: { code: invoiceCode, issuedAt: null },
               reason: kind === 'credit' ? 'Returned goods (compliance sample)' : 'Additional charge (compliance sample)',
             }),
       }

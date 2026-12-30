@@ -7,10 +7,9 @@ import { renderWithProviders } from '../helpers/render'
 /** The approval inbox operates on the one approvable document with a real server
  *  action — estimates. These pin the properties that keep it honest:
  *
- *  - the queue is only the estimates **waiting on a decision**, which are the
- *    *sent* ones (SAL-11): a draft has never been put in front of the
- *    customer, so it is not work awaiting a signature — and the server's own
- *    queue has read it this way since it was written;
+ *  - the queue is only the estimates **waiting on a decision**: drafts and
+ *    sent ones, the states staff may decide (SAL-D2), as the server's queue
+ *    selects them; a decided estimate is not listed;
  *  - the approve button is gated by authority + ceiling, so a role without
  *    `estimates:a` gets a disabled control, never a button that would 403;
  *  - the fixture build cannot approve, and the screen says so instead of
@@ -18,12 +17,12 @@ import { renderWithProviders } from '../helpers/render'
  *  - the segregation-of-duties control is stated as server-side, not faked as a
  *    per-row flag the client cannot compute. */
 describe('ApprovalInbox', () => {
-  it('lists the estimates awaiting a decision and drops the draft and the approved one', async () => {
+  it('lists the draft and the sent estimate, and drops the approved one', async () => {
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    // EST-0230 (sent) is awaiting; EST-0231 is a draft and EST-0229 is
-    // approved — neither is work waiting on a signature.
+    // EST-0230 is sent and EST-0231 is a draft: staff may decide either
+    // (SAL-D2). EST-0229 is approved, which is final.
     expect(await screen.findByText('EST-0230')).toBeInTheDocument()
-    expect(screen.queryByText('EST-0231')).toBeNull()
+    expect(screen.getByText('EST-0231')).toBeInTheDocument()
     expect(screen.queryByText('EST-0229')).toBeNull()
   })
 
@@ -60,12 +59,25 @@ describe('ApprovalInbox', () => {
     expect(await screen.findByText('Segregation of duties')).toBeInTheDocument()
   })
 
-  it('renders the queue as cards on a phone with the same stats', async () => {
+  it('counts what is waiting beside the heading, and says why each row needs approval', async () => {
     renderWithProviders(<ApprovalInbox />, { role: 'owner' })
-    const heading = await screen.findByRole('heading', { level: 1, name: 'Approvals' })
-    expect(heading).toBeInTheDocument()
-    // Stats strip is always present. The header now stands while the queue
-    // loads, so the stats are awaited rather than read with the heading.
-    expect(await within(document.body).findByText('Awaiting me')).toBeInTheDocument()
+    await screen.findByText('EST-0230')
+    const heading = screen.getByRole('heading', { level: 2, name: /Waiting on you/ })
+    const rows = screen.getAllByRole('listitem').filter((li) => /EST-/.test(li.textContent ?? ''))
+    expect(within(heading).getByText(String(rows.length))).toBeInTheDocument()
+    expect(screen.getAllByText(/Every estimate needs approval/)).toHaveLength(rows.length)
+  })
+
+  it('filters by the board\'s groups', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ApprovalInbox />, { role: 'owner' })
+    await screen.findByText('EST-0230')
+    await user.click(screen.getByRole('radio', { name: 'Operational requests' }))
+    expect(screen.queryByText('EST-0230')).toBeNull()
+    expect(screen.getByText('Nothing matches the current filters.')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Financial requests' }))
+    expect(screen.getByText('EST-0230')).toBeInTheDocument()
+    // An owner has no ceiling, so nothing can be above it.
+    expect(screen.queryByRole('radio', { name: 'Above my limit' })).toBeNull()
   })
 })

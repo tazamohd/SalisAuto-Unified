@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createEstimateOtpApi, RepositoryError } from '@/data/repository'
+import { createEstimateOtpApi, createPublicEstimateApi, RepositoryError } from '@/data/repository'
 
 /** The estimate-OTP transport (S2-T10): exactly what goes on the wire, and how
  *  each server answer comes back.
@@ -106,12 +106,14 @@ describe('estimate OTP — sign (DF-007 step 3)', () => {
         200,
       )
     await expect(
-      api.sign('EST 1', { challengeId: 'c1', signatureShape: 'typed', fullName: 'Ahmed', consent: true }),
+      api.sign('EST 1', { challengeId: 'c1', version: 3, totalHalalas: 50_000, signatureShape: 'typed', fullName: 'Ahmed', consent: true }),
     ).resolves.toMatchObject({ signed: true, evidenceId: 'ev1' })
     expect(calls[0]!.url).toBe('https://api.test/estimates/EST%201/customer-sign')
     expect(calls[0]!.init.method).toBe('POST')
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({
       challengeId: 'c1',
+      version: 3,
+      totalHalalas: 50_000,
       signatureShape: 'typed',
       fullName: 'Ahmed',
       consent: true,
@@ -122,7 +124,7 @@ describe('estimate OTP — sign (DF-007 step 3)', () => {
     respond = () =>
       json({ error: { code: 'bad_request', message: 'Confirm a fresh code, then approve.', field: 'challengeId' } }, 400)
     const failure = await api
-      .sign('EST-1', { challengeId: 'c1', signatureShape: 'drawn', signatureSvgPath: 'M1 1 L2 2' })
+      .sign('EST-1', { challengeId: 'c1', version: 3, totalHalalas: 50_000, signatureShape: 'drawn', signatureSvgPath: 'M1 1 L2 2' })
       .catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as RepositoryError).status).toBe(400)
@@ -131,9 +133,26 @@ describe('estimate OTP — sign (DF-007 step 3)', () => {
   it('rejects a replayed challenge as the 409 conflict it is', async () => {
     respond = () => json({ error: { code: 'conflict', message: 'This code has already been used to sign this estimate.' } }, 409)
     const failure = await api
-      .sign('EST-1', { challengeId: 'c1', signatureShape: 'typed', fullName: 'Ahmed', consent: true })
+      .sign('EST-1', { challengeId: 'c1', version: 3, totalHalalas: 50_000, signatureShape: 'typed', fullName: 'Ahmed', consent: true })
       .catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as RepositoryError).code).toBe('conflict')
+  })
+})
+
+describe('the public approval link — verify', () => {
+  const link = createPublicEstimateApi('https://api.test')
+
+  it.each([
+    [401, { verified: false, reason: 'wrong_code', attemptsLeft: 2 }],
+    [410, { verified: false, reason: 'expired' }],
+  ])('resolves a %i verdict instead of throwing', async (status, verdict) => {
+    respond = () => json(verdict, status)
+    await expect(link.verifyOtp('tok', 'c1', '000000')).resolves.toEqual(verdict)
+  })
+
+  it('still rejects a 410 that says the link itself is spent', async () => {
+    respond = () => json({ error: { code: 'link_used', message: 'x' } }, 410)
+    await expect(link.verifyOtp('tok', 'c1', '000000')).rejects.toMatchObject({ code: 'link_used', status: 410 })
   })
 })

@@ -4,6 +4,7 @@ import { Loading, ErrorState } from '@/components/ui/States'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { RepositoryError } from '@/data/repository'
 import { fetchEstimateLines, type EstimateLineRow } from '@/screens/workshop/api'
+import { UnquotedPartsNotice } from '@/screens/workshop/issued-parts'
 import type { JobRow } from '@/screens/workshop/stages'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas } from './money'
@@ -28,11 +29,21 @@ export interface JobPrefill {
   customerId: string | null
   customerName: string
   estimateCode: string | null
+  /** The estimate the lines came from, recorded on the invoice; null when the
+   *  card has none approved. */
+  estimateId: string | null
   lines: DraftLine[]
   /** The approved estimate's discount as the SAR text the form's discount
    *  field holds, or '' when it carried none — so the invoice bills what the
    *  customer approved, not the undiscounted line total. */
   discount: string
+}
+
+/** What a draft raised from a job card is linked to: the card, and the estimate
+ *  whose lines it copied. */
+export function jobLink(prefill?: JobPrefill): { jobCardId?: string; estimateId?: string } {
+  if (!prefill?.jobCardId) return {}
+  return { jobCardId: prefill.jobCardId, ...(prefill.estimateId ? { estimateId: prefill.estimateId } : {}) }
 }
 
 /** One approved estimate line as the editor holds it. Estimate lines are
@@ -109,8 +120,14 @@ export function InvoiceFromJob({ jobRef }: { jobRef: string }) {
     customerId: row.customerId ?? null,
     customerName: row.cust ?? '',
     estimateCode: (approved?.id ?? approved?._id) ?? null,
+    estimateId: approved?._id ?? null,
     lines: (lines.data?.rows ?? []).map(draftFromEstimateLine),
     discount: discountText(approved?.discountHalalas),
   }
-  return <InvoiceCreateForm prefill={prefill} />
+  return (
+    <>
+      <UnquotedPartsNotice jobRef={jobId ?? jobRef} />
+      <InvoiceCreateForm prefill={prefill} />
+    </>
+  )
 }

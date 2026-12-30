@@ -2,13 +2,13 @@
      Generator: tools/docs/generators/data.mjs
      Regenerate: node tools/docs/generate.mjs
      Derived from:
-       - server/src/db/schema.ts
+       - server/src/db/schema/
        - server/drizzle/*.sql
 -->
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-23 · 5 tables
 
 ### CUSTOMER
 
@@ -43,6 +43,8 @@ erDiagram
     timestamptz last_visit_at
     varchar last_visit_label
     text notes
+    varchar phone_key
+    varchar duplicate_of_id FK
   }
   vehicles {
     varchar id PK
@@ -84,9 +86,7 @@ erDiagram
     varchar customer_name
     varchar source
   }
-  fleets ||--o{ customers : "org_id"
   fleets |o--o{ customers : "fleet_id"
-  customers ||--o{ vehicles : "org_id"
   customers |o--o{ vehicles : "customer_id"
   customers |o--o{ customer_feedback : "customer_id"
 ```

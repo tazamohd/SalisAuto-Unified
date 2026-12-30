@@ -22,6 +22,7 @@ import { customers, users } from '../src/db/schema'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { startHarness, SEED, type Harness } from './harness'
+import { testPlate } from './plates'
 
 let harness: Harness
 let app: FastifyInstance
@@ -66,7 +67,7 @@ describe('a job card carries the vehicle in parts and the check-in odometer', ()
     const bearer = await harness.token('advisor')
     const created = await call('POST', '/jobs', bearer, {
       customerName: 'Parts Test',
-      vehicleLabel: 'Toyota Camry 2.5 GLE 2022',
+      vehiclePlate: testPlate(), vehicleLabel: 'Toyota Camry 2.5 GLE 2022',
       vehicleBrand: 'Toyota',
       vehicleSeries: 'Camry',
       vehicleModel: '2.5 GLE',
@@ -89,6 +90,7 @@ describe('a job card carries the vehicle in parts and the check-in odometer', ()
     const bearer = await harness.token('advisor')
     const created = await call('POST', '/jobs', bearer, {
       customerName: 'Parts Only',
+      vehiclePlate: testPlate(),
       vehicleBrand: 'Nissan',
       vehicleSeries: 'Patrol',
       vehicleYear: 2021,
@@ -111,6 +113,7 @@ describe('a job card carries the vehicle in parts and the check-in odometer', ()
     const bearer = await harness.token('advisor')
     const base = {
       customerName: 'Bounds',
+      vehiclePlate: testPlate(),
       vehicleLabel: 'Kia Sportage',
       vehicleBrand: 'Kia',
       service: 'inspection',
@@ -128,7 +131,7 @@ describe('a job card carries the vehicle in parts and the check-in odometer', ()
     const bearer = await harness.token('advisor')
     const created = await call('POST', '/jobs', bearer, {
       customerName: 'Label Only',
-      vehicleLabel: 'Something Old 1999',
+      vehiclePlate: testPlate(), vehicleLabel: 'Something Old 1999',
       service: 'diagnostic',
     })
     expect(created.statusCode, created.payload).toBe(201)

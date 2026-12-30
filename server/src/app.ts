@@ -14,12 +14,16 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { and, eq, isNull } from 'drizzle-orm'
 import { INSPECTION_MEDIA_MAX_BYTES, accountExpired } from '@salis/contract'
 import { ApiError, accountExpired as accountExpiredError, unauthenticated } from './http/errors'
+import { translateDbError } from './platform/http/db-errors'
 import { impersonationSessions, users } from './db/schema'
 import { withTenant } from './db/tenant'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
 import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerJobWorkLineRoutes } from './routes/job-work-lines'
+import { registerJobNoteRoutes } from './routes/job-notes'
+import { registerRepairGuideRoutes } from './routes/repair-guides'
+import { registerTechnicianSkillsRoutes } from './routes/technician-skills'
 import { registerQcResultRoutes } from './routes/qc-results'
 import { registerVehicleHistoryShareRoutes } from './routes/vehicle-history-shares'
 import { registerPublicVehicleHistoryRoutes } from './routes/public-vehicle-history'
@@ -31,6 +35,7 @@ import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
 import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
+import { registerEstimateSigningRoutes } from './routes/estimate-signing'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
@@ -52,6 +57,9 @@ import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
+import { registerReviewRoutes } from './routes/reviews'
+import { registerCampaignRoutes } from './routes/campaigns'
+import { startCampaignScheduler } from './jobs/campaign-sends'
 import { registerPartRequestRoutes } from './routes/part-requests'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
@@ -71,6 +79,8 @@ import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
+/* ── HR: employee cost breakdown (`drizzle/0182`) ── */
+import { registerEmployeeCostRoutes } from './routes/employee-cost'
 import { registerCommissionRoutes } from './routes/commissions'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
@@ -92,11 +102,13 @@ import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
+import { registerJobTotalsRoutes } from './routes/job-totals'
 /* ── end CC-03 ── */
 
 /* CC-02: expected duration advice and the comeback link. */
 import { registerExpectedDurationRoutes } from './routes/expected-duration'
 import { registerTechnicianLeaderboardRoutes } from './routes/technician-leaderboard'
+import { registerTechnicianKpiRoutes } from './routes/technician-kpis'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
 import { registerDeclinedJobsReportRoutes } from './routes/declined-jobs-report'
 import { registerDeliveryRoutes } from './routes/delivery'
@@ -109,6 +121,10 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 // ── BLK-013 wave 2 · pack AD ──
 import { registerVinRoutes } from './routes/vin'
 import { registerTowingRoutes } from './routes/towing'
+import { registerCustomerRegisterRoutes } from './routes/customer-register'
+import { registerCustomerNoteRoutes } from './routes/customer-notes'
+import { registerVehicleRegisterRoutes } from './routes/vehicle-register'
+import { registerVehicleTransferRoutes } from './routes/vehicle-transfer'
 import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 /* ── MM-02: the expiry engine's own routes — a vehicle's papers, the alerts
  *  raised from them, and the tenant's lead times ── */
@@ -150,6 +166,7 @@ import { registerJobTimerRoutes } from './routes/job-timer'
 /* ── end CC-01 ── */
 import { registerAiRoutes } from './routes/ai'
 import { AutomationEngine } from './ai/automation'
+import { triggerFor } from './ai/triggers'
 import { loadAiConfig, type AiConfig } from './ai/config'
 import { anthropicModelClient, type ModelClient } from './ai/model-client'
 import type { AutomationEvent } from '@salis/contract'
@@ -164,7 +181,10 @@ import {
 } from './security/user-access'
 import type { Principal } from './db/tenant'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerRotationRoutes } from './routes/rotation'
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+import { registerCertificationRoutes } from './routes/certifications'
+import { registerTrainingSessionRoutes } from './routes/training-sessions'
 /* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
@@ -178,7 +198,7 @@ import {
   type SecurityAlertSink,
 } from './auth'
 import type { OtpTransport } from './auth'
-import { EMAIL_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import { EMAIL_KEYS, WHATSAPP_KEYS, loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
@@ -187,23 +207,30 @@ import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import {
   createMessageLedger,
   createSmsSender,
+  assertMessagingTransportAllowed,
   messagingTransportFor,
-  twilioClient,
-  unifonicClient,
+  recipientScope,
   type MessagingTransport,
 } from './integrations/messaging'
+import { recipientPolicyFor, smsClientFor, whatsappCodeClientFor } from './integrations/test-recipients'
 import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
 import { emailSecurityAlerts } from './integrations/security-alerts'
 import { liveOtpTransport } from './integrations/otp-delivery'
 import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
-import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
-import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { assertPaymentGatewayAllowed, fixedGateways, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import type { FetchLike } from './integrations/http'
+import { workshopGateways, type CardAccountDeps } from './modules/payments/card-account.service'
+import { registerCardAccountRoutes } from './routes/card-accounts'
+import { credentialSealer } from './integrations/center/service'
+import { captureRawBody, ledgerFor, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
+import { registerCustomerPaymentRoutes } from './routes/customer-payments'
+import { startCardReconcileScheduler } from './jobs/card-payments'
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
-import { pushTransportFor, type PushTransport } from './notify/push'
+import { pushTransportFor, type PushTransport } from './notifications/push'
 import { registerPushRoutes } from './routes/push'
-import { createNotifier } from './notify/events'
+import { createNotifier } from './notifications/events'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──
@@ -217,12 +244,16 @@ import {
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
+import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
+import { startZatcaWarningScheduler } from './jobs/zatca-warnings'
+import { startZatcaDrainScheduler, type ZatcaDrainTiming } from './jobs/zatca-drain'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
 import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerCustomerWorkRoutes } from './routes/customer-work'
+import { registerCustomerBookingRoutes } from './routes/customer-booking'
 import { registerCustomerNotificationPreferenceRoutes } from './routes/customer-notification-preferences'
 /* ── OC-03: PDPL consent register, data-subject requests, erasure ── */
 import { registerPdplRoutes } from './routes/pdpl'
@@ -242,6 +273,7 @@ import { registerAppointmentReminderRoutes } from './routes/appointment-reminder
 import { registerServiceReminderRoutes } from './routes/service-reminders'
 /* ── MM-10: recurring appointments ── */
 import { registerAppointmentSeriesRoutes } from './routes/appointment-series'
+import { registerAppointmentListRoutes } from './routes/appointment-list'
 import { registerMaintenanceScheduleRoutes } from './routes/maintenance-schedules'
 import { registerChatRoutes } from './routes/chat'
 // ── BLK-013 wave 2 · pack AH2 ──
@@ -284,7 +316,7 @@ const PUBLIC_PATHS = new Set([
   /* Provider webhooks. The provider has no access token; each handler
    * authenticates the delivery by its signature over the raw body instead,
    * and refuses before parsing when it does not verify. */
-  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/payments/moyasar/:workshop/:account',
   '/api/v1/webhooks/messaging/unifonic',
 ])
 
@@ -320,55 +352,6 @@ function isZodError(error: unknown): error is ZodLike {
     (error as ZodLike).name === 'ZodError' &&
     Array.isArray((error as ZodLike).issues)
   )
-}
-
-/** The driver's own error, dug out from under whatever wrapped it.
- *
- *  drizzle-orm 0.44 began wrapping every driver failure in a
- *  `DrizzleQueryError` whose message is the generated SQL and whose `code` is
- *  undefined; the `PostgresError` carrying the SQLSTATE moved to `.cause`.
- *  Reading `error.code` directly therefore stopped seeing 23505 and 23503, and
- *  a duplicate phone answered 500 instead of 409 — the failure was silent
- *  because both shapes are plain objects and neither TypeScript nor the
- *  driver complains about a property that is simply absent.
- *
- *  The chain is walked rather than the wrapper class imported, so this keeps
- *  working whether or not a given drizzle version wraps, and if a future one
- *  adds another layer. `code` is only trusted in SQLSTATE shape — five
- *  alphanumerics — so an unrelated error carrying, say, `code: 'ENOENT'` is
- *  not mistaken for a constraint violation. The depth bound is there because
- *  a cause chain is attacker-adjacent data and need not be acyclic. */
-interface DriverError {
-  code?: string
-  constraint_name?: string
-  constraint?: string
-}
-
-function driverErrorOf(error: unknown): DriverError | undefined {
-  let current: unknown = error
-  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
-    const code = (current as DriverError).code
-    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError
-    current = (current as { cause?: unknown }).cause
-  }
-  return undefined
-}
-
-/** The colliding column out of a 23505's constraint name (F-018).
- *
- *  Every unique index in the schema is named `<table>_org_<column>_idx`, so
- *  the middle segment is the field the form control is bound to: a duplicate
- *  phone/plate/VIN/SKU can land on its own field instead of at form level.
- *  The postgres driver reports it as `constraint_name`; `constraint` is read
- *  too in case a wrapper renames it. An unrecognised name yields undefined
- *  and the envelope stays field-less rather than guessing. */
-function uniqueViolationField(driver: DriverError): string | undefined {
-  const constraint = driver.constraint_name ?? driver.constraint
-  if (typeof constraint !== 'string') return undefined
-  const match = /^[a-z0-9_]+_org_([a-z0-9_]+)_idx$/.exec(constraint)
-  if (!match?.[1]) return undefined
-  /* Column names are snake_case; row fields are camelCase. */
-  return match[1].replace(/_([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())
 }
 
 /** The shared taxonomy's code for a framework-raised 4xx (F-018). */
@@ -416,9 +399,14 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
-  /** Overrides the payment gateway. Only the test suite passes one; otherwise
-   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  /** When the ZATCA queue worker runs. Only the test suite passes one. */
+  zatcaDrainTiming?: ZatcaDrainTiming
+  /** One gateway for every workshop. Only the test suite passes one; otherwise
+   *  `PAYMENT_GATEWAY` decides (its default refuses with 503) and each workshop
+   *  uses its own account. */
   paymentGateway?: PaymentGateway
+  /** The HTTP client the per-workshop Moyasar gateways use. Tests pass a fake. */
+  paymentFetch?: FetchLike
   /** Overrides the transactional email sender. Only the test suite passes
    *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
   emailSender?: EmailSender
@@ -449,22 +437,6 @@ export interface AppDeps {
   aiConfig?: AiConfig
 }
 
-/** Successful writes that are automation events (AI3), and where the event's
- *  subject id is found: the created row's `id`, or the route's `:id`. */
-const AUTOMATION_TRIGGERS: readonly {
-  method: string
-  url: string
-  event: AutomationEvent
-  subject: 'body' | 'param'
-}[] = [
-  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
-  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
-  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
-  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
-]
-
 /** How soon after boot the outbox recovery runs once, and how often after
  *  that. Short enough that a restart recovers promptly; long enough that the
  *  tick is not the database's busiest client. */
@@ -480,6 +452,14 @@ declare module 'fastify' {
     /** The automation engine, so a test or a graceful shutdown can `drain()`
      *  the evaluations queued after responses. */
     automation: AutomationEngine
+  }
+  interface FastifyRequest {
+    /** Set by a triggering handler that wrote its own outbox row inside its
+     *  own transaction (AI3 atomicity), so `onSend` queues that event's
+     *  evaluation instead of inserting a second row in a later transaction.
+     *  Absent means the handler has not been threaded through, and `onSend`
+     *  falls back to `emit`. */
+    automationEvent?: { eventId: string; event: AutomationEvent; subjectId: string }
   }
 }
 
@@ -570,30 +550,43 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
    * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
+  assertMessagingTransportAllowed(integrationConfig, deps.env.APP_ENV)
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
-   * credentials are missing, never a simulated send. */
-  const unifonic = integrationConfig.messagingConfigured
-    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
-      ? twilioClient(integrationConfig)
-      : unifonicClient(integrationConfig)
-    : null
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
+   * Twilio or Msegat (SMS only), or the SMSGate test gateway (SMS only). All are
+   * live-only and refuse with 503 when their credentials are missing, never a
+   * simulated send. Outside production it reaches approved test numbers only. */
+  const recipientPolicy = recipientPolicyFor(integrationConfig, deps.env.APP_ENV)
+  const unifonic = smsClientFor(integrationConfig, recipientPolicy)
+  if (unifonic) {
+    app.log.info(
+      { appEnv: deps.env.APP_ENV, transport: integrationConfig.MESSAGING_TRANSPORT },
+      `live messaging provider connected; ${recipientScope(unifonic.testRecipients)}`,
+    )
+  }
+  /* WhatsApp one-time codes have their own selector, so Twilio can carry them
+   * while another provider carries SMS (`WHATSAPP_CODES_TRANSPORT`). Held to
+   * the same recipient policy. */
+  const whatsappCodes = whatsappCodeClientFor(integrationConfig, recipientPolicy)
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+  const campaignSender = {
+    transport: messagingTransport,
+    whatsapp: integrationConfig.whatsappConfigured,
+    whatsappRequires: integrationConfig.missing.whatsapp.length ? integrationConfig.missing.whatsapp : WHATSAPP_KEYS,
+  }
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
-  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
    * Unifonic, email codes and recovery links by SMTP — each only when its own
    * provider is configured. */
   const liveTransport = liveOtpTransport({
-    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger, whatsappCodes) : null,
     email: emailSender,
     integration: integrationConfig,
     auth: loadAuthConfig(),
@@ -612,6 +605,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     alerts: securityAlerts,
   })
   app.decorate('auth', auth)
+
+  /* Card payment: `PAYMENT_GATEWAY` is the switch; each workshop's accounts are
+   * its own, and the invoice's branch picks one. */
+  const cardAccounts: CardAccountDeps = {
+    db: deps.db,
+    config: integrationConfig,
+    appEnv: deps.env.APP_ENV,
+    sealer: credentialSealer(auth.config.AUTH_ENCRYPTION_KEY, auth.config.encryptionConfigured),
+    fetchImpl: deps.paymentFetch,
+  }
+  const paymentGateways = deps.paymentGateway ? fixedGateways(deps.paymentGateway) : workshopGateways(cardAccounts)
+  assertPaymentGatewayAllowed(paymentGateways, deps.env.APP_ENV)
   const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
   const notifier = createNotifier({ db: deps.db, push: pushTransport }, app.log)
   /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
@@ -786,7 +791,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
-    if (PUBLIC_PATHS.has(path)) return
+    /* The route pattern too, for the one public path with a parameter. */
+    if (PUBLIC_PATHS.has(path) || PUBLIC_PATHS.has(request.routeOptions.url ?? '')) return
     if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
     if (isPublicAuthPath(path, API_PREFIX)) {
       /* Public, but a signed-in caller is still recognised: enrolling a second
@@ -853,7 +859,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they die on a closed connection. Since 0176 the event itself is
+   * or they die on a closed connection. Since 0178 the event itself is
    * already durable — the outbox row is committed before the response — so
    * this drain is about latency, not loss: whatever it cannot finish, the
    * recovery tick picks up once its lease expires. Recovery is deliberately
@@ -864,33 +870,57 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
-    /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. The outbox row itself is awaited here,
-     * before the response leaves: a client told "created" implies a durable
-     * record of what automation was due, so a crash after the response can
-     * only postpone the evaluation, never lose the event. The evaluation
-     * stays fire-and-forget — a slow rule must not hold the response — and
-     * only the insert can fail the response, which is the honest outcome
-     * where the old behaviour was a silent loss. */
+    /* AI3: a successful write that is an automation event has its evaluation
+     * queued after this response.
+     *
+     * The outbox row itself is written by the handler, inside the same
+     * transaction as the write it describes, and arrives here on
+     * `request.automationEvent`. That is what makes the two atomic: a
+     * database failure between them rolls back both, so the client is never
+     * told 500 for a write that in fact landed. All this hook does for such
+     * a request is queue the evaluation, which stays fire-and-forget — a slow
+     * rule must not hold the response.
+     *
+     * A trigger that matched the route without leaving an event behind is a
+     * handler that has not been threaded through. Rather than lose the event,
+     * it falls back to `emit`, which records in a transaction of its own:
+     * durable, but not atomic with the write, and logged so the gap is
+     * visible rather than silent. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
-      const trigger = AUTOMATION_TRIGGERS.find(
-        (t) => t.method === request.method && t.url === request.routeOptions.url,
-      )
-      if (trigger) {
-        let subjectId: string | undefined
-        if (trigger.subject === 'param') {
-          subjectId = (request.params as { id?: string } | undefined)?.id
-        } else if (typeof payload === 'string') {
-          try {
-            /* Presented rows carry the ULID as `_id`; `id` is often the
-             * human code (`EST-0001`). */
-            const body = JSON.parse(payload) as { _id?: string; id?: string }
-            subjectId = body._id ?? body.id
-          } catch {
-            subjectId = undefined
+      const recorded = request.automationEvent
+      if (recorded) {
+        automation.queue(request.principal, recorded.event, recorded.subjectId, recorded.eventId)
+      } else {
+        const trigger = triggerFor(request.method, request.routeOptions.url)
+        if (trigger && (trigger.status ?? reply.statusCode) === reply.statusCode) {
+          let subjectId: string | undefined
+          if (trigger.subject === 'param') {
+            subjectId = (request.params as { id?: string } | undefined)?.id
+          } else if (typeof payload === 'string') {
+            try {
+              /* Presented rows carry the ULID as `_id`; `id` is often the
+               * human code (`EST-0001`). */
+              const body = JSON.parse(payload) as { _id?: string; id?: string }
+              subjectId = body._id ?? body.id
+            } catch {
+              subjectId = undefined
+            }
+          }
+          if (subjectId) {
+            /* A portal caller (`self`, `external`) always arrives here: the
+             * outbox's restrictive policies refuse its context, so its row
+             * cannot join its own transaction and this is the designed path,
+             * not a gap. Only a staff write reaching here means a handler has
+             * not been threaded through, and that is what is worth a warning. */
+            if (request.principal.scope !== 'self' && request.principal.scope !== 'external') {
+              request.log.warn(
+                { event: trigger.event, url: trigger.url },
+                'automation outbox: handler did not record in its own transaction; falling back to a separate one',
+              )
+            }
+            await automation.emit(request.principal, trigger.event, subjectId)
           }
         }
-        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -937,108 +967,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
     }
 
-    const driver = driverErrorOf(error)
-    const driverCode = driver?.code
-    if (driver && driverCode === '23505') {
-      /* F-018: the constraint name carries which column collided —
-       * `customers_org_phone_idx` means the phone. Without the field, a
-       * duplicate phone/plate/VIN lands at form level instead of on the
-       * control that caused it. */
-      const field = uniqueViolationField(driver)
-      reply.code(409)
-      return reply.send({
-        error: {
-          code: 'conflict',
-          message: field ? `That ${field} is already in use.` : 'That value is already in use.',
-          ...(field ? { field } : {}),
-          requestId: request.id,
-        },
-      })
+    /* Postgres constraint and privilege errors: 409, 422 or 403 (see
+     * platform/http/db-errors.ts). Anything else falls through. */
+    const dbReply = translateDbError(error)
+    if (dbReply) {
+      reply.code(dbReply.status)
+      return reply.send({ error: { ...dbReply.error, requestId: request.id } })
     }
-    if (driverCode === '23503') {
-      reply.code(422)
-      return reply.send({
-        error: {
-          code: 'rule_violated',
-          message: 'That reference does not exist.',
-          requestId: request.id,
-        },
-      })
-    }
-    /* 42501 insufficient_privilege — what PostgreSQL raises when a row-level
-     * security policy refuses the row. Every tenant table here is under RLS, so
-     * this is the database answering "not yours" to a write the caller was never
-     * entitled to make: a `self`-scoped login writing to a staff table, for
-     * instance. It is a refusal of the request, not a fault in the server, and it
-     * used to fall through to the 500 branch — which told the client the server
-     * had broken and logged a stack trace for a request that was correctly
-     * denied. The policy name is not forwarded: it names a table and a policy,
-     * which is the schema's business rather than the caller's. */
-    if (driverCode === '42501') {
-      reply.code(403)
-      return reply.send({
-        error: {
-          code: 'forbidden',
-          message: 'That record is outside what your access may reach.',
-          requestId: request.id,
-        },
-      })
-    }
-    /* ── BLK-013 pack U: staff scheduling & reviews ── */
-    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
-     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
-     * one employee's shifts never overlap, across branches the writer's own
-     * check cannot see. It is a clash with an existing row, so 409 like a
-     * unique violation, not a 500. */
-    if (driverCode === '23P01') {
-      const name = driver?.constraint_name ?? driver?.constraint ?? ''
-      reply.code(409)
-      return reply.send({
-        error: {
-          code: 'conflict',
-          message:
-            name === 'staff_schedules_no_overlap'
-              ? 'That shift overlaps another shift for the same employee.'
-              : 'That conflicts with an existing record.',
-          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
-          requestId: request.id,
-        },
-      })
-    }
-    /* 23514 check_violation, for two named constraints only. Linking an employee to a
-     * login re-copies it onto their open reviews (the
-     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
-     * is the reviewer of one of them, `performance_reviews_no_self_review`
-     * refuses the copy and with it the link. That is a rule the caller can act
-     * on, so 422 — every other CHECK falls through to the 500 it was before. */
-    if (driverCode === '23514') {
-      const name = driver?.constraint_name ?? driver?.constraint ?? ''
-      if (name === 'performance_reviews_no_self_review') {
-        reply.code(422)
-        return reply.send({
-          error: {
-            code: 'rule_violated',
-            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
-            field: 'userId',
-            requestId: request.id,
-          },
-        })
-      }
-      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
-       * old or the new value of the link. Someone else moves it. */
-      if (name === 'employees_no_self_link') {
-        reply.code(422)
-        return reply.send({
-          error: {
-            code: 'rule_violated',
-            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
-            field: 'userId',
-            requestId: request.id,
-          },
-        })
-      }
-    }
-    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -1085,12 +1020,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerHealthRoutes(app, { db: deps.db })
   /* Before the prefixed API registration below: the metrics `onResponse` hook
    * lives on the root instance, and the child context only inherits root hooks
-   * that exist when it is registered. METRICS_TOKEN is read from process.env
-   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
-   * schema eventually. The same boolean feeds the observability posture read
+   * that exist when it is registered. METRICS_TOKEN comes from the validated
+   * environment like every other setting. The same boolean feeds the observability posture read
    * (MVP-26): `enabled` must say what the plugin actually did with the token,
    * not what a second reading of the environment guesses. */
-  const metricsToken = process.env.METRICS_TOKEN
+  const metricsToken = deps.env.METRICS_TOKEN
   registerMetrics(app, { token: metricsToken, production: deps.env.NODE_ENV === 'production' })
   /* MVP-26: the honest posture read. `pagingRequires` mirrors emailStatus's
    * rule — the specific missing keys when EMAIL_TRANSPORT=smtp, the full set
@@ -1148,7 +1082,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerOrgDecisionsRoutes(api, { db: deps.db })
       /* Administration (BLK-013 wave 2, pack AH). */
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
-      registerPortalRoutes(api, { db: deps.db })
+      registerPortalRoutes(api, { db: deps.db, notifier })
+      registerReviewRoutes(api, { db: deps.db })
+      registerCampaignRoutes(api, { db: deps.db, sender: campaignSender })
       registerEstimateRoutes(api, { db: deps.db })
       registerApprovalLinkRoutes(api, {
         db: deps.db,
@@ -1164,9 +1100,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end Brief 4 ── */
       registerWorkshopRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       registerJobWorkLineRoutes(api, { db: deps.db })
+      registerJobNoteRoutes(api, { db: deps.db })
+      registerRepairGuideRoutes(api, { db: deps.db })
       registerQcResultRoutes(api, { db: deps.db })
       /* CC-03: accept, reject or ask for a change on an assigned job. */
       registerJobAssignmentRoutes(api, { db: deps.db, notifier })
+      /* FIX-009: each job card's total, for the list, by the caller's grants. */
+      registerJobTotalsRoutes(api, { db: deps.db })
 
       /* ── CC-02: expected duration and the comeback link ── */
       registerExpectedDurationRoutes(api, { db: deps.db })
@@ -1186,6 +1126,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
+      registerTechnicianKpiRoutes(api, { db: deps.db })
+      registerTechnicianSkillsRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
       registerObdRoutes(api, {
         db: deps.db,
@@ -1194,14 +1136,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         push: pushTransport,
         config: integrationConfig,
         extraStatuses: () => [
-          paymentsStatus(integrationConfig, paymentGateway),
+          paymentsStatus(integrationConfig, paymentGateways),
           emailStatus(integrationConfig, emailSender),
           storageStatus(integrationConfig, mediaStore),
           partsCatalogStatus(partsCatalog),
           vinServiceStatus(integrationConfig, vinService),
         ],
       })
-      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      registerPaymentRoutes(api, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
       // ── Workshop Flow · finance ──
       registerDailyCloseRoutes(api, { db: deps.db })
       const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
@@ -1211,10 +1153,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
        * else. */
       await api.register(async (hooks) => {
         captureRawBody(hooks)
-        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerPaymentWebhooks(hooks, { db: deps.db, gateways: paymentGateways, currency: integrationConfig.PAYMENT_CURRENCY })
         registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      /* Passkey, PIN and staff-on-behalf signatures — beside the OTP, never
+       * instead of it (owner request 2026-12-05). */
+      registerEstimateSigningRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
       registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
@@ -1231,6 +1176,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerRepairCaseRoutes(api, { db: deps.db, mediaStore })
       /* ── end repair authorization ── */
       registerPayrollRoutes(api, { db: deps.db })
+      registerEmployeeCostRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
       registerEquipmentWarrantyRoutes(api, { db: deps.db })
@@ -1264,6 +1210,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         config: integrationConfig,
       })
       registerCustomerWorkRoutes(api, { db: deps.db })
+      registerCustomerBookingRoutes(api, { db: deps.db, env: deps.env })
+      registerCustomerPaymentRoutes(api, {
+        db: deps.db,
+        gateways: paymentGateways,
+        currency: integrationConfig.PAYMENT_CURRENCY,
+      })
       registerBackupDrillRoutes(api, { db: deps.db })
       /* MVP-26: process-state read; no db dependency on purpose (see the
        * route header). */
@@ -1289,15 +1241,25 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       /* ── MM-10: recurring appointments ── */
       registerAppointmentSeriesRoutes(api, { db: deps.db })
+      registerAppointmentListRoutes(api, { db: deps.db })
       registerChatRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AD ──
       registerVinRoutes(api, { db: deps.db, vinService })
       registerTowingRoutes(api, { db: deps.db })
+      registerCustomerRegisterRoutes(api, {
+        db: deps.db,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        notifier,
+      })
+      registerCustomerNoteRoutes(api, { db: deps.db })
+      registerVehicleRegisterRoutes(api, { db: deps.db, notifier })
+      registerVehicleTransferRoutes(api, { db: deps.db })
       registerVehicleHealthRoutes(api, { db: deps.db })
       /* ── MM-03: maintenance schedules and service-due reminders ── */
       registerMaintenanceScheduleRoutes(api, { db: deps.db, notifier })
       /* ── MM-02: a vehicle's papers, and the alerts raised from them ── */
-      registerDocumentExpiryRoutes(api, { db: deps.db, notifier })
+      registerDocumentExpiryRoutes(api, { db: deps.db, notifier, messaging: messagingTransport })
       /* ── GV-02: vehicle and driver document verification ── */
       registerDocumentVerificationRoutes(api, { db: deps.db })
       /* ── V5-03: the Integration Center — one status model for every
@@ -1307,9 +1269,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db: deps.db,
         config: integrationConfig,
         authConfig: auth.config,
-        gateway: paymentGateway,
         messaging: messagingTransport,
       })
+      registerCardAccountRoutes(api, cardAccounts)
       /* ── TecDoc parts catalogue: the port's boundary, the lookup log and a
        * part's catalogue references. The workshop's credentials live in the
        * Center (key `tecdoc`); no live adapter ships. */
@@ -1370,6 +1332,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── end CC-01 ── */
       /* ── BLK-013 pack U: staff scheduling & reviews ── */
       registerPerformanceReviewRoutes(api, { db: deps.db })
+      registerRotationRoutes(api, { db: deps.db })
+      registerCertificationRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerTrainingSessionRoutes(api, { db: deps.db })
       /* ── end pack U ── */
       /* ── RBAC matrix (admin) ── */
       registerRbacMatrixRoutes(api, { db: deps.db })
@@ -1377,14 +1345,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       /* ── V5-01: business registration and verification states ── */
-      registerRegistrationRoutes(api, { db: deps.db })
+      registerRegistrationRoutes(api, { db: deps.db, crClaimPolicy: deps.env.CR_CLAIM_POLICY })
       /* ── end V5-01 ── */
-      registerPublicApprovalRoutes(api, { db: deps.db })
+      registerPublicApprovalRoutes(api, { db: deps.db, mediaStore })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })
       /* ── V5-04: data retention ── */
-      registerRetentionRoutes(api, { db: deps.db })
+      registerRetentionRoutes(api, { db: deps.db, mediaStore })
       /* ── OC-03: consent and data-subject erasure ── */
-      registerErasureRequestRoutes(api, { db: deps.db })
+      registerErasureRequestRoutes(api, { db: deps.db, mediaStore })
       /* ── MM-05: per-vehicle cost of ownership ── */
       registerVehicleCostRoutes(api, { db: deps.db })
       /* ── MM-04: fuel log writes and reconciliation ── */
@@ -1413,12 +1381,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   /* Data retention (V5-04). Started unconditionally, unlike the reminder
    *  worker above: that one needs a message transport it may not have, while
-   *  this one only reads and writes this database. It is still inert for a
+   *  this one needs only this database and the media store. It erases nothing for a
    *  tenant that has set no policy — discovery visits only tenants with a
    *  policy row, and a policy acts only once it carries a period, is enabled
    *  and has counsel's confirmation recorded. The handle is closed on
    *  shutdown so a graceful exit does not leave a worker anonymising rows. */
-  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log })
+  const retention: RetentionScheduler = startRetentionScheduler({ db: deps.db, log: app.log, mediaStore })
   app.addHook('onClose', async () => {
     retention.stop()
   })
@@ -1435,7 +1403,56 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     expiry.stop()
   })
 
-  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+  /* Stuck-job escalation (MVP fix list item 8). Started unconditionally like
+   * the expiry sweep: it only reads and writes this database and files inbox
+   * rows. Every five minutes, under its lease, it marks each job card that has
+   * stayed at one stage past the garage's threshold and tells managers once
+   * per stay (`jobs/stuck-jobs.ts`). */
+  const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    stuckJobs.stop()
+  })
+
+  /* Campaigns whose time has come (BOARD-030). Started unconditionally: a
+   * campaign due while messaging is not configured is marked as not sent, and
+   * says why, instead of waiting without a word. */
+  const campaignSends = startCampaignScheduler({ db: deps.db, log: app.log, sender: campaignSender })
+  app.addHook('onClose', async () => {
+    campaignSends.stop()
+  })
+
+  /* ZATCA documents a restart left unsent (`jobs/zatca-drain.ts`). Started
+   * only when ZATCA is configured; null otherwise. The service is closed
+   * first, so a pass in flight ends after the submission it is on. */
+  const zatcaDrain = startZatcaDrainScheduler({ db: deps.db, zatca, log: app.log }, deps.zatcaDrainTiming)
+  app.addHook('onClose', async () => {
+    zatca.close()
+    await zatcaDrain?.stop()
+  })
+
+  /* ZATCA time-limit and certificate warnings (`jobs/zatca-warnings.ts`).
+   * Started whenever the mode is on, even with a setting missing: that is when
+   * nothing is sending the documents that wait. */
+  if (integrationConfig.ZATCA_MODE !== 'off') {
+    const zatcaWarnings = startZatcaWarningScheduler({ db: deps.db, log: app.log, notifier })
+    app.addHook('onClose', async () => zatcaWarnings.stop())
+  }
+
+  /* Card checkouts nobody came back from (`jobs/card-payments.ts`). Not
+   * started without a real gateway to re-read them from. */
+  if (paymentGateways.name !== 'unconfigured' && paymentGateways.name !== 'mock') {
+    const cardReconcile = startCardReconcileScheduler({
+      db: deps.db,
+      gateways: paymentGateways,
+      ledger: ledgerFor(null),
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      cardReconcile.stop()
+    })
+  }
+
+  /* The automation outbox recovery tick (AI3 durability, 0178). Started
    * unconditionally like the retention and expiry workers: it only reads and
    * writes this database. No job lease (`jobs/lease.ts`) because the claim
    * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two
