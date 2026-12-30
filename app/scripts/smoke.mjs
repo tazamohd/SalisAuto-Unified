@@ -1757,7 +1757,36 @@ Object.assign(EXPECTED_TEXT, {
   '/ui/modals/status': 'Status',
   '/ui/table-view': 'TableView',
   '/ui/timeline-view': 'TimelineView',
+  /* The parts, fleet and insurance flows read server records only. With no API
+   * each screen says so, and this build has no API. */
+  '/parts-desk': 'The parts flow needs the server',
+  '/parts-receiving': 'The parts flow needs the server',
+  '/customer-app/parts-approval': 'The parts flow needs the server',
+  '/fleet-check-in': 'The fleet flow needs the server',
+  '/fleet-estimate': 'The fleet flow needs the server',
+  '/fleet-repair-qc': 'The fleet flow needs the server',
+  '/fleet-release': 'The fleet flow needs the server',
+  '/fleet-billing': 'The fleet flow needs the server',
+  '/fleet-manager': 'The fleet flow needs the server',
+  '/fleet-manager/approvals': 'The fleet flow needs the server',
+  '/fleet-manager/statement': 'The fleet flow needs the server',
+  '/insurance-claim': 'The insurance flow needs the server',
+  '/insurance-settlement': 'The insurance flow needs the server',
+  '/insurer-portal/review': 'The insurance flow needs the server',
+  '/customer-app/claim': 'The insurance flow needs the server',
 })
+
+/** Screens only one outside party may open (`SCREEN_ROLES` in
+ *  `src/data/rbac.ts`): the owner is refused, so the walk signs in as that
+ *  party for them, and every check on the route stays the same. */
+const ROUTE_ROLE = {
+  '/customer-app/parts-approval': 'customer',
+  '/customer-app/claim': 'customer',
+  '/fleet-manager': 'fleet_manager',
+  '/fleet-manager/approvals': 'fleet_manager',
+  '/fleet-manager/statement': 'fleet_manager',
+  '/insurer-portal/review': 'insurer_assessor',
+}
 
 /** Routes that deliberately hand off to another screen. Anything else that
  *  redirects is a capability that cannot be reached at its own address. */
@@ -1809,6 +1838,8 @@ const SHELL_CONTRACT = {
     if (page.aside) problems.push('portal shell rendered the operational sidebar')
     return problems
   },
+  /* The insurer's own chrome, built on `PortalShell` (`portalShellFor`). */
+  InsurerShell: (page) => SHELL_CONTRACT.PortalShell(page),
   /* The technician shell resolves by role: a technician gets the portal
    * chrome, everyone else the operational one. The registry walk signs in as
    * the owner (see `openPage`), so a route that declares this shell is judged
@@ -1929,13 +1960,13 @@ const recordExternalFailure = (url, error) => {
   }
   const onPageError = (err) => problems.push(`pageerror: ${err.message}`)
 
-  const openPage = async () => {
+  const openPage = async (role) => {
     const context = await newContext(browser)
     // Every guarded route needs a signed-in role; seed it before the app boots.
     // The owner holds `view` across the permission matrix (every module but
     // `impersonation`), so a redirect here means the route is broken rather
     // than forbidden.
-    await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+    await context.addInitScript((r) => window.localStorage.setItem('salis-role', r), role)
     await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     page.on('console', onConsole)
@@ -1944,15 +1975,18 @@ const recordExternalFailure = (url, error) => {
     return { context, page }
   }
 
-  let { context, page } = await openPage()
+  let role = 'owner'
+  let { context, page } = await openPage(role)
 
   let placeholders = 0
   let checked = 0
 
   for (const [index, entry] of REGISTRY.entries()) {
-    if (index > 0 && index % RECYCLE_EVERY === 0) {
+    const routeRole = ROUTE_ROLE[entry.route] ?? 'owner'
+    if (routeRole !== role || (index > 0 && index % RECYCLE_EVERY === 0)) {
       await context.close()
-      ;({ context, page } = await openPage())
+      role = routeRole
+      ;({ context, page } = await openPage(role))
     }
     problems = []
     currentRoute = entry.route
