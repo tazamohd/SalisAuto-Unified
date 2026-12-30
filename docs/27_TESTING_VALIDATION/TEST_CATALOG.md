@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-29
 
-1494 spec files containing 14229 test cases.
+1494 spec files containing 14234 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1083 | 10456 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1083 | 10461 | Handler behaviour, repository seam, presentation |
 | E2E | 172 | 1010 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 801 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 510 | 6437 |
-| app | 736 | 6199 |
+| server | 510 | 6441 |
+| app | 736 | 6200 |
 | browser | 191 | 1142 |
 
 ## Suites
@@ -355,7 +355,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/call-center-logs.test.tsx` | UNIT_OR_API | 10 | callcenter, frontdesk, manager |
 | `app/tests/component/call-center.test.tsx` | UNIT_OR_API | 14 | callcenter, frontdesk, owner |
 | `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |
-| `app/tests/component/campaigns-board-consent.test.tsx` | UNIT_OR_API | 10 | owner, technician |
+| `app/tests/component/campaigns-board-consent.test.tsx` | UNIT_OR_API | 11 | owner, technician |
 | `app/tests/component/card-payment-return.test.tsx` | FINANCIAL_INTEGRITY | 3 | customer |
 | `app/tests/component/card-payment-setup.test.tsx` | FINANCIAL_INTEGRITY | 9 | — |
 | `app/tests/component/certifications.test.tsx` | UNIT_OR_API | 18 | technician, advisor, hr, accountant |
@@ -1097,7 +1097,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/business-registration.test.ts` | UNIT_OR_API | 42 | owner, superadmin, customer |
 | `server/tests/business-rules-section-12.test.ts` | CONTRACT | 19 | customer, parts |
 | `server/tests/call-logs.test.ts` | UNIT_OR_API | 37 | callcenter, owner, manager, advisor, frontdesk, technician, qc, parts, accountant, hr, procurement, supplier, customer |
-| `server/tests/campaign-sends.test.ts` | UNIT_OR_API | 19 | owner, technician, accountant, customer, manager |
+| `server/tests/campaign-sends.test.ts` | UNIT_OR_API | 23 | owner, technician, accountant, customer, manager |
 | `server/tests/canned-jobs.test.ts` | UNIT_OR_API | 12 | advisor, manager, technician, customer |
 | `server/tests/card-accounts-by-branch.test.ts` | UNIT_OR_API | 16 | owner, accountant, advisor, manager |
 | `server/tests/card-accounts-migration.test.ts` | UNIT_OR_API | 4 | — |

@@ -129,7 +129,7 @@ export const campaignMessages = pgTable(
       .where(sql`${t.campaignId} is not null`),
     perBooking: uniqueIndex('campaign_messages_booking_idx')
       .on(t.orgId, t.appointmentId)
-      .where(sql`${t.appointmentId} is not null`),
+      .where(sql`${t.appointmentId} is not null and ${t.status} <> 'skipped'`),
     byCustomer: index('campaign_messages_customer_idx').on(t.orgId, t.customerId, t.sentAt),
     waiting: index('campaign_messages_waiting_idx')
       .on(t.orgId, t.id)

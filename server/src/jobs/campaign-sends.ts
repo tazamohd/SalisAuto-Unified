@@ -17,11 +17,10 @@ import type { FastifyBaseLogger } from 'fastify'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { findDueOrgs } from '../modules/campaigns/campaigns.repository'
-import { prepareOrg, sendWaiting, settleOrg, type CampaignSender } from '../modules/campaigns/campaigns.service'
+import { prepareOrg, sendNext, settleOrg, type CampaignSender } from '../modules/campaigns/campaigns.service'
 import { withJobLease } from './lease'
 
 export const CAMPAIGN_TICK_MS = 60 * 1000
-const BATCH = 50
 const PER_TICK = 200
 
 export interface CampaignJobDeps {
@@ -60,12 +59,10 @@ export async function runCampaignTick(deps: CampaignJobDeps, now: Date = new Dat
       try {
         await prepareOrg(deps.db, orgId, deps.sender, now)
         const count = { sent: 0, refused: 0, skipped: 0 }
-        for (let taken = 0; taken < PER_TICK; taken += BATCH) {
-          const batch = await sendWaiting(deps.db, orgId, deps.sender, BATCH, now)
-          count.sent += batch.sent
-          count.refused += batch.refused
-          count.skipped += batch.skipped
-          if (batch.sent + batch.refused + batch.skipped === 0) break
+        for (let taken = 0; taken < PER_TICK; taken += 1) {
+          const outcome = await sendNext(deps.db, orgId, deps.sender, now)
+          if (outcome === null) break
+          count[outcome] += 1
         }
         await settleOrg(deps.db, orgId, now)
         total.sent += count.sent

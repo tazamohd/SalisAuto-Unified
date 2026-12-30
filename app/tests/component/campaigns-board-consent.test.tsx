@@ -189,4 +189,25 @@ describe('Campaigns — by themselves, and the list', () => {
     expect(await screen.findByText('Campaign cancelled')).toBeInTheDocument()
     expect(mock.cancel).toHaveBeenLastCalledWith('c9')
   })
+
+  it('sees by itself that a waiting campaign has gone', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const row = {
+        id: 'c9', name: 'A/C offer', channel: 'sms' as const, status: 'scheduled', scheduledAt: new Date(Date.now() + 30_000).toISOString(),
+        sent: 0, waiting: 0, refused: 0, booked: 0, revenueHalalas: 0, unavailable: false, cancellable: true,
+      }
+      const mock = api(overviewOf({ campaigns: [row] }))
+      await open()
+      expect(await screen.findByRole('button', { name: 'Cancel campaign' })).toBeInTheDocument()
+      mock.overview.mockResolvedValue(overviewOf({ campaigns: [{ ...row, status: 'completed', sent: 4, cancellable: false }] }))
+      await vi.advanceTimersByTimeAsync(61_000)
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel campaign' })).not.toBeInTheDocument())
+      const reads = mock.overview.mock.calls.length
+      await vi.advanceTimersByTimeAsync(180_000)
+      expect(mock.overview).toHaveBeenCalledTimes(reads)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

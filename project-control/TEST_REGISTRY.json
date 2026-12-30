@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1494,
-    "cases": 14229,
+    "cases": 14234,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10456,
+      "UNIT_OR_API": 10461,
       "DATA_FIDELITY": 27,
       "CONTRACT": 801
     }
@@ -11889,9 +11889,10 @@
         "a reader who may not write sees no composer",
         "switches an automated campaign, and shows the reminders by who did not come",
         "someone who sees one branch can read the switches but not move them",
-        "cancels a campaign that has not begun, and says why when it is too late"
+        "cancels a campaign that has not begun, and says why when it is too late",
+        "sees by itself that a waiting campaign has gone"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -37866,6 +37867,7 @@
       "describes": [
         "who it is for",
         "sending",
+        "when the job comes next",
         "the campaigns that send themselves",
         "what came of it",
         "what the job may see across workshops"
@@ -37877,6 +37879,8 @@
         "goes to those who agreed, with their name in it, and is then finished",
         "reaches every customer of a long list once, over as many ticks as it takes",
         "leaves out a customer who withdrew after it was scheduled, or while it was going",
+        "reads consent again before each message, not once for the list",
+        "does not write to a customer deleted while it was going",
         "waits for its time, and can be cancelled until then",
         "cannot also be sent by hand",
         "takes a time on the workshop’s clock, and refuses a past or far one, an unknown blank and an audience of nobody",
@@ -37884,14 +37888,16 @@
         "counts one refusal and carries on, and stops the whole campaign when the channel is not there",
         "is refused before it is saved where messaging is not set up",
         "writes to one branch’s customers when the sender sees one branch",
+        "is not put off by a later campaign of someone who cannot see the earlier one",
         "are off until someone who sees every branch turns them on",
         "write to a lapsed customer who agreed, once in 90 days, in the morning only",
         "remind of tomorrow’s booking once, without asking for consent to offers, but not after a refusal",
+        "remind of a booking on its new day when it moved before the reminder went",
         "gives a booking within 14 days to the latest message, with what was invoiced on the visit",
         "counts who agreed among active customers, and who stopped this month",
         "reads the settings and nothing else, and writes nothing"
       ],
-      "caseCount": 19,
+      "caseCount": 23,
       "touches": [
         {
           "method": "GET",

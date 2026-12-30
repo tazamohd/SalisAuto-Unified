@@ -433,12 +433,14 @@ export interface ClaimedMessage {
   scheduledDate: string | null
   startMinute: number | null
   bookingStatus: string | null
+  /** The customer, the booking or the campaign was deleted meanwhile. */
+  removed: boolean
 }
 
-/** Takes the next waiting messages: from here to their result they are
+/** Takes the next waiting message: from here to its result it is
  *  `sending`, and nothing sends a `sending` message again. */
-export async function claimMessages(tx: Tx, orgId: string, limit: number, userId: string): Promise<ClaimedMessage[]> {
-  const taken = await tx
+export async function claimNext(tx: Tx, orgId: string, userId: string): Promise<ClaimedMessage | undefined> {
+  const [taken] = await tx
     .select({
       id: campaignMessages.id,
       campaignId: campaignMessages.campaignId,
@@ -452,6 +454,7 @@ export async function claimMessages(tx: Tx, orgId: string, limit: number, userId
       scheduledDate: appointments.scheduledDate,
       startMinute: appointments.startMinute,
       bookingStatus: appointments.status,
+      removed: sql<boolean>`(${customers.deletedAt} is not null or ${appointments.deletedAt} is not null or ${campaigns.deletedAt} is not null)`,
     })
     .from(campaignMessages)
     .innerJoin(customers, and(eq(customers.orgId, campaignMessages.orgId), eq(customers.id, campaignMessages.customerId)))
@@ -463,24 +466,19 @@ export async function claimMessages(tx: Tx, orgId: string, limit: number, userId
     .where(and(eq(campaignMessages.orgId, orgId), eq(campaignMessages.status, 'waiting')))
     /* A reminder is worth something today only; an offer can wait its turn. */
     .orderBy(sql`(${campaignMessages.automation} is not distinct from 'booking_reminder') desc`, campaignMessages.createdAt, campaignMessages.id)
-    .limit(limit)
+    .limit(1)
     .for('update', { of: campaignMessages, skipLocked: true })
-  if (taken.length > 0) {
-    await tx
-      .update(campaignMessages)
-      .set({ status: 'sending', updatedBy: userId })
-      .where(inArray(campaignMessages.id, taken.map((message) => message.id)))
-  }
-  return taken as ClaimedMessage[]
+  if (!taken) return undefined
+  await tx.update(campaignMessages).set({ status: 'sending', updatedBy: userId }).where(eq(campaignMessages.id, taken.id))
+  return taken as ClaimedMessage
 }
 
-export async function settleMessages(
+export async function settleMessage(
   tx: Tx,
-  ids: readonly string[],
+  id: string,
   values: { status: 'sent' | 'refused' | 'skipped' | 'unknown'; sentAt?: Date; mock?: boolean; updatedBy: string },
 ): Promise<void> {
-  if (ids.length === 0) return
-  await tx.update(campaignMessages).set(values).where(inArray(campaignMessages.id, [...ids]))
+  await tx.update(campaignMessages).set(values).where(eq(campaignMessages.id, id))
 }
 
 /** Messages a stopped job left between handing over and hearing back. */

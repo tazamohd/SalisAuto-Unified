@@ -21,13 +21,13 @@ let kit: Kit
 let app: FastifyInstance
 let owner: string
 const handed: MessagingDispatch[] = []
-let answer: (message: MessagingDispatch) => void = () => {}
+let answer: (message: MessagingDispatch) => void | Promise<void> = () => {}
 
 const recorder: MessagingTransport = {
   name: 'recorder',
   configured: true,
   async dispatch(message) {
-    answer(message)
+    await answer(message)
     handed.push(message)
     return { dispatchedAt: new Date().toISOString(), mock: false, accepted: 1, refused: 0 }
   },
@@ -219,6 +219,35 @@ describe('sending', () => {
     ])
   })
 
+  it('reads consent again before each message, not once for the list', async () => {
+    const make = newMake()
+    const people = [await driver(make), await driver(make), await driver(make)]
+    const { id } = await scheduled(make)
+    /* While the first message is with the provider, everybody withdraws. */
+    answer = async () => {
+      answer = () => {}
+      for (const customerId of people) await consent(customerId, 'sms', 'withdrawn')
+    }
+    await tick()
+    expect(handed).toHaveLength(1)
+    expect((await messagesOf(id)).map((message) => message.status).sort()).toEqual(['sent', 'skipped', 'skipped'])
+    expect(await rowOf(id)).toMatchObject({ status: 'completed', sent: 1, waiting: 0 })
+  })
+
+  it('does not write to a customer deleted while it was going', async () => {
+    const make = newMake()
+    const customerId = await driver(make)
+    const { id } = await scheduled(make)
+    await run(sql`update campaigns set status = 'running' where id = ${id}`)
+    await run(sql`insert into campaign_messages (id, org_id, campaign_id, customer_id, channel)
+                  values (${ulid()}, ${SEED.orgId}, ${id}, ${customerId}, 'sms')`)
+    await run(sql`update customers set deleted_at = now() where id = ${customerId}`)
+    await tick()
+    expect(handed).toHaveLength(0)
+    expect(await messagesOf(id)).toEqual([{ customer_id: customerId, status: 'skipped' }])
+    expect((await rowOf(id)).status).toBe('completed')
+  })
+
   it('waits for its time, and can be cancelled until then', async () => {
     const make = newMake()
     await driver(make)
@@ -326,6 +355,31 @@ describe('sending', () => {
   })
 })
 
+describe('when the job comes next', () => {
+  const next = async () =>
+    (await run<{ at: string | null }>(sql`select next_send_at as at from campaign_settings where org_id = ${SEED.orgId}`))[0]!.at
+
+  it('is not put off by a later campaign of someone who cannot see the earlier one', async () => {
+    await run(sql`update campaigns set status = 'cancelled' where org_id = ${SEED.orgId} and status = 'scheduled'`)
+    const day = (ahead: number) => `${new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10)}T12:00`
+    const [far] = await run<{ id: string }>(sql`select id from branches where org_id = ${SEED.orgId} and id <> ${SEED.mainBranchId} limit 1`)
+    const [theirs, mine] = [newMake(), newMake()]
+    await driver(theirs, ['sms'], { branchId: far!.id })
+    await driver(mine)
+    const early = await scheduled(theirs, { when: { kind: 'at', at: day(2) } })
+    await run(sql`update campaigns set branch_id = ${far!.id} where id = ${early.id}`)
+    await tick()
+    expect(new Date((await next())!).toISOString()).toBe(early.scheduledAt)
+
+    const late = await scheduled(mine, { when: { kind: 'at', at: day(9) } }, await kit.token('manager'))
+    expect(new Date((await next())!).toISOString()).toBe(early.scheduledAt)
+    await post(`/crm/campaign-sends/${early.id}/cancel`)
+    await tick(new Date(Date.parse(early.scheduledAt) + 60_000))
+    expect(new Date((await next())!).toISOString()).toBe(late.scheduledAt)
+    await post(`/crm/campaign-sends/${late.id}/cancel`)
+  })
+})
+
 describe('the campaigns that send themselves', () => {
   const turn = (kind: string, enabled: boolean, bearer = owner) =>
     call(app, 'PUT', `/crm/campaign-automations/${kind}`, bearer, { enabled })
@@ -412,6 +466,25 @@ describe('the campaigns that send themselves', () => {
     const row = (await page()).automations.find((item) => item.kind === 'booking_reminder')!
     expect(row).toMatchObject({ enabled: true, booked: null, revenueHalalas: null })
     expect(row.noShowPercent).toBeGreaterThan(0)
+    await turn('booking_reminder', false)
+  })
+
+  it('remind of a booking on its new day when it moved before the reminder went', async () => {
+    const customerId = await insertCustomer(kit)
+    const booking = await insertAppointment(kit, { customerId, daysAhead: 4 })
+    await run(sql`insert into campaign_messages (id, org_id, automation, customer_id, appointment_id, channel)
+                  values (${ulid()}, ${SEED.orgId}, 'booking_reminder', ${customerId}, ${booking}, 'sms')`)
+    await run(sql`update campaign_settings set next_send_at = now() - interval '1 minute' where org_id = ${SEED.orgId}`)
+    await again()
+    await turn('booking_reminder', true)
+    await tick(riyadh(9))
+    expect(await sentTo(customerId)).toEqual([])
+    await run(sql`update appointments set scheduled_date = scheduled_date - 3 where id = ${booking}`)
+    for (let i = 0; i < 2; i += 1) {
+      await again()
+      await tick(riyadh(9))
+    }
+    expect(await sentTo(customerId)).toEqual(['booking_reminder'])
     await turn('booking_reminder', false)
   })
 })

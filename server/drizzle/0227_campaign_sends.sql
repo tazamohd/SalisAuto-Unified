@@ -6,7 +6,9 @@
 --     long send stop and go on without writing to anybody twice, and what a
 --     later booking is counted against. It holds no number and no text: a
 --     customer id, a channel and a time. It belongs to a campaign or to an
---     automated one, never both.
+--     automated one, never both. A booking has one reminder; one that was
+--     skipped does not count, so a booking moved to a later day still gets its
+--     own.
 --   - `campaign_settings`: one row per organization, with the three switches
 --     (all off), the day of the last daily run and when the next send is due.
 --     It is the only table the job may read across organizations, and it holds
@@ -71,7 +73,7 @@ CREATE UNIQUE INDEX "campaign_messages_once_idx" ON "campaign_messages" ("org_id
   WHERE "campaign_id" is not null;
 --> statement-breakpoint
 CREATE UNIQUE INDEX "campaign_messages_booking_idx" ON "campaign_messages" ("org_id","appointment_id")
-  WHERE "appointment_id" is not null;
+  WHERE "appointment_id" is not null and "status" <> 'skipped';
 --> statement-breakpoint
 CREATE INDEX "campaign_messages_customer_idx" ON "campaign_messages" ("org_id","customer_id","sent_at");
 --> statement-breakpoint

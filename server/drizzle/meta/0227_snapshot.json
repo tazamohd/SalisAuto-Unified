@@ -7829,7 +7829,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"campaign_messages\".\"appointment_id\" is not null",
+          "where": "\"campaign_messages\".\"appointment_id\" is not null and \"campaign_messages\".\"status\" <> 'skipped'",
           "concurrently": false,
           "method": "btree",
           "with": {}

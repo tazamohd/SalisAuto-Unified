@@ -1,6 +1,6 @@
 /** Campaigns that the background job sends, and the three that send themselves
  *  (BOARD-030). The page is `routes/campaigns.ts`; the job that calls
- *  `prepareOrg` and `sendWaiting` is `jobs/campaign-sends.ts`.
+ *  `prepareOrg` and `sendNext` is `jobs/campaign-sends.ts`.
  *
  *  **Consent is asked three times:** when staff see the count, when the list is
  *  made, and once more right before each message leaves. The last one decides.
@@ -220,7 +220,7 @@ export async function schedule(
     createdBy: userId,
     updatedBy: userId,
   })
-  await refreshNextSend(tx, orgId, userId, now)
+  await wakeBy(tx, orgId, scheduledAt, userId)
   await writeAudit(tx, {
     actor: principal,
     action: 'create',
@@ -238,11 +238,13 @@ export async function schedule(
   return { id, scheduledAt: scheduledAt.toISOString(), agreed }
 }
 
-async function refreshNextSend(tx: Tx, orgId: string, userId: string, now: Date): Promise<void> {
-  /* Locked first, then read: a campaign saved meanwhile is either seen here or
-   * waits for this lock and sets the time itself. */
-  await repo.lockSettings(tx, orgId, ulid(), userId)
-  await repo.updateSettings(tx, orgId, { nextSendAt: await repo.nextSendAt(tx, orgId, now), updatedBy: userId })
+/** Has the job come at `at` or sooner. The time is the whole workshop's, and
+ *  someone who sees one branch cannot see what else is waiting, so a save only
+ *  ever brings it forward; `settleOrg`, which sees everything, works it out. */
+async function wakeBy(tx: Tx, orgId: string, at: Date, userId: string): Promise<void> {
+  const { nextSendAt } = await repo.lockSettings(tx, orgId, ulid(), userId)
+  if (nextSendAt && nextSendAt <= at) return
+  await repo.updateSettings(tx, orgId, { nextSendAt: at, updatedBy: userId })
 }
 
 /** Cancels a campaign that has not begun. */
@@ -372,100 +374,79 @@ function textOf(message: ClaimedMessage, workshop: string): string {
   return message.channel === 'whatsapp' ? text.replace(/\s+/g, ' ').trim() : text.trim()
 }
 
-/** Which of the claimed messages may still go: the customer still agrees, the
- *  automated campaign is still on, the booking still stands. */
-async function stillWanted(tx: Tx, orgId: string, claimed: readonly ClaimedMessage[], today: string): Promise<Set<string>> {
-  const settings = await repo.readSettings(tx, orgId)
-  const wanted = new Set<string>()
-  for (const channel of ['whatsapp', 'sms'] as const) {
-    for (const event of ['marketing', 'appointment'] as const) {
-      const group = claimed.filter(
-        (message) => message.channel === channel && (message.automation === 'booking_reminder') === (event === 'appointment'),
-      )
-      const { allowed } = await partitionRecipientsInTx(tx, {
-        customerIds: group.map((message) => message.customerId),
-        channel,
-        event,
-      })
-      for (const message of group) {
-        if (!allowed.has(message.customerId) || message.phone.startsWith(ANONYMISED_PREFIX)) continue
-        if (message.automation && !settings?.[SWITCH[message.automation]]) continue
-        if (event === 'appointment') {
-          const open = message.bookingStatus === 'awaiting' || message.bookingStatus === 'confirmed'
-          if (!open || message.scheduledDate !== plusDays(today, 1)) continue
-        }
-        wanted.add(message.id)
-      }
-    }
+/** Whether a claimed message may still go: its customer, booking and campaign
+ *  are still there, the customer still agrees, the automated campaign is still
+ *  on and the booking is still tomorrow's. */
+async function stillWanted(tx: Tx, orgId: string, message: ClaimedMessage, today: string): Promise<boolean> {
+  if (message.removed || message.phone.startsWith(ANONYMISED_PREFIX)) return false
+  if (message.automation) {
+    const settings = await repo.readSettings(tx, orgId)
+    if (!settings?.[SWITCH[message.automation]]) return false
   }
-  return wanted
-}
-
-export interface SendCount {
-  sent: number
-  refused: number
-  skipped: number
-}
-
-/** Sends one batch of waiting messages. Zero of everything means none waited. */
-export async function sendWaiting(
-  db: Database,
-  orgId: string,
-  sender: CampaignSender,
-  batch: number,
-  now: Date,
-): Promise<SendCount> {
-  const principal = jobPrincipal(orgId)
-  const { going, workshop, skipped } = await withTenant(db, principal, async (tx) => {
-    const claimed = await repo.claimMessages(tx, orgId, batch, CAMPAIGN_JOB_USER)
-    const wanted = await stillWanted(tx, orgId, claimed, dayInZone(await orgTimeZone(tx, orgId), now))
-    const dropped = claimed.filter((message) => !wanted.has(message.id)).map((message) => message.id)
-    await repo.settleMessages(tx, dropped, { status: 'skipped', updatedBy: CAMPAIGN_JOB_USER })
-    const names = await repo.workshopNames(tx, orgId)
-    return {
-      going: claimed.filter((message) => wanted.has(message.id)),
-      workshop: names.nameAr || names.name,
-      skipped: dropped.length,
-    }
+  const reminder = message.automation === 'booking_reminder'
+  if (reminder) {
+    const open = message.bookingStatus === 'awaiting' || message.bookingStatus === 'confirmed'
+    if (!open || message.scheduledDate !== plusDays(today, 1)) return false
+  }
+  const { allowed } = await partitionRecipientsInTx(tx, {
+    customerIds: [message.customerId],
+    channel: message.channel,
+    event: reminder ? 'appointment' : 'marketing',
   })
+  return allowed.has(message.customerId)
+}
 
-  const count: SendCount = { sent: 0, refused: 0, skipped }
-  /** Campaigns whose channel turned out not to be there. */
-  const stopped = new Set<string>()
-  for (const message of going) {
-    if (message.campaignId && stopped.has(message.campaignId)) continue
-    const outcome = await handOver(sender.transport, message, textOf(message, workshop))
-    await withTenant(db, principal, async (tx) => {
-      if (outcome === 'unavailable' && message.campaignId) {
-        stopped.add(message.campaignId)
-        await repo.skipRest(tx, message.campaignId, CAMPAIGN_JOB_USER)
+export type SendOutcome = 'sent' | 'refused' | 'skipped'
+
+/** Sends the next waiting message, or answers null when none waits. One at a
+ *  time, so what the customer has decided is read just before each message
+ *  leaves and not once for a whole list. */
+export async function sendNext(db: Database, orgId: string, sender: CampaignSender, now: Date): Promise<SendOutcome | null> {
+  const principal = jobPrincipal(orgId)
+  const next = await withTenant(db, principal, async (tx) => {
+    const message = await repo.claimNext(tx, orgId, CAMPAIGN_JOB_USER)
+    if (!message) return null
+    if (!(await stillWanted(tx, orgId, message, dayInZone(await orgTimeZone(tx, orgId), now)))) {
+      await repo.settleMessage(tx, message.id, { status: 'skipped', updatedBy: CAMPAIGN_JOB_USER })
+      return 'skipped' as const
+    }
+    const names = await repo.workshopNames(tx, orgId)
+    return { message, text: textOf(message, names.nameAr || names.name) }
+  })
+  if (next === null || next === 'skipped') return next
+
+  const { message, text } = next
+  const outcome = await handOver(sender.transport, message, text)
+  return withTenant(db, principal, async (tx) => {
+    if (typeof outcome === 'object') {
+      await repo.settleMessage(tx, message.id, {
+        status: 'sent',
+        sentAt: new Date(),
+        mock: outcome.mock,
+        updatedBy: CAMPAIGN_JOB_USER,
+      })
+      if (message.campaignId) {
         await repo.updateCampaign(tx, message.campaignId, {
-          status: 'failed',
-          failure: 'unavailable',
+          lastDispatchedAt: new Date(),
+          lastDispatchMock: outcome.mock,
           updatedBy: CAMPAIGN_JOB_USER,
         })
-      } else if (outcome === 'unavailable' || outcome === 'refused') {
-        await repo.settleMessages(tx, [message.id], { status: 'refused', updatedBy: CAMPAIGN_JOB_USER })
-      } else {
-        await repo.settleMessages(tx, [message.id], {
-          status: 'sent',
-          sentAt: new Date(),
-          mock: outcome.mock,
-          updatedBy: CAMPAIGN_JOB_USER,
-        })
-        if (message.campaignId) {
-          await repo.updateCampaign(tx, message.campaignId, {
-            lastDispatchedAt: new Date(),
-            lastDispatchMock: outcome.mock,
-            updatedBy: CAMPAIGN_JOB_USER,
-          })
-        }
       }
-    })
-    if (typeof outcome === 'object') count.sent += 1
-    else count.refused += 1
-  }
-  return count
+      return 'sent'
+    }
+    if (outcome === 'unavailable' && message.campaignId) {
+      /* The channel is not there: the rest of the campaign is given up too. */
+      await repo.skipRest(tx, message.campaignId, CAMPAIGN_JOB_USER)
+      await repo.updateCampaign(tx, message.campaignId, {
+        status: 'failed',
+        failure: 'unavailable',
+        updatedBy: CAMPAIGN_JOB_USER,
+      })
+    } else {
+      await repo.settleMessage(tx, message.id, { status: 'refused', updatedBy: CAMPAIGN_JOB_USER })
+    }
+    return 'refused'
+  })
 }
 
 /** Asks the provider to take one message. A refusal is this message's alone. */
@@ -502,6 +483,12 @@ async function handOver(
 export async function settleOrg(db: Database, orgId: string, now: Date): Promise<void> {
   await withTenant(db, jobPrincipal(orgId), async (tx) => {
     await repo.finishCampaigns(tx, orgId, CAMPAIGN_JOB_USER)
-    await refreshNextSend(tx, orgId, CAMPAIGN_JOB_USER, now)
+    /* Locked first, then read: a campaign saved meanwhile is either seen here
+     * or waits for this lock and brings the time forward itself. */
+    await repo.lockSettings(tx, orgId, ulid(), CAMPAIGN_JOB_USER)
+    await repo.updateSettings(tx, orgId, {
+      nextSendAt: await repo.nextSendAt(tx, orgId, now),
+      updatedBy: CAMPAIGN_JOB_USER,
+    })
   })
 }

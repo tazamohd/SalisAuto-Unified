@@ -24,13 +24,16 @@ import { CAMPAIGNS_KEY, count } from './campaign-parts'
  *
  *  A build with no API draws the page with its figures missing. */
 
-/** The job has work in hand: read the page again while it does. */
-const isMoving = (overview: CampaignOverview | undefined) =>
-  overview?.campaigns.some(
-    (campaign) =>
-      campaign.status === 'running' ||
-      (campaign.status === 'scheduled' && campaign.scheduledAt !== null && Date.parse(campaign.scheduledAt) <= Date.now()),
-  ) ?? false
+/** How soon to read the page again: often while the job has work in hand, once
+ *  a minute while a campaign waits for its time, and otherwise not at all. */
+const readAgainIn = (overview: CampaignOverview | undefined): number | false => {
+  const open = overview?.campaigns.filter(({ status }) => status === 'running' || status === 'scheduled') ?? []
+  if (open.length === 0) return false
+  const working = open.some(
+    ({ status, scheduledAt }) => status === 'running' || (scheduledAt !== null && Date.parse(scheduledAt) <= Date.now()),
+  )
+  return working ? 10_000 : 60_000
+}
 
 function Figures({ figures }: { figures: CampaignOverview['figures'] | undefined }) {
   const { t } = usePreferences()
@@ -81,7 +84,7 @@ export function CampaignsBoard() {
     queryKey: CAMPAIGNS_KEY,
     queryFn: () => campaignsApi!.overview(),
     enabled: campaignsApi !== null,
-    refetchInterval: (query) => (isMoving(query.state.data) ? 10_000 : false),
+    refetchInterval: (query) => readAgainIn(query.state.data),
   })
   const data = overview.data
 
