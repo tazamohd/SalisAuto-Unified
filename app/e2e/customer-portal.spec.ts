@@ -31,7 +31,7 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     test('customer app home loads with welcome and quick actions', async ({ page }) => {
       await gotoReady(page, '/customer-app/home')
       const text = await bodyText(page)
-      expect(text).toContain('Welcome back')
+      expect(text).toMatch(/Good (morning|afternoon|evening), /)
       expect(text).toContain('My Vehicles')
     })
 
@@ -188,7 +188,7 @@ test.describe('Customer portal lifecycle', () => {
     expect(await bodyText(page)).toContain('Book Appointment')
 
     await gotoReady(page, '/customer-app/home')
-    expect(await bodyText(page)).toContain('Welcome back')
+    expect(await bodyText(page)).toMatch(/Good (morning|afternoon|evening), /)
 
     await gotoReady(page, '/customer-app/service-tracking')
     await expect(page.getByText('Service Tracking').first()).toBeVisible()

@@ -422,6 +422,26 @@ Acceptance: Apply the shared board acceptance checklist below. Confirm identity 
 
 - [ ] Evidence and closure disposition recorded.
 
+Evidence (2026-12-30, A015):
+
+- **Screen.** `/customer-app/home` now follows the board: greeting by time of day, the car in the workshop, what waits for the customer's answer, three shortcuts, their cars, and one suggestion. It was ported before from an older drawing, with another order and content.
+- **Car in the workshop.** Five named stages. The approval stage turns orange only when an estimate for that car waits on the customer. A car that is ready stays on the page until it is collected; before, it disappeared. The time is the job timer's estimate, or else the time the customer was told, with the date when it is not today. "Track details" opens that job.
+- **Approvals.** Each waiting estimate has its own card with the number of items and their names (`approval.items` in `GET /customer-app/work`, names only, no price). If approvals cannot be read, the page says so.
+- **Cars.** "In the workshop" comes from the open job cards. "Service soon" and the suggestion come from the workshop's own service interval and the car's last service (`GET /portal/customer/reminders`): shown from 30 days before the date, and not suggested for a car that is already booked.
+- **Bell.** The orange dot was always lit. It now shows only when there are unread notifications, and the count is read aloud.
+- **Tests.** `server/tests/customer-work.test.ts`, `app/tests/component/customer-app-workshop-flow.test.tsx`, `customer-app-mobile.test.tsx`, `customer-app-home.test.tsx`, `customer-app-notifications.test.tsx`, `app/e2e/quadrants/CustomerHome.spec.ts`, `app/e2e/live/customer-tracks-job.spec.ts` (home to approval on a real server, with axe).
+- **Not verified.** The Arabic wording by a native reader.
+- **Differences from the design, to accept.**
+  - The suggestion gives a date, not "in about 600 km". The reminders by distance are kept from customers by a rule in the database (migration `0139`). A workshop that has not set a service interval shows no suggestion.
+  - The greeting uses the full name. The first word of a name such as عبد الله is not a name.
+  - The next appointment is shown under the cars when there is one. The board has no place for it.
+  - "My Garage" beside the list of cars leads to all of them and to adding one. The list shows five.
+  - The suggestion has a "Book appointment" link; the board only asks.
+  - The approval card counts the items and does not call them "additional", because a first estimate waits here too.
+  - The app's header keeps the theme button beside the bell, as on every customer page.
+  - Most labels are in the reader's language only, as on the other customer pages.
+  - Removed with the older drawing: the "Book Service" bar, "Track my car" and "Service history". Booking is a shortcut, tracking is on the car's card, and past visits are under Bookings.
+
 ### BOARD-048
 
 **Port and verify NewCustomer**

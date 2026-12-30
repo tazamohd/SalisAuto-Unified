@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 28170,
-      "lines": 262,
+      "bytes": 28290,
+      "lines": 264,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,7 +1927,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 130424,
+      "bytes": 130433,
       "lines": 1540,
       "type": "GENERATED",
       "archived": false,
@@ -4919,8 +4919,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 506310,
-      "lines": 1210,
+      "bytes": 506573,
+      "lines": 1212,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9847,8 +9847,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 70050,
-      "lines": 809,
+      "bytes": 72861,
+      "lines": 829,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

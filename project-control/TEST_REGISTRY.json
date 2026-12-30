@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1494,
-    "cases": 14234,
+    "cases": 14245,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1010,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10461,
+      "UNIT_OR_API": 10472,
       "DATA_FIDELITY": 27,
       "CONTRACT": 801
     }
@@ -1968,6 +1968,11 @@
       "caseCount": 1,
       "touches": [
         {
+          "method": null,
+          "path": "/api/v1/customer-app/notifications",
+          "norm": "customer-app/notifications"
+        },
+        {
           "method": "GET",
           "path": "/api/v1/customers",
           "norm": "customers"
@@ -1976,6 +1981,11 @@
           "method": "POST",
           "path": "/api/v1/inspection-findings/${row._id}/media",
           "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
         },
         {
           "method": null,
@@ -4807,6 +4817,11 @@
           "method": null,
           "path": "/customer-app/garage",
           "norm": "customer-app/garage"
+        },
+        {
+          "method": null,
+          "path": "/portal-communications",
+          "norm": "portal-communications"
         }
       ],
       "touchesRoles": [
@@ -12805,6 +12820,11 @@
         },
         {
           "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": null,
           "path": "/customer-app/appointments",
           "norm": "customer-app/appointments"
         },
@@ -12940,7 +12960,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerAppHome — the C02 composition",
+        "CustomerAppHome — the CustomerHome composition",
+        "the service suggestion",
         "CustomerAppGarage — phone layout",
         "CustomerAppAppointments — phone layout",
         "CustomerAppServiceTracking — the C06 composition",
@@ -12949,6 +12970,12 @@
       "cases": [
         "opens on the greeting band, the car card, the rail and the quick actions at 390px",
         "keeps the track-service action",
+        "shows a car that is ready until it is collected, with no expected time",
+        "gives no time while the work is paused, and the promised time when no estimate runs",
+        "has no workshop card once the job is closed or cancelled",
+        "offers a booking for a car whose service is near, and marks it in the list",
+        "says a passed date has passed",
+        "stays silent when the service is far off, the car is in the workshop, or it is already booked",
         "draws the same composition on a wide viewport, since the app is a 430px frame",
         "gives every car its own card at 390px",
         "says so when the customer has no car yet",
@@ -12962,7 +12989,7 @@
         "shows the loading state under the greeting",
         "shows the error state under the greeting, with a retry"
       ],
-      "caseCount": 14,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -12976,23 +13003,23 @@
         },
         {
           "method": null,
-          "path": "/customer-app/service-tracking",
-          "norm": "customer-app/service-tracking"
-        },
-        {
-          "method": null,
           "path": "/customer-app/orders",
           "norm": "customer-app/orders"
         },
         {
           "method": null,
-          "path": "/customer-app/appointments",
-          "norm": "customer-app/appointments"
+          "path": "/portal-communications",
+          "norm": "portal-communications"
         },
         {
           "method": null,
           "path": "/customer-app/home",
           "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
         },
         {
           "method": null,
@@ -13003,6 +13030,11 @@
           "method": null,
           "path": "/customer-portal/vehicles",
           "norm": "customer-portal/vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/appointments",
+          "norm": "customer-app/appointments"
         }
       ],
       "touchesRoles": [
@@ -13015,7 +13047,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerAppNotifications"
+        "CustomerAppNotifications",
+        "the bell in the customer app header"
       ],
       "cases": [
         "fixture build: names the endpoint and invents no notification",
@@ -13023,18 +13056,27 @@
         "shows the server\\'s counts, not a count of the rows on screen, and marks one read",
         "a notice about a page of the app opens that page, read or not",
         "marks all read",
-        "error state"
+        "error state",
+        "says how many are new",
+        "has no dot when nothing is new",
+        "never asks for a staff member’s inbox"
       ],
-      "caseCount": 6,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
           "path": "/customer-app/orders",
           "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
         }
       ],
       "touchesRoles": [
-        "customer"
+        "customer",
+        "manager"
       ]
     },
     {
@@ -13204,14 +13246,16 @@
         "CustomerJob (service tracking)"
       ],
       "cases": [
-        "greets the customer, shows the stage rail with exactly one current step, and the four quick actions",
-        "shows the approval card only when the server says an estimate is waiting, and opens the minted link",
+        "draws the five stages with exactly one current step, and the three shortcuts",
+        "names what waits for approval, marks that stage, and opens the minted link",
+        "shows every job that waits, and marks no stage for another car’s estimate",
+        "says so, with a retry, when the approvals cannot be read",
         "fixture build (no API): no approval card is drawn",
         "offers \"Review and approve\" when this job has an estimate waiting",
         "counts the stages before the current one as complete, matching the timeline\\'s \"Done\" labels",
         "does not offer another job’s approval on this job"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -13235,8 +13279,8 @@
         },
         {
           "method": null,
-          "path": "/customer-app/appointments",
-          "norm": "customer-app/appointments"
+          "path": "/portal-communications",
+          "norm": "portal-communications"
         },
         {
           "method": null,

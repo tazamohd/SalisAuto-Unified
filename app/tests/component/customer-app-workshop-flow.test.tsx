@@ -70,44 +70,74 @@ async function tracking() {
 }
 
 describe('CustomerHome', () => {
-  it('greets the customer, shows the stage rail with exactly one current step, and the four quick actions', async () => {
+  it('draws the five stages with exactly one current step, and the three shortcuts', async () => {
     live.api!.list.mockResolvedValue({ cards: [] })
     await home()
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    /* `find`, not `get`: the rail renders inside `activeJob`, which comes from
-     * `useCollection('jobs')` — so it has always waited on a resolved read,
-     * while the heading is there on the first paint. The fixtures now arrive
-     * through a dynamic import (`data/repository/deferred-fixtures.ts`), one
-     * microtask later than they used to, which is enough to lose a race this
-     * assertion was only ever winning by luck. */
+    /* `find`, not `get`: the rail waits on the jobs read, while the heading is
+     * there on the first paint. */
     const rail = await screen.findByRole('list', { name: 'Service stages' })
-    expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
+    expect(within(rail).getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+      'Check-in — In progress',
+      'Inspection — Pending',
+      'Approval — Pending',
+      'Repair — Pending',
+      'Ready — Pending',
+    ])
     expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
 
     const shortcuts = screen.getByRole('navigation', { name: 'Quick actions' })
     expect(within(shortcuts).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/customer-portal/booking',
-      '/customer-app/service-tracking',
       '/customer-app/orders',
-      '/customer-app/appointments',
+      '/portal-communications',
     ])
   })
 
-  it('shows the approval card only when the server says an estimate is waiting, and opens the minted link', async () => {
-    live.api!.list.mockResolvedValue({ cards: [card({ approval: APPROVAL })] })
+  it('names what waits for approval, marks that stage, and opens the minted link', async () => {
+    const items = [{ description: 'Rear brake pads', descriptionAr: 'فحمات خلفية' }]
+    live.api!.list.mockResolvedValue({ cards: [card({ approval: { ...APPROVAL, items } })] })
     live.api!.openApproval.mockResolvedValue({ path: '/estimate-approval?token=abc', expiresAt: APPROVAL.linkExpiresAt })
     await home()
-    expect(await screen.findByText('Approval needed')).toBeInTheDocument()
-    expect(screen.getByText('EST-77')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Review and approve' }))
+    expect(await screen.findByRole('heading', { name: '1 item needs your approval' })).toBeInTheDocument()
+    expect(screen.getByText('Rear brake pads')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Service stages' })).getByText('Awaiting your approval')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Review and respond' }))
     await waitFor(() => expect(live.navigate).toHaveBeenCalledWith('/estimate-approval?token=abc'))
+  })
+
+  it('shows every job that waits, and marks no stage for another car’s estimate', async () => {
+    const two = [
+      { description: 'Rear brake pads', descriptionAr: null },
+      { description: 'Air filter', descriptionAr: null },
+    ]
+    live.api!.list.mockResolvedValue({
+      cards: [
+        card({ jobCardId: 'J-A', code: 'OTHER1', approval: { ...APPROVAL, items: two } }),
+        card({ jobCardId: 'J-B', code: 'OTHER2', approval: { ...APPROVAL, items: [] } }),
+      ],
+    })
+    await home()
+    expect(await screen.findByRole('heading', { name: '2 items need your approval' })).toBeInTheDocument()
+    expect(screen.getByText('Rear brake pads, Air filter')).toBeInTheDocument()
+    // An estimate with no lines is named by its number.
+    expect(screen.getByRole('heading', { name: 'An estimate needs your approval' })).toBeInTheDocument()
+    expect(screen.getByText('EST-77')).toBeInTheDocument()
+    expect(screen.queryByText('Awaiting your approval')).not.toBeInTheDocument()
+  })
+
+  it('says so, with a retry, when the approvals cannot be read', async () => {
+    live.api!.list.mockRejectedValue(new Error('down'))
+    await home()
+    expect(await screen.findByText('We could not check whether anything needs your approval.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 
   it('fixture build (no API): no approval card is drawn', async () => {
     live.api = null
     await home()
     expect(await screen.findByRole('list', { name: 'Service stages' })).toBeInTheDocument()
-    expect(screen.queryByText('Approval needed')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Review and respond' })).not.toBeInTheDocument()
   })
 })
 
