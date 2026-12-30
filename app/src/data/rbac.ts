@@ -136,7 +136,8 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
 
 /** Screens that need view on a second module beside their own: the server
  *  refuses the insurance workspace (claims, incidents, providers, policies,
- *  loans, settlements) to a session without `accounting` view. The job-card
+ *  loans, settlements and the insurer-settlement close) to a session without
+ *  `accounting` view. The job-card
  *  claim screens are not listed; they need `insurance` alone. Mirrored in
  *  `scripts/build-registry.mjs`. */
 export const SCREEN_ALSO_VIEWS: Readonly<Record<string, string>> = {
@@ -144,6 +145,7 @@ export const SCREEN_ALSO_VIEWS: Readonly<Record<string, string>> = {
   'Claim-Settlement': 'accounting',
   ClaimDetail: 'accounting',
   ClaimSubmit: 'accounting',
+  'Insurance-Settlement': 'accounting',
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to

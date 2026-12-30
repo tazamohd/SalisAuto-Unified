@@ -19522,7 +19522,6 @@
       "permissions": [
         "owner:vax",
         "manager:vx",
-        "advisor:vce",
         "accountant:vcedax",
         "superadmin:v",
         "test:vcedax"

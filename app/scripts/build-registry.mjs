@@ -2295,6 +2295,7 @@ const SCREEN_ALSO_VIEWS = {
   'Claim-Settlement': 'accounting',
   ClaimDetail: 'accounting',
   ClaimSubmit: 'accounting',
+  'Insurance-Settlement': 'accounting',
 }
 
 const permissionsFor = (screen) => {

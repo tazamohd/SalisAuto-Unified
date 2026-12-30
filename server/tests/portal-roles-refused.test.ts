@@ -203,6 +203,22 @@ describe('the insurance office’s own records', () => {
   })
 })
 
+describe('the insurer settlement', () => {
+  const SETTLEMENT: readonly Route[] = [
+    ['get', '/api/v1/insurance/settlement'],
+    ['post', '/api/v1/insurance/remittances'],
+  ]
+
+  it.each(['advisor', 'frontdesk', 'callcenter'] as const)('refuses %s, whatever its invoice and payment grants', async (role) => {
+    expect(await admitted(role, SETTLEMENT)).toEqual([])
+  })
+
+  it('answers the accountant', async () => {
+    expect(await call('accountant', SETTLEMENT[0]!)).toBe(200)
+    expect(await call('accountant', SETTLEMENT[1]!)).toBe(400)
+  })
+})
+
 describe('the repair-case file', () => {
   it('refuses the advisor on every route, its history included', async () => {
     expect(await admitted('advisor', REPAIR_CASE_ROUTES)).toEqual([])

@@ -202,7 +202,10 @@ describe('canScreen()', () => {
     expect(can('invoices', 'v', 'frontdesk')).toBe(true)
     expect(canScreen('Insurance-Settlement', 'frontdesk')).toBe(false)
     expect(canScreen('Insurance-Settlement', 'callcenter')).toBe(false)
-    expect(canScreen('Insurance-Settlement', 'accountant')).toBe(true)
+    expect(canScreen('Insurance-Settlement', 'advisor')).toBe(false)
+    for (const role of ['accountant', 'owner', 'manager']) {
+      expect(canScreen('Insurance-Settlement', role), role).toBe(true)
+    }
     /* The page reads insurer invoices, so whoever opens it must hold those. */
     for (const role of ROLE_IDS.filter((r) => canScreen('Insurance-Settlement', r))) {
       expect(can('invoices', 'v', role), role).toBe(true)

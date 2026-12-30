@@ -20,6 +20,7 @@ import {
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { requireInsuranceFile } from '../security/insurance-file'
 import { requirePermission } from '../security/permissions'
 import { requireStaff } from '../security/staff'
 import { asSystem } from '../services/fleet/common'
@@ -123,12 +124,13 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
     return asInsurer(request, 'a', (tx, insurer) => claims.insurerDecide(tx, principal, insurer, idOf(request), body, metaOf(request)))
   })
 
-  /* ── I3: settlement ── */
+  /* ── I3: settlement, the garage's finance only (`requireInsuranceFile`) ── */
 
   app.get('/insurance/settlement', (request) => {
     const principal = principalOf(request)
     requireStaff(principal)
     requirePermission(principal, 'invoices', 'v')
+    requireInsuranceFile(principal, 'v')
     const raw = (request.query as { insurerPartnerId?: string }).insurerPartnerId
     return withTenant(deps.db, principal, (tx) => claims.settlementView(tx, raw && raw.length > 0 ? raw : null))
   })
@@ -137,6 +139,7 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
     const principal = principalOf(request)
     requireStaff(principal)
     requirePermission(principal, 'payments', 'c')
+    requireInsuranceFile(principal, 'v') // recording still needs payments:c above; owner and manager keep it
     const body = parse(remittanceCreate, request.body)
     const view = await withTenant(deps.db, principal, (tx) => claims.recordRemittance(tx, principal, body, metaOf(request)))
     reply.code(201)

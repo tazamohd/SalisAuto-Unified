@@ -284,7 +284,7 @@
 | Fleet-Manager-Statement | `/fleet-manager/statement` | app | portalfleet | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Insurer-Review | `/insurer-portal/review` | app | portalinsurer | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 2 roles | route | PRODUCTION_READY |
 | Insurance-Job-Claim | `/insurance-claim` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
-| Insurance-Settlement | `/insurance-settlement` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
+| Insurance-Settlement | `/insurance-settlement` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | Customer-Claim-Tracker | `/customer-app/claim` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 1 roles | route | TESTED |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | WaitingRoomBoard | `/waiting-room` | public | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | PRODUCTION_READY |

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1515 spec files containing 14592 test cases.
+1515 spec files containing 14593 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1099 | 10706 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1099 | 10707 | Handler behaviour, repository seam, presentation |
 | E2E | 171 | 1009 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 97 | 1036 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 78 | 909 | The shared rule functions both sides depend on |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 520 | 6572 |
+| server | 520 | 6573 |
 | app | 743 | 6320 |
 | browser | 190 | 1141 |
 
@@ -1393,7 +1393,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/platform-audit.test.ts` | UNIT_OR_API | 18 | superadmin, owner, customer, parts |
 | `server/tests/platform-config.test.ts` | UNIT_OR_API | 4 | test |
 | `server/tests/portal-customer.test.ts` | UNIT_OR_API | 31 | customer, owner, manager, advisor, frontdesk, accountant, hr, technician, supplier, qc, parts |
-| `server/tests/portal-roles-refused.test.ts` | UNIT_OR_API | 7 | supplier, customer, owner, procurement, advisor, accountant |
+| `server/tests/portal-roles-refused.test.ts` | UNIT_OR_API | 8 | supplier, customer, owner, procurement, advisor, accountant, frontdesk, callcenter |
 | `server/tests/portal-supplier.test.ts` | UNIT_OR_API | 10 | supplier, owner, manager, parts, procurement, accountant, hr, technician, customer |
 | `server/tests/portal-technician.test.ts` | UNIT_OR_API | 10 | technician, qc, owner, manager, advisor, hr, accountant, parts, customer, supplier |
 | `server/tests/posting-roles.test.ts` | UNIT_OR_API | 13 | accountant, owner, procurement, hr |

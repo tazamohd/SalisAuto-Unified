@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1515,
-    "cases": 14592,
+    "cases": 14593,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1009,
       "FINANCIAL_INTEGRITY": 1036,
       "SECURITY": 367,
-      "UNIT_OR_API": 10706,
+      "UNIT_OR_API": 10707,
       "DATA_FIDELITY": 27,
       "CONTRACT": 909
     }
@@ -61906,6 +61906,7 @@
       "describes": [
         "the workshop’s own routes",
         "the insurance office’s own records",
+        "the insurer settlement",
         "the repair-case file"
       ],
       "cases": [
@@ -61913,11 +61914,12 @@
         "refuse the advisor on every collection read",
         "refuse the advisor on every named route",
         "still answer the accountant",
+        "answers the accountant",
         "refuses the advisor on every route, its history included",
         "still answers the accountant",
         "leaves the advisor the job card’s claim"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -62416,7 +62418,9 @@
         "owner",
         "procurement",
         "advisor",
-        "accountant"
+        "accountant",
+        "frontdesk",
+        "callcenter"
       ]
     },
     {

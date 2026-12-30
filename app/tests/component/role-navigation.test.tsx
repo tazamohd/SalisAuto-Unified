@@ -132,7 +132,7 @@ const EXPECTED: Record<string, readonly string[]> = {
     'Invoices & payments: Invoices Payments Receipts',
     'Inventory: Inventory',
     'Fleet accounts: FleetManagement FleetContract Fleet-Check-In Fleet-Estimate Fleet-Repair-QC Fleet-Release Fleet-Billing',
-    'Insurance claims: Insurance-Job-Claim Insurance-Settlement',
+    'Claim on a job card: Insurance-Job-Claim',
     'Leads: LeadPipeline Opportunities',
     'Campaigns: Campaigns CustomerSegments EmailMarketing SMSCampaigns WhatsAppCampaigns',
     'Follow-ups: CRMTasks CRMCalendar',
