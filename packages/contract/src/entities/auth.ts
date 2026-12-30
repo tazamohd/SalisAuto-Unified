@@ -34,6 +34,41 @@ export const authOtpVerification = z.object({
 })
 export type AuthOtpVerification = z.infer<typeof authOtpVerification>
 
+/** One organization a proven phone number holds an account in. */
+export const phoneSignInOption = z
+  .object({
+    orgId: z.string().min(1).max(26),
+    name: z.string().min(1).max(200),
+    /** Null when the organization recorded none; the app then shows `name`. */
+    nameAr: z.string().max(200).nullable(),
+    /** The account's role there: it tells a person's work account from the one
+     *  they hold as a customer. */
+    role: z.string().min(1).max(32),
+  })
+  .strict()
+export type PhoneSignInOption = z.infer<typeof phoneSignInOption>
+
+/** `POST /auth/verify-otp` (`purpose: 'login'`) when the code was right and the
+ *  number holds an account in more than one organization. No session exists
+ *  yet: `choiceToken` is a five-minute, single-use ticket. */
+export const phoneSignInChoice = z.object({
+  orgChoiceRequired: z.literal(true),
+  choiceToken: z.string().min(20).max(4096),
+  organizations: z.array(phoneSignInOption).min(2),
+})
+export type PhoneSignInChoice = z.infer<typeof phoneSignInChoice>
+
+/** `POST /auth/verify-otp/organization` — the ticket and the organization
+ *  picked from its list. Answers what a password sign-in does: a session, or
+ *  the second-factor ticket. */
+export const phoneSignInSelection = z
+  .object({
+    choiceToken: z.string().min(20).max(4096),
+    orgId: z.string().trim().min(1).max(26),
+  })
+  .strict()
+export type PhoneSignInSelection = z.infer<typeof phoneSignInSelection>
+
 /** What an invitation tells the person holding the link about the account it
  *  opens: the display name of the organization the account belongs to and the
  *  role the administrator assigned. Both come from the account's own row

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1707,
-    "endpointsTotal": 1707
+    "endpointsMapped": 1708,
+    "endpointsTotal": 1708
   },
   "capabilities": [
     {
@@ -2749,7 +2749,7 @@
       "objective": "OBJ-CONTROL",
       "gate": "with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 51,
+      "endpointCount": 52,
       "endpoints": [
         "API-GET-AUTH-2FA",
         "API-POST-AUTH-2FA-CONFIRM",
@@ -2799,6 +2799,7 @@
         "API-POST-AUTH-SSO-START",
         "API-POST-AUTH-SWITCH-ROLE",
         "API-POST-AUTH-VERIFY-OTP",
+        "API-POST-AUTH-VERIFY-OTP-ORGANIZATION",
         "API-POST-PUBLIC-CUSTOMERS-REGISTER",
         "API-POST-PUBLIC-CUSTOMERS-RESEND-OTP",
         "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP"

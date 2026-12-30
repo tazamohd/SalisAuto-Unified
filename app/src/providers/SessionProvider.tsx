@@ -29,7 +29,7 @@ import { disablePush } from '@/lib/push'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
-import { mfaTicketOf, withSecondFactor, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { owedStep, withPhoneSteps, withSecondFactor, type PasswordSignInResult, type PhoneSignInResult, type SignInResult } from './sign-in'
 import { exchangePasskeyForSession } from './passkey-sign-in'
 import type {
   AdoptSession,
@@ -236,7 +236,9 @@ interface SessionValue {
   /** Send a login code through the server's configured SMS transport. */
   requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
-  signInWithPhone: (phone: string, code: string) => Promise<PasswordSignInResult>
+  signInWithPhone: (phone: string, code: string) => Promise<PhoneSignInResult>
+  /** Open the account in the organization picked from a phone code's list. */
+  choosePhoneOrganization: (choiceToken: string, orgId: string) => Promise<PasswordSignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
@@ -562,11 +564,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
-      /* `/login` and `/verify-otp` answer 200 with a ticket and no tokens
-       * when a second factor is owed: no session exists yet, so nothing is
-       * adopted. */
-      const mfaToken = mfaTicketOf(result.body)
-      if (mfaToken) return { ok: false, message: 'A second factor is required.', code: 'second_factor', mfaToken }
+      /* A 200 that still owes a step has no tokens to adopt. */
+      const owed = owedStep(result.body)
+      if (owed) return owed
       const tokens = result.body as TokenResponse
       adopt(tokens)
       /* `isRoleId`: an unknown role is never treated as a known one. */
@@ -607,23 +607,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
-    async (phone: string, code: string): Promise<PasswordSignInResult> => {
+    async (phone: string, code: string): Promise<PhoneSignInResult> => {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
       }
-      /* A texted code is one factor, like a password: an enrolled
-       * authenticator is still owed. */
-      return withSecondFactor(
-        await exchangeForSession(
-          '/verify-otp',
-          { destination, otp: code, purpose: 'login' },
-          'That phone number or code is not correct.',
-        ),
-      )
+      /* One factor, like a password: an enrolled authenticator is still owed. */
+      const body = { destination, otp: code, purpose: 'login' }
+      return withPhoneSteps(await exchangeForSession('/verify-otp', body, 'That phone number or code is not correct.'))
     },
     [exchangeForSession],
   )
+  const choosePhoneOrganization = useCallback(async (choiceToken: string, orgId: string) =>
+    withSecondFactor(await exchangeForSession('/verify-otp/organization', { choiceToken, orgId }, 'That sign-in has expired. Request a new code.')), [exchangeForSession])
   const completeSso = useCallback((code: string, state: string) =>
     exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
@@ -939,6 +935,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       verifySecondFactor,
       requestPhoneSignInCode,
       signInWithPhone,
+      choosePhoneOrganization,
       completeSso,
       signOut,
       reportSessionInvalid,
@@ -977,6 +974,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     verifySecondFactor,
     requestPhoneSignInCode,
     signInWithPhone,
+    choosePhoneOrganization,
     completeSso,
     signOut,
     reportSessionInvalid,

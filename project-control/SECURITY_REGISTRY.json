@@ -14626,6 +14626,11 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/auth/verify-otp/organization",
+      "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/public/customers/register",
       "source": "server/src/auth/routes.ts"
     },
