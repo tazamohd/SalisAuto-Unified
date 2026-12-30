@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-12-30 · 927 documents, 280 in the numbered architecture
+**Sources as of:** 2026-12-30 · 928 documents, 281 in the numbered architecture
 
 ## Start here
 
@@ -59,7 +59,7 @@ An executive or an agent should be able to understand the state of this project 
 | `26_LEGAL_COMPLIANCE/` | ZATCA, VAT, privacy, retention — system requirements, not legal advice. | 2 |
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 29 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
-| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 14 |
+| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 15 |
 | `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 29 |
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
