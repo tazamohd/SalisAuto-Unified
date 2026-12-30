@@ -482,7 +482,7 @@ Evidence (2026-12-30, A015, closed 2026-12-30):
 **Port and verify FleetPortal**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-30)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-056
@@ -491,17 +491,18 @@ Candidate: `FleetManagement`. Identity: `FleetPortal` at `/fleet-portal`, the fl
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
-Evidence (2026-12-30, A015):
+Evidence (2026-12-30, A015, closed 2026-12-30):
 
+- **Disposition:** closed. The product owner accepted the differences from the design listed below on 2026-12-30.
 - **What was missing and now works.** The approval card shows the plate, what the customer reported, the inspection photos the workshop released, each line's total and VAT. Cars in the workshop show where they stand and when they were promised. The invoices card shows the fleet's unpaid invoices with the total and days overdue, and the next days with two or more fleet bookings.
 - **The other half of a question.** A fleet's approval, refusal or question used to reach nobody. Advisors and managers now get an in-app notice, the estimate page shows what the fleet said, and staff type a reply there that the manager reads in the portal. The page also says when the total changed after the fleet approved it. The fleet's approval still does not approve the estimate: that stays the workshop's own step.
 - **Every branch, reading only (migration 0228, number approved by the product owner).** A manager used to see only the cars at the branch their login belongs to. The database now opens the fleet's rows at every branch, for reading, and only while the portal is being served; the same login's other pages are unchanged. Another fleet, another workshop and a customer who manages no fleet see nothing.
 - **Tests.** `server/tests/fleet-portal-branches.test.ts` (67) and `fleet-portal-budget.test.ts` on a real database, `app/tests/component/fleet-portal.test.tsx`, `fleet-portal.phone.test.tsx`, `estimate-fleet-decision.test.tsx`, `app/e2e/quadrants/FleetPortal.spec.ts`, and `app/e2e/live/fleet-portal.spec.ts` on a real server (ask, answer, approve) with accessibility checks.
 - **No new dependency.** No government or outside service is called.
 
-**Differences from the design, to accept.**
+**Differences from the design, accepted.**
 
 - «Pay» is not a button. The workshop takes one payment for one invoice, and a statement is several, so the card says to contact the workshop.
 - Videos are not shown. A video on an estimate is for staff only.
