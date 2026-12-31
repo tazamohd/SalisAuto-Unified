@@ -172,7 +172,6 @@ export type {
   WorkshopReportsApi,
 } from './repository/apis-core'
 export * from './repository/apis-lifecycle'
-export * from './repository/apis-repair-cases'
 export * from './repository/active'
 export type { AccountingSettings, AccountingSettingsApi, AccountingSettingsRole } from './repository/apis-accounting-settings'
 export * from './repository/ai'

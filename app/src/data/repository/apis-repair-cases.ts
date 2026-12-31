@@ -21,6 +21,7 @@ import type {
   RepairCaseWorkspace,
 } from './rows-repair-cases'
 import type { MutationOptions, RepositoryErrorCode } from './types'
+import { API_URL } from './active'
 import { errorWording, getAccessToken, request, type ErrorBody } from './http'
 import { RepositoryError } from './types'
 
@@ -252,3 +253,10 @@ export function createRepairCasesApi(baseUrl: string): RepairCasesApi {
     },
   }
 }
+
+/** The repair-authorization lifecycle (stage machine, identity/consent OTP,
+ *  estimate revisions, the insurer's decision, the ZATCA-gated close), live
+ *  only. Null on the fixtures: every one of those is a server transition
+ *  under RLS, RBAC, SoD and the approval ceiling, and a mock that faked one
+ *  would be the fake-completion this seam refuses. */
+export const repairCasesApi: RepairCasesApi | null = API_URL ? createRepairCasesApi(API_URL) : null

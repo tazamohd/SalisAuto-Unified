@@ -2,21 +2,18 @@ import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { expectShellAppBar, say } from '../shell-app-bar'
 import { openAt } from '../quadrant-open'
-import { expectNoEndpointText, expectNotAvailable } from '../not-available'
+import { expectNoEndpointText } from '../not-available'
 
 /** Inbox, in all four theme × direction quadrants.
  *
- *  Named for the canvas (`Inbox{,.Dark,.Mobile,.Mobile.Dark}.dc.html`); the
- *  screen is registered as `Chat` at `/chat`, tied together by
- *  `REGISTRY_ALIAS`.
- *
- *  The demo build has no chat API, so the screen shows its not-connected
- *  notice and no conversation is invented. Nothing is located by a label —
+ *  The demo build has no server, so the screen says the conversations are not
+ *  available here and none is invented; `e2e/live/inbox.spec.ts` drives the
+ *  conversations themselves. Nothing is located by a label —
  *  every string on screen is translated. Desktop, tablet and phone are all
  *  checked for sideways overflow.
  */
 
-const ROUTE = '/chat'
+const ROUTE = '/inbox'
 
 const PHONE = { width: 390, height: 844 }
 const TABLET = { width: 768, height: 1024 }
@@ -87,12 +84,14 @@ test.describe('Inbox — phone', () => {
   })
 })
 
-// ── Board regions and phone chrome (acceptance review) ──
-test.describe('Inbox — board regions', () => {
+test.describe('Inbox — demo build', () => {
   test('says the conversations are not available, in plain words with no endpoint', async ({ browser }, info) => {
-    const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/chat')
+    const { context, page, lang } = await openAt(browser, info, DESKTOP, ROUTE)
     try {
-      await expectNotAvailable(page, lang, 'Conversations')
+      const main = page.locator('main')
+      await expect(main.getByText(say(lang, 'Conversations are not available in this demo'))).toBeVisible()
+      await expect(main.getByText(say(lang, 'Choose a conversation'))).toBeVisible()
+      await expect(main.getByRole('list', { name: say(lang, 'Conversations'), exact: true })).toHaveCount(0)
       await expect(page.locator('main [translate="no"]')).toHaveCount(0)
       await expectNoEndpointText(page)
     } finally {

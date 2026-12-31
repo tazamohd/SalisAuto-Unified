@@ -4,12 +4,8 @@ import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
-import {
-  repairCasesApi,
-  type RepairCasePhotoRow,
-  type RepairCaseRow,
-  type RepairCaseStage,
-} from '@/data/repository'
+import type { RepairCasePhotoRow, RepairCaseRow, RepairCaseStage } from '@/data/repository'
+import { repairCasesApi } from '@/data/repository/apis-repair-cases'
 import { bilingualReason } from '@/lib/refusal-text'
 import { claimActionFailureMessage } from './api'
 

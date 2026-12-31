@@ -558,16 +558,40 @@ Evidence (2026-12-31, A015):
 **Port and verify Inbox**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Awaiting acceptance — built and tested, 2026-12-31
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-058
 
-Candidate: `CallCenter` `/call-center`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Candidate: `CallCenter` `/call-center`. Identity: `Inbox` at `/inbox`, not the candidate (confirmed from the design files its header names; `/call-center` is the Agent Console). Historical report: Not assessed in this review.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
 - [ ] Evidence and closure disposition recorded.
+
+Evidence (2026-12-31, A015):
+
+- **Disposition:** built and tested. Waiting for the product owner to accept the differences from the design listed below.
+- **What was missing and now works (migration 0231, number approved by the product owner).** Each member of staff has their own count of unread portal messages. The first to reply holds the conversation, and a colleague can take it over. A conversation can be closed, and opens again by itself when the customer writes. The list can show open conversations, your own, or closed ones.
+- **One true list.** The page used to join three separate reads in the browser: the 25 newest calls, and the newest portal messages and chats, so an older unanswered customer could be missing. The server now returns one list of up to 200 conversations, only of the kinds the role may read, and says when there are more.
+- **Quick replies.** Managers write up to 12, in Arabic and English. One tap puts the wording in the customer's language in the reply box; nothing is sent until staff press send. The list starts empty.
+- **Pay link and photos.** One button puts a notice in the customer's app, in their language, at most once an hour; it opens the invoice to pay, or the inspection photos the workshop released. The other opens WhatsApp with the same words for staff to send.
+- **The customer beside the conversation** is found by their record, no longer by a matching name: tier, visits, balance, preferred channel, open job cards with stage and promised time.
+- **Fixed on the way.** The portal reply box accepted 4,000 characters though the server takes 2,000. A long conversation opened at its oldest message. The customer's app did not open a notice about payment.
+- **Who sees what.** A branch's staff see conversations of the customers they may read. The unread mark is private to its reader. Customers and outside parties read none of the three new tables.
+- **Tests.** `server/tests/inbox.test.ts` (19) on a real database, `packages/contract/test/inbox.test.ts`, `app/tests/inbox.test.tsx` (16), `app/tests/customer-app-payments-live.test.tsx`, `app/e2e/quadrants/Inbox.spec.ts`, and `app/e2e/live/inbox.spec.ts` on a real server (unread, reply, pay link, take over, close, reopen) with accessibility checks.
+- **No new dependency.** No government or outside service is called; the WhatsApp link opens the app on the staff member's own device.
+
+**Differences from the design, for the product owner to accept.**
+
+- WhatsApp, SMS and email conversations are not there. The system sends on those channels but does not receive; the page says so. `docs/messaging/inbox-open-questions.md` lists what the provider must answer first.
+- Only portal messages have an unread count. Customers cannot write in a chat, and a call is a record.
+- A message a colleague has already answered no longer counts as unread for the others.
+- A call is closed on the Agent Console, where its follow-up is recorded, not here.
+- «Call» opens the device's own dialler.
+- The pay link opens the invoice when one is owed, and the list of invoices when there are several.
+- On a phone the list and the conversation are two screens.
+- The page adds the follow-ups due today, and buttons to close, reopen and take over a conversation.
 
 ### BOARD-059
 

@@ -1,162 +1,256 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { INBOX_NOTICE_REPEAT_MS, type InboxConversation, type InboxCustomer, type InboxNotice, type InboxNoticeKind } from '@contract'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { Money } from '@/components/ui/Money'
 import { PlateTag } from '@/components/ui/PlateTag'
-import { Loading } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
+import { useCollection } from '@/data/useCollection'
+import { inboxApi } from '@/data/repository/apis-inbox'
+import { fill } from '@/lib/fill'
+import { useDateFormat } from '@/lib/formatDate'
+import { isNative } from '@/lib/native'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useEntity } from '@/data/useCollection'
-import { useLastVisit } from '@/screens/crm/useLastVisit'
-import { CLOSED_STAGES, CLOSED_STATUSES } from './shared'
+import { useCustomerProfile, whatsAppHref } from '@/screens/registry/customer-profile-parts'
+import { repositoryMessage } from '@/screens/registry/writes'
+import { STAGE_BADGE } from '@/screens/workshop/stages'
+import { KEYS, useInboxCustomer, useWriteFailed } from './shared'
 
-interface VehicleLike {
-  _id?: string
-  plate?: string
-  make?: string
-  customerId?: string | null
-}
+const CHANNEL_NAME = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email' } as const
 
-interface JobLike {
-  _id?: string
-  id?: string
-  cust?: string
-  veh?: string
-  stage?: string | null
-  st?: string
-}
-
-/** Who the customer is and what of theirs is in the workshop. Vehicles are
- *  read by `customerId`, an exact link. A job card is shown when the record
- *  names it; otherwise open cards are found by the customer's name — the jobs
- *  collection carries no customer id — and labelled as a name match for the
- *  advisor to confirm. */
-export function CustomerAside({
-  customerId,
-  customerName,
-  jobCode,
-}: {
-  customerId: string | null
-  customerName: string
-  jobCode: string | null
-}) {
-  const { t } = usePreferences()
-  const lastVisit = useLastVisit()
+/** Who the customer is to the workshop, what of theirs is in it, and the two
+ *  things staff send while answering: what is left to pay, and the inspection
+ *  photos. Everything is read by the customer's id. */
+export function CustomerAside({ customerId, conversation }: { customerId: string | null; conversation: InboxConversation | undefined }) {
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
-  const customer = useEntity('customers', customerId ?? undefined)
-  const name = customer.data?.name ?? customerName
-  const vehicles = useCollection(
-    'vehicles',
-    { filter: { customerId: customerId ?? '' }, pageSize: 10 },
-    { enabled: Boolean(customerId) && can('vehicles', 'v') },
-  )
-  const jobs = useCollection('jobs', { q: name, pageSize: 20 }, { enabled: !jobCode && Boolean(name) && can('jobcards', 'v') })
-  const ownVehicles = ((vehicles.data ?? []) as readonly VehicleLike[]).filter((v) => !v.customerId || v.customerId === customerId)
-  const openJobs = ((jobs.data ?? []) as readonly JobLike[]).filter(
-    (j) => j.cust === name && !CLOSED_STAGES.has(j.stage ?? '') && !CLOSED_STATUSES.has(j.st ?? ''),
-  )
-
-  const phone = customer.data?.phone
-  const jobLinks: { code: string; vehicle?: string }[] = jobCode
-    ? [{ code: jobCode }]
-    : openJobs.slice(0, 3).flatMap((job) => (job.id ? [{ code: job.id, vehicle: job.veh }] : []))
+  const customer = useInboxCustomer(customerId)
+  const data = customer.data
+  const canReply = can('crm', 'c') || can('callcenter', 'c')
+  const named = conversation?.jobCode && !data?.jobs?.some((job) => job.code === conversation.jobCode) ? conversation.jobCode : null
 
   return (
     <Card padded dense className="flex flex-col gap-3">
       <Bilingual en="Context" as="h2" inline className="m-0 text-base font-bold text-heading" />
-      {customerId ? (
-        customer.isLoading ? (
-          <Loading inline label="Loading…" />
-        ) : (
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <Link
-              to={`/customer-detail?name=${encodeURIComponent(name)}`}
-              className="flex min-w-0 flex-col gap-0.5 text-body no-underline hover:underline"
-            >
-              <span className="truncate text-sm font-semibold text-heading">{name || '—'}</span>
-              {phone ? (
-                <span dir="ltr" className="self-start font-mono text-xs text-muted">
-                  {phone}
-                </span>
-              ) : null}
-            </Link>
-            {phone ? (
-              <a
-                href={`tel:${phone.replace(/\s+/g, '')}`}
-                className="inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
-              >
-                <Icon name="Phone" size={16} />
-                {t('Call')}
-              </a>
-            ) : null}
-          </div>
-        )
-      ) : (
+      {!customerId ? (
         <p className="m-0 text-[13px] text-muted">{t('This record is not linked to a customer.')}</p>
-      )}
-
-      {/*  Inbox.dc.html writes one line here — «11 زيارة · رصيد 1,546.75 ·
-           يفضّل واتساب» — so the advisor answers knowing who this is to the
-           workshop. Two of its three facts have no source this screen's roles
-           may read: a customer balance exists only as the aging report
-           (`GET /accounting/reports/aging`), gated on `accounting:v`, which the
-           call-centre agent, advisor and receptionist do not hold; and the
-           preferred channel lives in the customer's own notification
-           preferences, whose routes refuse staff outright (403) rather than
-           hand one person the whole tenant's switches. The visit count is not
-           a field anywhere. These two are on the customer row this card has
-           already fetched, so they answer the same question at no cost. */}
-      {customer.data ? (
-        <p className="m-0 text-xs text-muted">
-          {t('Last visit')}: {lastVisit(customer.data) ?? '—'} &middot; {t('Lifetime')}{' '}
-          <span dir="ltr" className="font-mono">
-            {customer.data.spent}
-          </span>
-        </p>
-      ) : null}
-
-      {jobLinks.length > 0 ? (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {jobLinks.map((job) => (
-            <li key={job.code}>
-              <Link
-                to={`/job-card-detail?id=${encodeURIComponent(job.code)}`}
-                className="flex flex-col gap-0.5 rounded-md bg-blue-tint px-3 py-2.5 text-body no-underline hover:brightness-[.96]"
-              >
-                <span dir="ltr" className="self-start font-mono text-[13px] font-semibold text-blue-ink">
-                  {job.code}
-                </span>
-                {job.vehicle ? <span className="text-xs">{job.vehicle}</span> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : jobs.isLoading ? (
+      ) : customer.isError ? (
+        <ErrorState
+          title={t('Could not read the customer')}
+          description={repositoryMessage(customer.error, t, rtl)}
+          onRetry={() => void customer.refetch()}
+        />
+      ) : customer.isLoading ? (
         <Loading inline label="Loading…" />
       ) : (
-        <p className="m-0 text-[13px] text-muted">{t('No open job card found for this customer.')}</p>
+        <Who customerId={customerId} name={data?.name ?? conversation?.customerName ?? '—'} />
       )}
-      {!jobCode && jobLinks.length > 0 ? (
-        <p className="m-0 text-xs text-muted">{t('Matched by customer name — confirm before acting.')}</p>
+
+      {named ? <JobLink code={named} /> : null}
+      {data?.jobs?.map((job) => (
+        <JobLink key={job.id} code={job.code} stage={t(STAGE_BADGE[job.stage])}>
+          {job.vehicleLabel ? <bdi>{job.vehicleLabel}</bdi> : null}
+          {job.plate ? <PlateTag plate={job.plate} /> : null}
+          {job.promisedAt ? <Promised at={job.promisedAt} /> : null}
+        </JobLink>
+      ))}
+      {data?.jobs && data.jobs.length === 0 && !named ? (
+        <>
+          <p className="m-0 text-[13px] text-muted">{t('No open job card found for this customer.')}</p>
+          <Vehicles customerId={data.customerId} />
+        </>
       ) : null}
 
-      {customerId ? (
-        vehicles.isLoading ? null : vehicles.error ? (
-          <p role="alert" className="m-0 text-[13px] text-orange-ink">{t('Could not load the vehicles.')}</p>
-        ) : ownVehicles.length === 0 ? (
-          <p className="m-0 text-[13px] text-muted">{t('No vehicle on file for this customer.')}</p>
-        ) : (
-          <ul aria-label={t('Vehicles')} className="m-0 flex list-none flex-col gap-2 p-0">
-            {ownVehicles.map((vehicle) => (
-              <li key={vehicle._id ?? vehicle.plate} className="flex flex-wrap items-center gap-2">
-                {vehicle.plate ? <PlateTag plate={vehicle.plate} /> : null}
-                <span className="text-[13px] text-body">{vehicle.make}</span>
-              </li>
-            ))}
-          </ul>
-        )
+      {data && canReply && can('invoices', 'v') ? (
+        <Send kind="pay-link" customer={data} notice={data.payLink} label="Send pay link" nothing="Nothing is left to pay.">
+          {data.payLink ? (
+            <>
+              {t('Left to pay')}: <Money halalas={data.payLink.totalHalalas} />
+            </>
+          ) : null}
+        </Send>
+      ) : null}
+      {data && canReply && can('jobcards', 'v') ? (
+        <Send kind="photos" customer={data} notice={data.photos} label="Send inspection photos" nothing="No inspection photos are released to the customer yet.">
+          {data.photos ? (
+            <>
+              {fill(t('Photos: {count}'), { count: data.photos.photos })} · <bdi className="font-mono">{data.photos.jobCode}</bdi>
+            </>
+          ) : null}
+        </Send>
+      ) : null}
+      {data && canReply && (data.payLink || data.photos) && !data.hasLogin ? (
+        <p className="m-0 text-[13px] text-body">{t('This customer cannot sign in to the app yet, so send it on WhatsApp.')}</p>
       ) : null}
     </Card>
   )
 }
 
+/** Name and tier, then visits, balance and the channel they asked for. A part
+ *  the role may not see, or the customer never chose, is left out. */
+function Who({ customerId, name }: { customerId: string; name: string }) {
+  const { t } = usePreferences()
+  const facts = useCustomerProfile(customerId).data
+  const lines: { key: string; node: ReactNode }[] = []
+  if (facts && facts.visits !== null) lines.push({ key: 'visits', node: fill(t('Visits: {count}'), { count: facts.visits }) })
+  if (facts && facts.balanceHalalas !== null) lines.push({ key: 'balance', node: <>{t('Balance due')}: <Money halalas={facts.balanceHalalas} /></> })
+  const channel = facts?.contact?.channels[0]
+  if (channel) lines.push({ key: 'channel', node: fill(t('Prefers {channel}'), { channel: t(CHANNEL_NAME[channel]) }) })
+  return (
+    <Link to={`/customer-detail?id=${encodeURIComponent(customerId)}`} className="flex min-w-0 flex-col gap-0.5 text-body no-underline hover:underline">
+      <span className="text-sm font-semibold text-heading">
+        <bdi>{name}</bdi>
+        {facts?.loyaltyTier ? (
+          <>
+            {' · '}
+            <bdi>{facts.loyaltyTier}</bdi>
+          </>
+        ) : null}
+      </span>
+      {lines.length > 0 ? (
+        <span className="text-xs text-muted">
+          {lines.map((line, index) => (
+            <span key={line.key}>
+              {index > 0 ? ' · ' : ''}
+              {line.node}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </Link>
+  )
+}
+
+function JobLink({ code, stage, children }: { code: string; stage?: string; children?: ReactNode }) {
+  return (
+    <Link
+      to={`/job-card-detail?id=${encodeURIComponent(code)}`}
+      className="flex flex-col gap-1 rounded-md bg-blue-tint px-3 py-2.5 text-body no-underline hover:brightness-[.96]"
+    >
+      <span className="text-[13px] font-semibold text-blue-ink">
+        <span dir="ltr" className="font-mono">
+          {code}
+        </span>
+        {stage ? ` · ${stage}` : ''}
+      </span>
+      {children ? <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">{children}</span> : null}
+    </Link>
+  )
+}
+
+function Promised({ at }: { at: string }) {
+  const { t } = usePreferences()
+  const dates = useDateFormat()
+  return (
+    <span>
+      {t('Promised for')} {dates.dateTime(at)}
+    </span>
+  )
+}
+
+/** Shown when nothing of theirs is in the workshop. */
+function Vehicles({ customerId }: { customerId: string }) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const vehicles = useCollection('vehicles', { filter: { customerId }, pageSize: 10 }, { enabled: can('vehicles', 'v') })
+  if (!vehicles.data) return vehicles.error ? <p role="alert" className="m-0 text-[13px] text-orange-ink">{t('Could not load the vehicles.')}</p> : null
+  if (vehicles.data.length === 0) return <p className="m-0 text-[13px] text-muted">{t('No vehicle on file for this customer.')}</p>
+  return (
+    <ul aria-label={t('Vehicles')} className="m-0 flex list-none flex-col gap-2 p-0">
+      {vehicles.data.map((vehicle) => (
+        <li key={vehicle._id ?? vehicle.plate} className="flex flex-wrap items-center gap-2">
+          {vehicle.plate ? <PlateTag plate={vehicle.plate} /> : null}
+          <span className="text-[13px] text-body">{vehicle.make}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The same words on WhatsApp, for staff to send. The address is added only
+ *  for a customer who can sign in, and only from a browser: inside the phone
+ *  app the page's own address is not one a customer can open. */
+function chatHref(customer: InboxCustomer, notice: InboxNotice): string | null {
+  const href = whatsAppHref(customer.phone)
+  if (!href) return null
+  const text = customer.hasLogin && !isNative() ? `${notice.body}\n${window.location.origin}${notice.link}` : notice.body
+  return `${href}?text=${encodeURIComponent(text)}`
+}
+
+function Send({
+  kind,
+  customer,
+  notice,
+  label,
+  nothing,
+  children,
+}: {
+  kind: InboxNoticeKind
+  customer: InboxCustomer
+  notice: InboxNotice | null
+  label: string
+  nothing: string
+  children: ReactNode
+}) {
+  const { t } = usePreferences()
+  const dates = useDateFormat()
+  const client = useQueryClient()
+  const toast = useToast()
+  const failed = useWriteFailed()
+  const send = useMutation({
+    mutationFn: () => inboxApi!.send(customer.customerId, kind),
+    onSuccess: (next) => {
+      client.setQueryData([...KEYS.customer, customer.customerId], next)
+      toast.show({ title: t('Sent to the customer’s app') })
+    },
+    onError: (cause) => {
+      failed(cause)
+      void client.invalidateQueries({ queryKey: KEYS.customer })
+    },
+  })
+  const recent = notice?.sentAt != null && Date.now() - Date.parse(notice.sentAt) < INBOX_NOTICE_REPEAT_MS
+  const chat = notice ? chatHref(customer, notice) : null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          className="min-h-11 flex-1"
+          disabled={!notice || recent || !customer.hasLogin}
+          loading={send.isPending}
+          onClick={() => send.mutate()}
+        >
+          <Icon name={recent ? 'Check' : kind === 'photos' ? 'Camera' : 'CreditCard'} size={16} />
+          {t(label)}
+        </Button>
+        {chat ? (
+          <a
+            href={chat}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${t(label)} · ${t('Send on WhatsApp')}`}
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded border border-border bg-card px-3 text-sm font-semibold text-heading no-underline hover:text-salis-blue"
+          >
+            <Icon name="MessageCircle" size={16} />
+            {t('WhatsApp')}
+          </a>
+        ) : null}
+      </div>
+      <p className="m-0 text-xs text-muted">
+        {notice ? children : t(nothing)}
+        {notice?.sentAt ? (
+          <>
+            {' · '}
+            {t('Last sent in the app')}: {dates.dateTime(notice.sentAt)}
+          </>
+        ) : null}
+      </p>
+    </div>
+  )
+}

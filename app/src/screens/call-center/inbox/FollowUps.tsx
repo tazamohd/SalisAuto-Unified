@@ -27,7 +27,7 @@ export function FollowUps() {
 
   let body: ReactNode
   if (callCenterApi === null) {
-    body = <p className="m-0 text-[13px] text-muted">{t('The follow-up queue is read from the live API. This demo build has none to show.')}</p>
+    body = <p className="m-0 text-[13px] text-muted">{t("The follow-up queue is read from the workshop's server, which this build is not connected to. This demo build has none to show.")}</p>
   } else if (queue.isLoading) {
     body = <Loading label="Loading follow-ups…" rows={3} />
   } else if (queue.error || !queue.data) {
