@@ -1,9 +1,10 @@
-**Status:** OPERATIONAL PROCEDURE, written and not yet run · **Owner:** the repository owner **[H]** · **Last reviewed:** 2026-12-30
+**Status:** OPERATIONAL PROCEDURE, written and not yet run · **Owner:** the repository owner **[H]** · **Last reviewed:** 2026-12-31
 
 # Staging acceptance checklist: P0-1, P0-2, P0-3, P2-1
 
 **Environment:** https://staging.salisauto.app (API https://api.salisauto.app)
-**Deployed commit:** `cda8463be266048553d4e7ced6f4e323b99d5741` (Deploy API run 52329635055, stage)
+**Last smoke-checked commit:** `a1c884d00cae10f37517dc3538702100fcf347ae` (Deploy API run 52771223999, stage, 2026-12-30). It contains all four packages; the anonymous smoke checks passed on it.
+**Commit under test:** staging is redeployed often, so this header goes out of date. Before you start, read the commit from the latest successful "Deploy API" run for stage in GitHub Actions and write it here: `____________`. It must contain `cda8463be`, the last of the four package merges.
 **Evidence rule:** No MVP scenario is PASS until the matching rows below are filled in with evidence.
 
 ## How to use this
