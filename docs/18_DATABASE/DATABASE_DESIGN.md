@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-PostgreSQL, accessed through Drizzle ORM. 309 tables, 5702 columns, 231 migrations.
+PostgreSQL, accessed through Drizzle ORM. 312 tables, 5739 columns, 232 migrations.
 
 ## Migrations
 
@@ -247,24 +247,25 @@ PostgreSQL, accessed through Drizzle ORM. 309 tables, 5702 columns, 231 migratio
 | `server/drizzle/0228_fleet_portal_every_branch.sql` | — |
 | `server/drizzle/0229_erased_login_cannot_sign_in.sql` | — |
 | `server/drizzle/0230_fleet_agreed_terms.sql` | — |
+| `server/drizzle/0231_inbox_conversations.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 339 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 339 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 342 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 342 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 56 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 339 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 342 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 289 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 292 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 88 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **529 of 954** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 425 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **534 of 963** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 429 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -782,6 +783,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `chat_threads` | `chat_threads_org_id_key` | yes | orgId, id |
 | `chat_threads` | `chat_threads_org_idx` | no | orgId, status, lastMessageAt |
 | `chat_messages` | `chat_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `inbox_conversations` | `inbox_conversations_subject_key` | yes | orgId, channel, subjectId |
+| `inbox_reads` | `inbox_reads_reader_key` | yes | orgId, userId, customerId |
+| `inbox_quick_replies` | `inbox_quick_replies_org_idx` | no | orgId, createdAt |
 | `insurance_policies` | `insurance_policies_org_number_idx` | yes | orgId, policyNumber |
 | `insurance_policies` | `insurance_policies_org_idx` | no | orgId, branchId, status |
 | `insurance_policies` | `insurance_policies_org_id_key` | yes | orgId, id |

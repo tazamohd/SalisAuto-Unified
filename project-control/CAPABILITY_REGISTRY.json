@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1716,
-    "endpointsTotal": 1716
+    "endpointsMapped": 1729,
+    "endpointsTotal": 1729
   },
   "capabilities": [
     {
@@ -508,7 +508,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 44,
+      "endpointCount": 45,
       "endpoints": [
         "API-GET-CUSTOMER-REGISTER",
         "API-GET-CUSTOMER-REGISTER-ID",
@@ -547,6 +547,7 @@
         "API-FLEETS-POSTBULK-DELETE",
         "API-FLEETS-POSTBULK-UPDATE",
         "API-FLEETS-GETEXPORT",
+        "API-GET-INBOX-CUSTOMERS-ID",
         "API-PARTNERS-GET-LIST",
         "API-PARTNERS-POST-LIST",
         "API-PARTNERS-GETID",
@@ -1792,7 +1793,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 122,
+      "endpointCount": 127,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1897,6 +1898,11 @@
         "API-FEEDBACK-POSTBULK-DELETE",
         "API-FEEDBACK-POSTBULK-UPDATE",
         "API-FEEDBACK-GETEXPORT",
+        "API-GET-INBOX-CONVERSATIONS",
+        "API-POST-INBOX-PORTAL-CUSTOMERID-CLOSE",
+        "API-POST-INBOX-PORTAL-CUSTOMERID-READ",
+        "API-POST-INBOX-PORTAL-CUSTOMERID-REOPEN",
+        "API-GET-INBOX-QUICK-REPLIES",
         "API-SALESPLAYBOOKENTRIES-GET-LIST",
         "API-SALESPLAYBOOKENTRIES-POST-LIST",
         "API-SALESPLAYBOOKENTRIES-DELETEID",
@@ -2393,7 +2399,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 251,
+      "endpointCount": 258,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2507,6 +2513,13 @@
         "API-FRANCHISEUNITS-POSTBULK-DELETE",
         "API-FRANCHISEUNITS-POSTBULK-UPDATE",
         "API-FRANCHISEUNITS-GETEXPORT",
+        "API-GET-INBOX-CONVERSATIONS-CHANNEL-ID",
+        "API-POST-INBOX-CONVERSATIONS-CHANNEL-ID-TAKE",
+        "API-POST-INBOX-CUSTOMERS-ID-PAY-LINK",
+        "API-POST-INBOX-CUSTOMERS-ID-PHOTOS",
+        "API-POST-INBOX-QUICK-REPLIES",
+        "API-DELETE-INBOX-QUICK-REPLIES-ID",
+        "API-PUT-INBOX-QUICK-REPLIES-ID",
         "API-GET-INTEGRATION-CENTER",
         "API-GET-INTEGRATION-CENTER-KEY",
         "API-DELETE-INTEGRATION-CENTER-KEY-CREDENTIALS",

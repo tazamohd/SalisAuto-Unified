@@ -10,7 +10,7 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-12-27 · 20 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-31 · 22 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,11 +24,13 @@
 | POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | token | `callLogs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/call-logs/export` | callcenter:? | token | `callLogs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inbox/conversations` | callcenter:? | token | — | — | 3 | `server/src/routes/inbox.ts` |
+| GET | `/api/v1/inbox/quick-replies` | callcenter:? | token | — | — | 3 | `server/src/routes/inbox.ts` |
 | GET | `/api/v1/support-tickets` | callcenter:? | token | `supportTickets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id` | callcenter:? | token | `supportTickets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/support-tickets/export` | callcenter:? | token | `supportTickets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/support/chat/threads` | callcenter:v | token | — | — | 2 | `server/src/routes/chat.ts` |
+| GET | `/api/v1/support/chat/threads` | callcenter:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | POST | `/api/v1/support/chat/threads` | callcenter:c | token | — | — | 2 | `server/src/routes/chat.ts` |
 | GET | `/api/v1/support/chat/threads/:id` | callcenter:v | token | — | — | 1 | `server/src/routes/chat.ts` |
 | POST | `/api/v1/support/chat/threads/:id/messages` | callcenter:c | token | — | — | 1 | `server/src/routes/chat.ts` |

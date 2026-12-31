@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-31
 
 ## The one thing to read first
 
-Of 954 relationships in the model, **529 are backed by a database foreign key** and **425 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 963 relationships in the model, **534 are backed by a database foreign key** and **429 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -782,6 +782,15 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-CHAT-MESSAGES-ORG-ID | `chat_messages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CHAT-MESSAGES-BRANCH-ID | `chat_messages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CHAT-MESSAGES-THREAD-ID | `chat_messages` | `thread_id` | `chat_threads` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INBOX-CONVERSATIONS-ORG-ID | `inbox_conversations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INBOX-CONVERSATIONS-BRANCH-ID | `inbox_conversations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INBOX-CONVERSATIONS-CUSTOMER-ID | `inbox_conversations` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-INBOX-READS-ORG-ID | `inbox_reads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INBOX-READS-BRANCH-ID | `inbox_reads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INBOX-READS-CUSTOMER-ID | `inbox_reads` | `customer_id` | `customers` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INBOX-READS-USER-ID | `inbox_reads` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-INBOX-QUICK-REPLIES-ORG-ID | `inbox_quick_replies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INBOX-QUICK-REPLIES-BRANCH-ID | `inbox_quick_replies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-INSURANCE-POLICIES-ORG-ID | `insurance_policies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-INSURANCE-POLICIES-BRANCH-ID | `insurance_policies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-INSURANCE-POLICIES-CUSTOMER-ID | `insurance_policies` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
@@ -1049,6 +1058,8 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `portal_messages` | `author_user_id` |
 | `message_deliveries` | `provider_message_id` |
 | `chat_messages` | `author_user_id` |
+| `inbox_conversations` | `subject_id` |
+| `inbox_conversations` | `owner_id` |
 | `insurance_claims` | `incident_id` |
 | `insurance_case_events` | `incident_id` |
 | `insurance_claim_supplements` | `authorization_id` |

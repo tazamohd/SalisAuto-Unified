@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-31
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 122 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 127 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -126,7 +126,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 3 |
+| GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 2 |
 | POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 3 |
 | GET | `/api/v1/crm/public-leads` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/public-leads/:id` | crm:v | explicit | — | 1 |
@@ -164,6 +164,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/export` | crm:? | generated | — | 2 |
+| GET | `/api/v1/inbox/conversations` | callcenter:? | explicit | — | 3 |
+| POST | `/api/v1/inbox/portal/:customerId/close` | crm:e | explicit | — | 1 |
+| POST | `/api/v1/inbox/portal/:customerId/read` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/inbox/portal/:customerId/reopen` | crm:e | explicit | — | 1 |
+| GET | `/api/v1/inbox/quick-replies` | callcenter:? | explicit | — | 3 |
 | GET | `/api/v1/sales-playbook` | crm:? | generated | — | 2 |
 | POST | `/api/v1/sales-playbook` | crm:? | generated | — | 2 |
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
@@ -177,7 +182,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/support-tickets/:id` | callcenter:? | generated | — | 2 |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | explicit | — | 1 |
 | GET | `/api/v1/support-tickets/export` | callcenter:? | generated | — | 2 |
-| GET | `/api/v1/support/chat/threads` | callcenter:v | explicit | — | 2 |
+| GET | `/api/v1/support/chat/threads` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/support/chat/threads` | callcenter:c | explicit | — | 2 |
 | GET | `/api/v1/support/chat/threads/:id` | callcenter:v | explicit | — | 1 |
 | POST | `/api/v1/support/chat/threads/:id/messages` | callcenter:c | explicit | — | 1 |

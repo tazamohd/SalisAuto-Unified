@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-12-30 · 103 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-31 · 106 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/opportunities/export` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 3 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 2 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/crm/portal-messages` | crm:c | token | — | — | 3 | `server/src/routes/portal.ts` |
 | GET | `/api/v1/crm/public-leads` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |
 | GET | `/api/v1/crm/public-leads/:id` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |
@@ -98,7 +98,7 @@
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/export` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 7 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 8 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -108,6 +108,9 @@
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customer-feedback/export` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/inbox/portal/:customerId/close` | crm:e | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| POST | `/api/v1/inbox/portal/:customerId/read` | crm:v | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| POST | `/api/v1/inbox/portal/:customerId/reopen` | crm:e | token | — | — | 1 | `server/src/routes/inbox.ts` |
 | GET | `/api/v1/sales-playbook` | crm:? | token | `salesPlaybookEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/sales-playbook` | crm:? | token | `salesPlaybookEntries` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | token | `salesPlaybookEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

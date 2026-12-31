@@ -8,14 +8,14 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '../finance/money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, usePagedCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { usePagedCollection, useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
@@ -71,7 +71,7 @@ export function StaffDirectory() {
   )
 
   const employees = usePagedCollection('employees', query)
-  const departments = useCollection('departments')
+  const departments = useWholeCollection('departments')
   const deptName = useMemo(() => {
     const map = new Map<string, string>()
     for (const d of (departments.data ?? []) as Dept[]) {
@@ -320,7 +320,7 @@ function CreateEmployee({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('employees')
-  const departments = useCollection('departments')
+  const departments = useWholeCollection('departments')
 
   const [name, setName] = useState('')
   const [title, setTitle] = useState('')
@@ -329,8 +329,11 @@ function CreateEmployee({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
 
   const deptRows = (departments.data ?? []) as Dept[]
-  const salaryHalalas = Math.round(parseSar(salary) * 100)
-  const valid = name.trim().length > 0 && salaryHalalas >= 0 && salary.trim().length > 0
+  /* `null` for text that is not an amount: a mistyped salary stops the form,
+   * and is never saved as zero. */
+  const salaryHalalas = typedHalalas(salary)
+  const salaryUnreadable = salary.trim().length > 0 && salaryHalalas === null
+  const valid = name.trim().length > 0 && salaryHalalas !== null
 
   async function submit() {
     if (!valid) return
@@ -419,10 +422,17 @@ function CreateEmployee({ onClose }: { onClose: () => void }) {
           inputMode="decimal"
           dir="ltr"
           value={salary}
+          invalid={salaryUnreadable}
           disabled={busy}
           onChange={(e) => setSalary(e.target.value)}
+          aria-describedby={salaryUnreadable ? 'emp-salary-error' : undefined}
           placeholder="0.00"
         />
+        {salaryUnreadable ? (
+          <span id="emp-salary-error" role="alert" className="text-[11px] text-salis-orange-ink">
+            {t('Enter an amount such as 6500.00.')}
+          </span>
+        ) : null}
       </div>
     </Modal>
   )

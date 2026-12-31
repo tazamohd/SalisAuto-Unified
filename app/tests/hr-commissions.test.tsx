@@ -56,7 +56,15 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return {
     ...actual,
+    /* One page, as the server sends it: 25 rows. */
     useCollection: (key: string) => ({
+      data: (rows[key] ?? []).slice(0, 25),
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
+    useWholeCollection: (key: string) => ({
       data: rows[key] ?? [],
       isLoading: false,
       isError: false,
@@ -185,6 +193,25 @@ describe('creating a rule converts at the boundary', () => {
     const sent = createRule.mock.calls[0]?.[0] as Record<string, unknown>
     expect(sent.fixedHalalas).toBe(15_000)
     expect(sent).not.toHaveProperty('rateBps')
+  })
+
+  it('refuses a percentage or an amount it cannot read whole', async () => {
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(await screen.findByRole('button', { name: 'New rule' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Rule name'), { target: { value: 'Mistyped' } })
+    for (const typed of ['10,5', '10abc', '101', '-5']) {
+      fireEvent.change(within(dialog).getByLabelText('Percentage'), { target: { value: typed } })
+      expect(within(dialog).getByRole('alert'), typed).toHaveTextContent('Enter a percentage from 0 to 100')
+      expect(within(dialog).getByRole('button', { name: 'Add rule' }), typed).toBeDisabled()
+    }
+    fireEvent.change(within(dialog).getByLabelText('Amount'), { target: { value: 'fixed' } })
+    for (const typed of ['abc', '150x', '1,5']) {
+      fireEvent.change(within(dialog).getByLabelText('Fixed amount (SAR)'), { target: { value: typed } })
+      expect(within(dialog).getByRole('alert'), typed).toHaveTextContent('Enter an amount such as 6500.00.')
+      expect(within(dialog).getByRole('button', { name: 'Add rule' }), typed).toBeDisabled()
+    }
+    expect(createRule).not.toHaveBeenCalled()
   })
 
   it('will not submit a service rule with no service named', async () => {
