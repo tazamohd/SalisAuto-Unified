@@ -50,11 +50,11 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-AI | FUTURE | FUTURE | FULL | 8 | 0 | 0 |
 | CAP-BILLING | ALL | MVP_REQUIRED | MVP | 11 | 11 | 67 |
 | CAP-BILLING | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 0 | 0 |
-| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 122 |
+| CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 127 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
 | CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 7 | 24 |
-| CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 5 | 5 | 44 |
+| CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 5 | 5 | 47 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
 | CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 72 |
 | CAP-HR | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
@@ -63,7 +63,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-HR | PAYROLL | POST_MVP | FULL | 3 | 3 | 20 |
 | CAP-IDENTITY | AUTH | MVP_REQUIRED | MVP | 30 | 14 | 52 |
 | CAP-INVENTORY | ALL | MVP_REQUIRED | MVP | 13 | 13 | 75 |
-| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 53 | 51 | 251 |
+| CAP-PLATFORM | CORE | MVP_REQUIRED | MVP | 53 | 51 | 256 |
 | CAP-PLATFORM | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 1 | 1 | 0 |
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 40 | 40 | 19 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 475 of 475 attributed. Endpoints: 1716 of 1716. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 475 of 475 attributed. Endpoints: 1729 of 1729. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

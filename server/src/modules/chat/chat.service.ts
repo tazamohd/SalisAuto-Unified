@@ -13,6 +13,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
+import { replied } from '../inbox/inbox.service'
 import { loadCustomer } from '../loyalty/loyalty.service'
 import * as repo from './chat.repository'
 import type { MessageRow, ThreadRow } from './chat.repository'
@@ -99,6 +100,7 @@ async function appendMessage(tx: Tx, principal: Principal, thread: ThreadRow, bo
   })
   if (!message) throw notFound('Chat message')
   await repo.touchThread(tx, thread.id, message.createdAt, principal.userId)
+  await replied(tx, principal, { channel: 'chat', subjectId: thread.id, customerId: thread.customerId })
   return message
 }
 

@@ -29,7 +29,7 @@
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-notification-preferences.ts` |
 | POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | token | — | — | 3 | `server/src/routes/customer-notification-preferences.ts` |
-| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | token | — | — | 7 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | token | — | — | 8 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | token | — | — | 1 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | token | — | — | 1 | `server/src/routes/pdpl.ts` |

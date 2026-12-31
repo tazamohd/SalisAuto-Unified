@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-12-31
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**339 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 298 tenant-scoped tables, **0 lack a policy**.
+**342 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 301 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1324,6 +1324,21 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_fleet_portal_delete` | `appointments` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
 | `r_fleet_portal_update` | `fleet_estimate_decisions` | RESTRICTIVE | UPDATE | `(SELECT app_fleet_portal()) IS NULL` |
 | `r_fleet_portal_delete` | `fleet_estimate_decisions` | RESTRICTIVE | DELETE | `(SELECT app_fleet_portal()) IS NULL` |
+| `p_tenant` | `inbox_conversations` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `inbox_conversations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_customer` | `inbox_conversations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)` |
+| `r_self` | `inbox_conversations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `inbox_conversations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `inbox_reads` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `inbox_reads` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_customer` | `inbox_reads` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)` |
+| `r_reader` | `inbox_reads` | RESTRICTIVE | ALL | `user_id = (SELECT app_user())` |
+| `r_self` | `inbox_reads` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `inbox_reads` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `inbox_quick_replies` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `inbox_quick_replies` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `inbox_quick_replies` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `inbox_quick_replies` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1697,6 +1712,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `job_cards_customer_visit_delete` | `job_cards` | `customer_last_visit_apply` | `server/drizzle/0221_customer_vehicle_count_last_visit.sql` |
 | `campaign_messages_bump_version` | `campaign_messages` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
 | `campaign_settings_bump_version` | `campaign_settings` | `bump_version` | `server/drizzle/0227_campaign_sends.sql` |
+| `inbox_conversations_bump_version` | `inbox_conversations` | `bump_version` | `server/drizzle/0231_inbox_conversations.sql` |
+| `inbox_reads_bump_version` | `inbox_reads` | `bump_version` | `server/drizzle/0231_inbox_conversations.sql` |
+| `inbox_quick_replies_bump_version` | `inbox_quick_replies` | `bump_version` | `server/drizzle/0231_inbox_conversations.sql` |
 
 ## Sequence: a request that reads tenant data
 

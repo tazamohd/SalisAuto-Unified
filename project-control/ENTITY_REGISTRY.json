@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 309,
-    "tenantScoped": 298,
-    "branchScoped": 291,
-    "softDelete": 289,
-    "versioned": 291,
-    "audited": 287,
+    "entities": 312,
+    "tenantScoped": 301,
+    "branchScoped": 294,
+    "softDelete": 292,
+    "versioned": 294,
+    "audited": 290,
     "withMoneyColumns": 88,
-    "rlsEnabled": 307,
-    "columns": 5702
+    "rlsEnabled": 310,
+    "columns": 5739
   },
   "entities": [
     {
@@ -537,6 +537,9 @@
         "REL-CUSTOMER-NOTIFICATION-PREFERENCES-ORG-ID",
         "REL-CHAT-THREADS-ORG-ID",
         "REL-CHAT-MESSAGES-ORG-ID",
+        "REL-INBOX-CONVERSATIONS-ORG-ID",
+        "REL-INBOX-READS-ORG-ID",
+        "REL-INBOX-QUICK-REPLIES-ORG-ID",
         "REL-INSURANCE-POLICIES-ORG-ID",
         "REL-INSURANCE-CLAIMS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
@@ -1994,6 +1997,9 @@
         "REL-CUSTOMER-NOTIFICATION-PREFERENCES-BRANCH-ID",
         "REL-CHAT-THREADS-BRANCH-ID",
         "REL-CHAT-MESSAGES-BRANCH-ID",
+        "REL-INBOX-CONVERSATIONS-BRANCH-ID",
+        "REL-INBOX-READS-BRANCH-ID",
+        "REL-INBOX-QUICK-REPLIES-BRANCH-ID",
         "REL-INSURANCE-POLICIES-BRANCH-ID",
         "REL-INSURANCE-CLAIMS-BRANCH-ID",
         "REL-DAMAGE-ASSESSMENTS-BRANCH-ID",
@@ -2563,6 +2569,7 @@
         "REL-DEVICE-TOKENS-USER-ID",
         "REL-NOTIFICATION-PREFERENCES-USER-ID",
         "REL-PORTAL-CONTACT-PREFS-USER-ID",
+        "REL-INBOX-READS-USER-ID",
         "REL-AI-THREADS-USER-ID",
         "REL-AI-MESSAGES-USER-ID",
         "REL-AI-OUTPUTS-USER-ID",
@@ -12725,6 +12732,8 @@
         "REL-CUSTOMER-NOTIFICATIONS-CUSTOMER-ID",
         "REL-CUSTOMER-NOTIFICATION-PREFERENCES-CUSTOMER-ID",
         "REL-CHAT-THREADS-CUSTOMER-ID",
+        "REL-INBOX-CONVERSATIONS-CUSTOMER-ID",
+        "REL-INBOX-READS-CUSTOMER-ID",
         "REL-INSURANCE-POLICIES-CUSTOMER-ID",
         "REL-INSURANCE-INCIDENTS-CUSTOMER-ID",
         "REL-INSURANCE-INCIDENT-PARTIES-CUSTOMER-ID",
@@ -12762,6 +12771,7 @@
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-INBOX-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -84006,7 +84016,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-INBOX-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-MESSAGE-DELIVERIES",
@@ -85390,6 +85402,772 @@
         "REL-CHAT-MESSAGES-ORG-ID",
         "REL-CHAT-MESSAGES-BRANCH-ID",
         "REL-CHAT-MESSAGES-THREAD-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-INBOX-CONVERSATIONS",
+      "property": "inboxConversations",
+      "table": "inbox_conversations",
+      "description": "Who holds a chat or portal conversation, and how far a portal one was closed (`drizzle/0231`). No row until somebody replies, takes it over or closes it. Closed means no customer message is newer than `closedThrough`, so a new one reopens it; a chat keeps `chatThreads.status`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "channel",
+          "column": "channel",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "subjectId",
+          "column": "subject_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "ownerId",
+          "column": "owner_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "closedThrough",
+          "column": "closed_through",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "inbox_conversations_subject_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "channel",
+            "subjectId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "inbox_conversations_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-INBOX-CONVERSATIONS-ORG-ID",
+        "REL-INBOX-CONVERSATIONS-BRANCH-ID",
+        "REL-INBOX-CONVERSATIONS-CUSTOMER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-INBOX-READS",
+      "property": "inboxReads",
+      "table": "inbox_reads",
+      "description": "How far one member of staff has read one customer's portal messages (`drizzle/0231`). Readable by that member of staff alone.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "userId",
+          "column": "user_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "readThrough",
+          "column": "read_through",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "inbox_reads_reader_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "userId",
+            "customerId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "inbox_reads_customer_fk",
+          "columns": [
+            "orgId",
+            "customerId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "customers",
+              "column": "orgId"
+            },
+            {
+              "table": "customers",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "customer_id"
+          ],
+          "referencesTable": "customers",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-INBOX-READS-ORG-ID",
+        "REL-INBOX-READS-BRANCH-ID",
+        "REL-INBOX-READS-CUSTOMER-ID",
+        "REL-INBOX-READS-USER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-INBOX-QUICK-REPLIES",
+      "property": "inboxQuickReplies",
+      "table": "inbox_quick_replies",
+      "description": "The workshop's own ready-made replies, in both languages (`drizzle/0231`).",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id",
+            "onDelete": "restrict"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "textAr",
+          "column": "text_ar",
+          "type": "varchar",
+          "via": null,
+          "length": "300",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "textEn",
+          "column": "text_en",
+          "type": "varchar",
+          "via": null,
+          "length": "300",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "inbox_quick_replies_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "onDelete": "restrict",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-INBOX-QUICK-REPLIES-ORG-ID",
+        "REL-INBOX-QUICK-REPLIES-BRANCH-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
@@ -98505,7 +99283,6 @@
         "TS-APP-E2E-QUADRANTS-INBOX-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CHAT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
-        "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS",

@@ -10,7 +10,7 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-12-31 · 44 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-31 · 47 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,9 @@
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fleets/export` | customers:? | token | `fleets` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/inbox/customers/:id` | customers:v | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| POST | `/api/v1/inbox/customers/:id/pay-link` | customers:v | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| POST | `/api/v1/inbox/customers/:id/photos` | customers:v | token | — | — | 1 | `server/src/routes/inbox.ts` |
 | GET | `/api/v1/partners` | customers:? | token | `partners` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/partners` | customers:? | token | `partners` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -1,9 +1,10 @@
 /** Notifications and messaging: in-app notifications, push devices and
  *  preferences, portal messages, customer notifications, chat and message
  *  deliveries. */
-import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar,
+import { boolean, check, index, pgTable, text, timestamp, uniqueIndex, varchar,
   foreignKey,
 } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
 import { ULID_LENGTH } from './_columns'
 import { tenant } from './_tenant'
 import { jobCards } from './jobs'
@@ -346,4 +347,67 @@ export const chatMessages = pgTable(
       columns: [t.orgId, t.threadId],
       foreignColumns: [chatThreads.orgId, chatThreads.id],
     }).onDelete('restrict'), byThread: index('chat_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt) }),
+)
+
+/** Who holds a chat or portal conversation, and how far a portal one was
+ *  closed (`drizzle/0231`). No row until somebody replies, takes it over or
+ *  closes it. Closed means no customer message is newer than `closedThrough`,
+ *  so a new one reopens it; a chat keeps `chatThreads.status`. */
+export const inboxConversations = pgTable(
+  'inbox_conversations',
+  {
+    ...tenant,
+    /** `chat` · `portal`. */
+    channel: varchar('channel', { length: 16 }).notNull(),
+    /** The chat thread's id, or the customer's for the portal. */
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    ownerId: varchar('owner_id', { length: ULID_LENGTH }),
+    closedThrough: timestamp('closed_through', { withTimezone: true }),
+  },
+  (t) => ({
+    customer: foreignKey({
+      name: 'inbox_conversations_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    bySubject: uniqueIndex('inbox_conversations_subject_key').on(t.orgId, t.channel, t.subjectId),
+    channelKnown: check('inbox_conversations_channel', sql`${t.channel} in ('chat','portal')`),
+    portalOnly: check('inbox_conversations_portal_only', sql`${t.channel} = 'portal' or ${t.closedThrough} is null`),
+    portalSubject: check('inbox_conversations_portal_subject', sql`${t.channel} <> 'portal' or ${t.subjectId} = ${t.customerId}`),
+  }),
+)
+
+/** How far one member of staff has read one customer's portal messages
+ *  (`drizzle/0231`). Readable by that member of staff alone. */
+export const inboxReads = pgTable(
+  'inbox_reads',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    readThrough: timestamp('read_through', { withTimezone: true }).notNull(),
+  },
+  (t) => ({
+    customer: foreignKey({
+      name: 'inbox_reads_customer_fk',
+      columns: [t.orgId, t.customerId],
+      foreignColumns: [customers.orgId, customers.id],
+    }).onDelete('restrict'),
+    byReader: uniqueIndex('inbox_reads_reader_key').on(t.orgId, t.userId, t.customerId),
+  }),
+)
+
+/** The workshop's own ready-made replies, in both languages (`drizzle/0231`). */
+export const inboxQuickReplies = pgTable(
+  'inbox_quick_replies',
+  {
+    ...tenant,
+    textAr: varchar('text_ar', { length: 300 }).notNull(),
+    textEn: varchar('text_en', { length: 300 }).notNull(),
+  },
+  (t) => ({
+    byOrg: index('inbox_quick_replies_org_idx').on(t.orgId, t.createdAt),
+    written: check('inbox_quick_replies_text', sql`btrim(${t.textAr}) <> '' and btrim(${t.textEn}) <> ''`),
+  }),
 )

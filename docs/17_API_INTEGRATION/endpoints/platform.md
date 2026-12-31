@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-30 · 53 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-31 · 55 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,8 @@
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | GET | `/api/v1/feature-flags` | — | token | — | — | 6 | `server/src/routes/feature-flags.ts` |
+| GET | `/api/v1/inbox/conversations/:channel/:id` | — | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| POST | `/api/v1/inbox/conversations/:channel/:id/take` | — | token | — | — | 1 | `server/src/routes/inbox.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | DELETE | `/api/v1/org-decisions/:key` | (dynamic: def.module):? | token | — | — | 3 | `server/src/routes/org-decisions.ts` |

@@ -76,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 122
+      "endpoints": 127
     },
     {
       "capability": "CAP-CRM",
@@ -108,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 44
+      "endpoints": 47
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 53,
       "dataBacked": 51,
-      "endpoints": 251
+      "endpoints": 256
     },
     {
       "capability": "CAP-PLATFORM",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1716,
-      "attributed": 1716,
+      "total": 1729,
+      "attributed": 1729,
       "ok": true
     },
     "surfaces": [

@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-31
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 251 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 256 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -183,6 +183,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/franchise/units/bulk-delete` | admin:? | generated | — | 1 |
 | POST | `/api/v1/franchise/units/bulk-update` | admin:? | generated | — | 1 |
 | GET | `/api/v1/franchise/units/export` | admin:? | generated | — | 2 |
+| GET | `/api/v1/inbox/conversations/:channel/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/inbox/conversations/:channel/:id/take` | — | explicit | — | 1 |
+| POST | `/api/v1/inbox/quick-replies` | settings:e | explicit | — | 3 |
+| DELETE | `/api/v1/inbox/quick-replies/:id` | settings:e | explicit | — | 1 |
+| PUT | `/api/v1/inbox/quick-replies/:id` | settings:e | explicit | — | 1 |
 | GET | `/api/v1/integration-center` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/integration-center/:key` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | explicit | — | 1 |

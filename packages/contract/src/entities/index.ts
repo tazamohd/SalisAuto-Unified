@@ -259,3 +259,5 @@ export * from './customer-register'
 export * from './customer-note'
 export * from './vehicle-register'
 export * from './audit-phrases'
+/* BOARD-058: the staff inbox. */
+export * from './inbox'

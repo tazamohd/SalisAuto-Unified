@@ -145,6 +145,9 @@
       "gateway_refunds",
       "idempotency_keys",
       "impersonation_sessions",
+      "inbox_conversations",
+      "inbox_quick_replies",
+      "inbox_reads",
       "inspection_findings",
       "inspection_media",
       "insurance_case_events",
@@ -486,6 +489,9 @@
       "gateway_refunds",
       "idempotency_keys",
       "impersonation_sessions",
+      "inbox_conversations",
+      "inbox_quick_replies",
+      "inbox_reads",
       "inspection_findings",
       "inspection_media",
       "insurance_case_events",
@@ -12291,6 +12297,141 @@
         "predicate": "(SELECT app_fleet_portal()) IS NULL",
         "purpose": null,
         "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "inbox_conversations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "inbox_conversations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_customer",
+        "appliesTo": "inbox_conversations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "inbox_conversations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "inbox_conversations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "inbox_reads",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "inbox_reads",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_customer",
+        "appliesTo": "inbox_reads",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','assigned') OR customer_id IN (SELECT id FROM customers)",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_reader",
+        "appliesTo": "inbox_reads",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "inbox_reads",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "inbox_reads",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "inbox_quick_replies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "inbox_quick_replies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "inbox_quick_replies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "inbox_quick_replies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0231_inbox_conversations.sql"
       }
     ],
     "triggers": [
@@ -14502,6 +14643,24 @@
         "table": "campaign_settings",
         "function": "bump_version",
         "file": "server/drizzle/0227_campaign_sends.sql"
+      },
+      {
+        "name": "inbox_conversations_bump_version",
+        "table": "inbox_conversations",
+        "function": "bump_version",
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "inbox_reads_bump_version",
+        "table": "inbox_reads",
+        "function": "bump_version",
+        "file": "server/drizzle/0231_inbox_conversations.sql"
+      },
+      {
+        "name": "inbox_quick_replies_bump_version",
+        "table": "inbox_quick_replies",
+        "function": "bump_version",
+        "file": "server/drizzle/0231_inbox_conversations.sql"
       }
     ],
     "contextFunctions": [
@@ -14511,9 +14670,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 298,
-      "rlsEnabled": 339,
-      "forced": 339,
+      "tenantScopedTables": 301,
+      "rlsEnabled": 342,
+      "forced": 342,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -14748,7 +14907,8 @@
       "server/drizzle/0227_campaign_sends.sql",
       "server/drizzle/0228_fleet_portal_every_branch.sql",
       "server/drizzle/0229_erased_login_cannot_sign_in.sql",
-      "server/drizzle/0230_fleet_agreed_terms.sql"
+      "server/drizzle/0230_fleet_agreed_terms.sql",
+      "server/drizzle/0231_inbox_conversations.sql"
     ]
   },
   "authenticationSurface": [

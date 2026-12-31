@@ -38,6 +38,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { readOrgDecision } from '../../services/org-decisions'
+import { replied } from '../inbox/inbox.service'
 import * as repo from './portal.repository'
 import type { MessageRow, OwnCustomer } from './portal.repository'
 
@@ -504,6 +505,7 @@ export async function postStaffReply(tx: Tx, principal: Principal, body: PortalS
     after: { customerId: row.customerId, feedbackId: row.feedbackId, jobCardId: row.jobCardId },
     ...meta,
   })
+  await replied(tx, principal, { channel: 'portal', subjectId: customer.id, customerId: customer.id })
   return presentInserted(row, thread.jobCode)
 }
 

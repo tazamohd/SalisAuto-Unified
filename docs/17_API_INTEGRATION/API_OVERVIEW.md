@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-31
 
-1716 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1729 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **773 of them are generated.** `server/src/registry.ts` describes each of the 140 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 140 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**943 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**956 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -89,10 +89,10 @@ Everything reachable without a token, in full. This list is short on purpose and
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 3 | 0 | 3 | 3 |
 | auth | 53 | 0 | 53 | 0 |
-| callcenter | 20 | 11 | 9 | 20 |
+| callcenter | 22 | 11 | 11 | 22 |
 | compliance | 25 | 16 | 9 | 25 |
-| crm | 103 | 51 | 52 | 103 |
-| customers | 44 | 22 | 22 | 44 |
+| crm | 106 | 51 | 55 | 106 |
+| customers | 47 | 22 | 25 | 47 |
 | dashboard | 23 | 16 | 7 | 23 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 52 | 17 | 35 | 49 |
@@ -106,14 +106,14 @@ Everything reachable without a token, in full. This list is short on purpose and
 | network | 38 | 32 | 6 | 38 |
 | payments | 28 | 6 | 22 | 28 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 53 | 0 | 53 | 0 |
+| platform | 55 | 0 | 55 | 0 |
 | portalcustomer | 38 | 0 | 38 | 38 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 7 | 0 | 7 | 7 |
 | procurement | 40 | 17 | 23 | 39 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
-| settings | 43 | 6 | 37 | 43 |
+| settings | 46 | 6 | 40 | 46 |
 | signonbehalf | 1 | 0 | 1 | 1 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 33 | 16 | 17 | 33 |

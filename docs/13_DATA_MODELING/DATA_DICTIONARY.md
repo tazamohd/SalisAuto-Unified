@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-31
 
-Every column of every table, 5702 in total.
+Every column of every table, 5739 in total.
 
 ## `organizations`
 
@@ -6886,6 +6886,76 @@ One chat message. Append-only; the author is the authenticated principal that po
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `chat_messages_thread_idx` | no | orgId, threadId, createdAt |
+
+## `inbox_conversations`
+
+Who holds a chat or portal conversation, and how far a portal one was closed (`drizzle/0231`). No row until somebody replies, takes it over or closes it. Closed means no customer message is newer than `closedThrough`, so a new one reopens it; a chat keeps `chatThreads.status`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `channel` | varchar(16) | NOT NULL | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `owner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `closed_through` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `inbox_conversations_subject_key` | yes | orgId, channel, subjectId |
+
+## `inbox_reads`
+
+How far one member of staff has read one customer's portal messages (`drizzle/0231`). Readable by that member of staff alone.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `read_through` | timestamptz | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `inbox_reads_reader_key` | yes | orgId, userId, customerId |
+
+## `inbox_quick_replies`
+
+The workshop's own ready-made replies, in both languages (`drizzle/0231`).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `text_ar` | varchar(300) | NOT NULL | — | — | — |
+| `text_en` | varchar(300) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `inbox_quick_replies_org_idx` | no | orgId, createdAt |
 
 ## `insurance_policies`
 

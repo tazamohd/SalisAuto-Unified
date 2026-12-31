@@ -1,48 +1,33 @@
+import type { InboxChannel, InboxConversation } from '@contract'
+import { useQuery } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/Icon'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
+import { useToast } from '@/components/ui/Toast'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { RepositoryError, type CallLogRow } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
+import type { CallLogRow } from '@/data/repository'
+import { inboxApi } from '@/data/repository/apis-inbox'
+import { repositoryMessage } from '@/screens/registry/writes'
 
-/** The Inbox's shared vocabulary: channels, cache keys, the conversation
- *  shape and the two small display pieces every pane uses. The composition
- *  and the screen's notes live in ../Inbox.tsx. */
+/** The Inbox's shared vocabulary: channels, cache keys, the reads more than
+ *  one pane uses and two small display pieces. The composition and the
+ *  screen's notes live in ../Inbox.tsx. */
 
 /** No push channel exists; conversations are re-read on this interval. */
 export const POLL_MS = 15_000
 export const INBOX_ROUTE = '/inbox'
 export const KEYS = {
-  chat: ['inbox', 'chat'] as const,
-  portal: ['inbox', 'portal'] as const,
+  all: ['inbox'] as const,
+  list: ['inbox', 'conversations'] as const,
+  one: ['inbox', 'conversation'] as const,
+  customer: ['inbox', 'customer'] as const,
+  quickReplies: ['inbox', 'quick-replies'] as const,
   followUps: ['inbox', 'follow-ups'] as const,
 }
 
-export type Channel = 'chat' | 'portal' | 'call'
-export type ChannelFilter = 'all' | Channel
-
-export interface Conversation {
-  key: string
-  channel: Channel
-  customerId: string | null
-  customerName: string
-  preview: string
-  at: string | null
-  status: { tone: StatusTone; label: string }
-  /** A job card the record itself names — never one inferred from a name. */
-  jobCode: string | null
-}
-
-export const CHANNEL_ICON: Record<Channel, string> = { chat: 'MessageSquare', portal: 'Globe', call: 'Phone' }
-export const CHANNEL_LABEL: Record<Channel, string> = { chat: 'Chat', portal: 'Portal', call: 'Call' }
-export const CHANNEL_FAILURE: Record<Channel, string> = {
-  chat: 'Could not read chat conversations',
-  portal: 'Could not read portal messages',
-  call: 'Could not read logged calls',
-}
-
-/** Stages and statuses after which a job card is off the floor. */
-export const CLOSED_STAGES = new Set(['invoiced', 'closed', 'delivered', 'cancelled'])
-export const CLOSED_STATUSES = new Set(['delivered', 'cancelled', 'completed'])
+export const CHANNEL_ICON: Record<InboxChannel, string> = { chat: 'MessageSquare', portal: 'Globe', call: 'Phone' }
+export const CHANNEL_LABEL: Record<InboxChannel, string> = { chat: 'Chat', portal: 'Portal', call: 'Call' }
 
 export const CALL_TONE: Record<CallLogRow['status'], StatusTone> = {
   logged: 'neutral',
@@ -50,19 +35,22 @@ export const CALL_TONE: Record<CallLogRow['status'], StatusTone> = {
   resolved: 'done',
 }
 
-export function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+/** The customer rang and nobody spoke to them. */
+export function isMissedCall({ call }: Pick<InboxConversation, 'call'>): boolean {
+  return call?.direction === 'inbound' && (call.disposition === 'no_answer' || call.disposition === 'voicemail')
 }
 
-export function isForbidden(cause: unknown): boolean {
-  return cause instanceof RepositoryError && cause.code === 'forbidden'
+export interface Selected {
+  channel: InboxChannel
+  id: string
+  key: string
 }
 
-export function encodeKey(channel: Channel, id: string): string {
+export function encodeKey({ channel, id }: { channel: InboxChannel; id: string }): string {
   return `${channel}:${id}`
 }
 
-export function decodeKey(pathname: string): { channel: Channel; id: string; key: string } | null {
+export function decodeKey(pathname: string): Selected | null {
   if (!pathname.startsWith(`${INBOX_ROUTE}/`)) return null
   const key = decodeURIComponent(pathname.slice(INBOX_ROUTE.length + 1))
   const split = key.indexOf(':')
@@ -72,15 +60,30 @@ export function decodeKey(pathname: string): { channel: Channel; id: string; key
   return { channel, id: key.slice(split + 1), key }
 }
 
-export function newestFirst(a: Conversation, b: Conversation): number {
-  return (b.at ?? '').localeCompare(a.at ?? '')
+/** Says a write failed, in the server's own words. */
+export function useWriteFailed() {
+  const { t, rtl } = usePreferences()
+  const toast = useToast()
+  return (cause: unknown) =>
+    toast.show({ title: t('That did not go through'), description: repositoryMessage(cause, t, rtl), error: true })
 }
 
-export function ChannelChip({ channel }: { channel: Channel }) {
+/** Their open jobs, how to reach them, and what they can be sent. */
+export function useInboxCustomer(customerId: string | null | undefined) {
+  const { can } = useSession()
+  return useQuery({
+    queryKey: [...KEYS.customer, customerId ?? ''],
+    queryFn: () => inboxApi!.customer(customerId!),
+    enabled: inboxApi !== null && Boolean(customerId) && can('customers', 'v'),
+    retry: false,
+  })
+}
+
+export function ChannelChip({ channel, missed }: { channel: InboxChannel; missed?: boolean }) {
   const { t } = usePreferences()
   return (
-    <StatusChip tone="neutral" icon={<Icon name={CHANNEL_ICON[channel]} size={12} />}>
-      {t(CHANNEL_LABEL[channel])}
+    <StatusChip tone="neutral" icon={<Icon name={missed ? 'PhoneMissed' : CHANNEL_ICON[channel]} size={12} />}>
+      {t(missed ? 'Missed call' : CHANNEL_LABEL[channel])}
     </StatusChip>
   )
 }
@@ -94,4 +97,3 @@ export function When({ at }: { at: string | null }) {
     </span>
   )
 }
-

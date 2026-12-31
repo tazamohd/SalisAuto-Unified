@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 43 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-31 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,9 @@
 | GET | `/api/v1/diagnostics/observability` | settings:v | token | — | — | 1 | `server/src/routes/observability.ts` |
 | POST | `/api/v1/discount-codes` | settings:e | token | — | — | 4 | `server/src/routes/promotions.ts` |
 | PATCH | `/api/v1/discount-codes/:id` | settings:e | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/inbox/quick-replies` | settings:e | token | — | — | 3 | `server/src/routes/inbox.ts` |
+| DELETE | `/api/v1/inbox/quick-replies/:id` | settings:e | token | — | — | 1 | `server/src/routes/inbox.ts` |
+| PUT | `/api/v1/inbox/quick-replies/:id` | settings:e | token | — | — | 1 | `server/src/routes/inbox.ts` |
 | GET | `/api/v1/integration-center` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
 | GET | `/api/v1/integration-center/:key` | settings:v | token | — | — | 2 | `server/src/routes/integration-center.ts` |
 | DELETE | `/api/v1/integration-center/:key/credentials` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |

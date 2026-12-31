@@ -13,9 +13,9 @@ import { can } from '@/data/rbac'
 import type {
   InvoiceRow,
   RepairCaseInvoiceSummary,
-  RepairCaseLineInput,
   RepairCaseWorkspace,
 } from '@/data/repository'
+import type { RepairCaseLineInput } from '@/data/repository/apis-repair-cases'
 import {
   ActionCard,
   BLOCKER_EN,

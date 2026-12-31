@@ -45,6 +45,26 @@ describe('CustomerAppPayments (server aggregate)', () => {
     expect(screen.getByText('29')).toBeInTheDocument()
   })
 
+  it('puts the invoice a notice named first, once', async () => {
+    const named = INVOICES.at(-1)!
+    const one = vi.spyOn(repository.invoices, 'get').mockResolvedValue({ ...named, _id: '01ARZ3NDEKTSV4RRFFQ69G5FV1' } as never)
+    const page = vi.spyOn(repository.invoices, 'list').mockResolvedValue({
+      rows: [{ ...INVOICES[0]!, _id: '01ARZ3NDEKTSV4RRFFQ69G5FV2' }, { ...named, _id: '01ARZ3NDEKTSV4RRFFQ69G5FV1' }],
+      page: 1, pageSize: 50, total: 2, pageCount: 1,
+    } as never)
+    try {
+      renderScreen(CustomerAppPayments, { role: 'customer', route: '/customer-app-payments?invoice=01ARZ3NDEKTSV4RRFFQ69G5FV1' })
+      const last = await screen.findByText(named.id)
+      const first = await screen.findByText(INVOICES[0]!.id)
+      expect(one).toHaveBeenCalledWith('01ARZ3NDEKTSV4RRFFQ69G5FV1')
+      expect(last.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(screen.getAllByText(named.id)).toHaveLength(1)
+    } finally {
+      one.mockRestore()
+      page.mockRestore()
+    }
+  })
+
   it('keeps an Arabic session readable: the paid tile and its label translate, figures stay LTR', async () => {
     renderScreen(CustomerAppPayments, { role: 'customer', language: 'ar' })
 

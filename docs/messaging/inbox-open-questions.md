@@ -7,8 +7,10 @@ Screen: `app/src/screens/call-center/Inbox.tsx` (route `/inbox`, screen `Inbox`,
 | Channel | Store | Read | Write | Gate |
 |---|---|---|---|---|
 | Chat | `chat_threads`, `chat_messages` | `GET /support/chat/threads`, `GET /support/chat/threads/:id` | `POST /support/chat/threads/:id/messages`, `POST /support/chat/threads/:id/status` | `callcenter` (`v` read, `c` reply, `e` close/reopen) |
-| Portal | `portal_messages` | `GET /crm/portal-messages` (all, or `?customerId=`) | `POST /crm/portal-messages` | `crm` (`v` read, `c` reply) |
-| Call | `call_logs` | `GET /call-logs` (newest first), `GET /call-center/follow-ups?on=` | none from the Inbox; calls are logged on the Agent Console (`/call-center`) | `callcenter` |
+| Portal | `portal_messages` | `GET /crm/portal-messages?customerId=` | `POST /crm/portal-messages`, `POST /inbox/portal/:customerId/{read,close,reopen}` | `crm` (`v` read, `c` reply, `e` close/reopen) |
+| Call | `call_logs` | `GET /call-logs/:id`, `GET /call-center/follow-ups?on=` | none from the Inbox; calls are logged on the Agent Console (`/call-center`) | `callcenter` |
+
+`GET /inbox/conversations?filter=open|mine|closed` returns the three as one list, of the kinds the role may read. Who holds a conversation and whether a portal one is closed are in `inbox_conversations`, each reader's own mark is in `inbox_reads`, and the workshop's quick replies are in `inbox_quick_replies` (migration 0231). An inbound WhatsApp or SMS store would add its channel to that list.
 
 The Inbox shows no WhatsApp or SMS conversation, because the platform does not store any inbound message on either channel. It says this on screen and does not offer a chip for them.
 

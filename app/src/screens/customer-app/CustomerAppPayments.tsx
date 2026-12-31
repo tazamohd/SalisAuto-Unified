@@ -1,4 +1,5 @@
 import { CustomerOwnPortal } from '@/components/shell/CustomerOwnPortal'
+import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -10,7 +11,7 @@ import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Money, VatLine } from '@/components/ui/Money'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useEntity, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { invoiceIsLate } from '@/screens/finance/invoice-status'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
@@ -164,7 +165,12 @@ function CustomerAppPaymentsRecords() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
-  const rows = (data?.rows ?? []) as readonly Invoice[]
+  /* A notice about one invoice opens this page with it named. It comes first,
+   * and is read by itself because it may be older than this page holds. */
+  const [params] = useSearchParams()
+  const named = useEntity('invoices', params.get('invoice') ?? undefined).data as Invoice | undefined
+  const page = (data?.rows ?? []) as readonly Invoice[]
+  const rows = named?._id ? [named, ...page.filter((row) => row._id !== named._id)] : page
   const summary = useQuery<CustomerSummary>({
     queryKey: ['portal', 'customer', 'summary'],
     queryFn: () => portalApi!.customerSummary(),

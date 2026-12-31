@@ -11,17 +11,17 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1505,
-    "cases": 14385,
+    "suites": 1508,
+    "cases": 14419,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1014,
-      "FINANCIAL_INTEGRITY": 1031,
+      "E2E": 1015,
+      "FINANCIAL_INTEGRITY": 1032,
       "SECURITY": 366,
-      "UNIT_OR_API": 10605,
+      "UNIT_OR_API": 10634,
       "DATA_FIDELITY": 27,
-      "CONTRACT": 804
+      "CONTRACT": 807
     }
   },
   "suites": [
@@ -2315,6 +2315,35 @@
           "method": null,
           "path": "/estimate-detail",
           "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-INBOX-SPEC-TS",
+      "file": "app/e2e/live/inbox.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "staff share one inbox: unread, first to reply, take over, close and reopen"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inbox/${encodeURIComponent(`portal:${ahmed._id}",
+          "norm": "inbox/*"
+        },
+        {
+          "method": null,
+          "path": "/inbox",
+          "norm": "inbox"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
         }
       ],
       "touchesRoles": []
@@ -5380,7 +5409,7 @@
         "Inbox — desktop",
         "Inbox — tablet",
         "Inbox — phone",
-        "Inbox — board regions"
+        "Inbox — demo build"
       ],
       "cases": [
         "Inbox — desktop",
@@ -5389,15 +5418,15 @@
         "does not overflow sideways",
         "Inbox — phone",
         "sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow",
-        "Inbox — board regions",
+        "Inbox — demo build",
         "says the conversations are not available, in plain words with no endpoint"
       ],
       "caseCount": 8,
       "touches": [
         {
           "method": null,
-          "path": "/chat",
-          "norm": "chat"
+          "path": "/inbox",
+          "norm": "inbox"
         }
       ],
       "touchesRoles": [
@@ -23329,6 +23358,7 @@
       ],
       "cases": [
         "takes Total Paid and the invoice counts from the server summary",
+        "puts the invoice a notice named first, once",
         "keeps an Arabic session readable: the paid tile and its label translate, figures stay LTR",
         "shows the honest unknown tiles rather than a page-of-rows sum when the summary fails",
         "keeps a real zero: a customer with no invoices has paid nothing and owns none",
@@ -23336,8 +23366,14 @@
         "keeps the tiles when it is the invoice list that fails",
         "names every tile in Arabic, keeps money left to right and tints only Outstanding"
       ],
-      "caseCount": 7,
-      "touches": [],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app-payments",
+          "norm": "customer-app-payments"
+        }
+      ],
       "touchesRoles": [
         "customer"
       ]
@@ -24514,29 +24550,41 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Inbox"
+        "the list",
+        "a conversation",
+        "quick replies",
+        "the customer beside it"
       ],
       "cases": [
-        "fixture: says it reads from the live API instead of inventing a conversation",
-        "live: lists chat and portal conversations with their channel and who is waiting",
-        "live: the channel chips filter the list",
-        "live: opening a chat shows its messages and the reply goes to that chat thread",
-        "live: a role without the create grant reads the chat but gets no composer",
-        "live: draws none of the board regions this product has no data for",
-        "live: a portal conversation names the job card the message is about",
-        "live: lists the call log follow-ups due, overdue ones marked"
+        "fixture: says there are none here instead of inventing a conversation",
+        "shows each conversation’s channel, unread messages and owner",
+        "asks the server for open, mine and closed",
+        "says when the list cannot be read, and never shows it as empty",
+        "lists the call log follow-ups due, overdue ones marked",
+        "sends the reply to the chat that is open",
+        "gives no reply box to a role without the create grant",
+        "takes a colleague’s conversation over",
+        "marks the portal messages on screen as read, and replies about the same job card",
+        "tries again when the read mark could not be saved",
+        "closes up to the newest message on screen",
+        "offers to reopen a closed one, and no reply box",
+        "fills the box in the customer’s language and keeps what was typed",
+        "lets a manager write the first one in both languages",
+        "shows who they are and their open job card",
+        "sends the pay link once, and offers the same words on WhatsApp",
+        "sends nothing in the app to a customer who cannot sign in, and no address on WhatsApp"
       ],
-      "caseCount": 8,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
-          "path": "/support/chat/threads",
-          "norm": "support/chat/threads"
+          "path": "/customer-app-payments",
+          "norm": "customer-app-payments"
         },
         {
           "method": null,
-          "path": "/crm/portal-messages",
-          "norm": "crm/portal-messages"
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
         },
         {
           "method": null,
@@ -24547,6 +24595,11 @@
           "method": null,
           "path": "/job-card-detail",
           "norm": "job-card-detail"
+        },
+        {
+          "method": null,
+          "path": "/customer-detail",
+          "norm": "customer-detail"
         }
       ],
       "touchesRoles": [
@@ -32537,6 +32590,24 @@
         "refuses money written as SAR rather than halalas, with the reason"
       ],
       "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-PACKAGES-CONTRACT-TEST-INBOX-TEST-TS",
+      "file": "packages/contract/test/inbox.test.ts",
+      "kind": "CONTRACT",
+      "surface": "contract",
+      "describes": [
+        "inboxQuickReplyWrite",
+        "what the customer reads"
+      ],
+      "cases": [
+        "needs both languages, trimmed and within the limit",
+        "names the invoice when there is one, and counts them when there are more",
+        "writes both messages in Arabic too"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -51006,6 +51077,167 @@
         "supplier",
         "parts",
         "hr",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INBOX-TEST-TS",
+      "file": "server/tests/inbox.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "unread, owner, closed",
+        "chats and calls",
+        "who may see what",
+        "quick replies",
+        "the customer’s work and what can be sent"
+      ],
+      "cases": [
+        "counts what the customer wrote until this reader looks, and for nobody else",
+        "never moves a read mark back",
+        "belongs to the first to reply until a colleague takes it over",
+        "leaves one owner when two reply at once",
+        "closes up to the message that was seen, and the next one reopens it",
+        "refuses a message of another customer",
+        "gives a chat to whoever opens it, and keeps its own status",
+        "reads a call as open while its log needs a follow-up",
+        "counts what the list holds",
+        "shows the front desk chats and calls, and no portal message",
+        "keeps another branch from a branch advisor, and another workshop from everyone",
+        "refuses a customer, and hides the three tables from them",
+        "shows a technician none of it",
+        "are written by a manager and read by whoever replies",
+        "stop at the limit, also when several are added at once",
+        "has nothing to send before anything is owed or released",
+        "sends one pay notice, in the customer’s language, opening the one invoice",
+        "sends only photos released to the customer",
+        "leaves out what the role may not see",
+        "sends nothing for a role that may no longer read customers"
+      ],
+      "caseCount": 20,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/inbox/conversations",
+          "norm": "inbox/conversations"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/portal-messages",
+          "norm": "crm/portal-messages"
+        },
+        {
+          "method": "GET",
+          "path": "/inbox/customers/${customerId}",
+          "norm": "inbox/customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/portal/${id.nora}/read",
+          "norm": "inbox/portal/*/read"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/conversations/portal/${id.nora}/take",
+          "norm": "inbox/conversations/portal/*/take"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/portal/${id.nora}/close",
+          "norm": "inbox/portal/*/close"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/portal/${id.nora}/reopen",
+          "norm": "inbox/portal/*/reopen"
+        },
+        {
+          "method": "POST",
+          "path": "/support/chat/threads",
+          "norm": "support/chat/threads"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/conversations/call/${id.callOpen}/take",
+          "norm": "inbox/conversations/call/*/take"
+        },
+        {
+          "method": "GET",
+          "path": "/inbox/conversations/portal/${id.nora}",
+          "norm": "inbox/conversations/portal/*"
+        },
+        {
+          "method": "GET",
+          "path": "/inbox/conversations/call/${id.foreignCall}",
+          "norm": "inbox/conversations/call/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/customers/${id.foreign}/pay-link",
+          "norm": "inbox/customers/*/pay-link"
+        },
+        {
+          "method": null,
+          "path": "/inbox/conversations",
+          "norm": "inbox/conversations"
+        },
+        {
+          "method": null,
+          "path": "/inbox/quick-replies",
+          "norm": "inbox/quick-replies"
+        },
+        {
+          "method": null,
+          "path": "/inbox/customers/${id.nora}",
+          "norm": "inbox/customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/inbox/quick-replies",
+          "norm": "inbox/quick-replies"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/quick-replies",
+          "norm": "inbox/quick-replies"
+        },
+        {
+          "method": "PUT",
+          "path": "/inbox/quick-replies/${row!.id}",
+          "norm": "inbox/quick-replies/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/inbox/quick-replies/${row!.id}",
+          "norm": "inbox/quick-replies/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/customers/${id.nora}/photos",
+          "norm": "inbox/customers/*/photos"
+        },
+        {
+          "method": null,
+          "path": "/customer-app-payments",
+          "norm": "customer-app-payments"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/customers/${id.nora}/${kind}",
+          "norm": "inbox/customers/*/*"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "customer",
+        "callcenter",
+        "frontdesk",
+        "owner",
         "technician"
       ]
     },

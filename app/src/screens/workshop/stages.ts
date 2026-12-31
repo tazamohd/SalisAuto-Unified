@@ -297,7 +297,7 @@ export function jobBadgeFor(job: { st?: string; stage?: string }): { key: JobSta
   return { key: job.stage, label: STAGE_BADGE[job.stage] }
 }
 
-const STAGE_BADGE: Readonly<Record<JobStage, string>> = {
+export const STAGE_BADGE: Readonly<Record<JobStage, string>> = {
   checkin: WORKSHOP_STAGES[0],
   inspection: WORKSHOP_STAGES[1],
   estimate: WORKSHOP_STAGES[2],

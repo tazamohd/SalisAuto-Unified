@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-31
 
-309 tables. 298 are tenant-scoped (carry `org_id`) and 307 have row-level security enabled and forced.
+312 tables. 301 are tenant-scoped (carry `org_id`) and 310 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -252,6 +252,9 @@
 | ENT-CUSTOMER-NOTIFICATION-PREFERENCES | `customer_notification_preferences` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHAT-THREADS | `chat_threads` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHAT-MESSAGES | `chat_messages` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INBOX-CONVERSATIONS | `inbox_conversations` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INBOX-READS | `inbox_reads` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-INBOX-QUICK-REPLIES | `inbox_quick_replies` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-DAMAGE-ASSESSMENTS | `damage_assessments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |

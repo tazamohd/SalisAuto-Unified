@@ -37,6 +37,9 @@ const CATEGORY_ICON: Record<CustomerNotificationView['category'], string> = {
   message: 'MessageSquare',
 }
 
+/** The pages of the customer's own app a notice may open. */
+const OPENABLE = /^\/(customer-app\/|customer-app-payments(\?|$)|fleet-portal$)/
+
 export function CustomerAppNotifications() {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
@@ -54,7 +57,7 @@ export function CustomerAppNotifications() {
   })
   /** A notice about a page of this app opens it; any other is only marked read. */
   const openerOf = (note: CustomerNotificationView): (() => void) | undefined => {
-    const page = note.link?.startsWith('/customer-app/') || note.link === '/fleet-portal' ? note.link : null
+    const page = note.link && OPENABLE.test(note.link) ? note.link : null
     if (note.read && !page) return undefined
     return () => {
       if (!note.read) markRead.mutate(note.id)
