@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-1505 spec files containing 14380 test cases.
+1505 spec files containing 14385 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1091 | 10600 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1091 | 10605 | Handler behaviour, repository seam, presentation |
 | E2E | 175 | 1014 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 515 | 6517 |
-| app | 739 | 6263 |
+| app | 739 | 6268 |
 | browser | 194 | 1146 |
 
 ## Suites
@@ -753,16 +753,16 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/gate-pass-qr.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/global-search.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/hr-api.test.ts` | UNIT_OR_API | 7 | — |
-| `app/tests/hr-commissions.test.tsx` | UNIT_OR_API | 11 | technician, hr, parts, manager |
+| `app/tests/hr-commissions.test.tsx` | UNIT_OR_API | 12 | technician, hr, parts, manager |
 | `app/tests/hr-employee-cost-parity.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/hr-employee-cost.test.tsx` | UNIT_OR_API | 7 | hr, accountant, manager |
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |
 | `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 12 | hr, manager |
 | `app/tests/hr-overview.test.tsx` | UNIT_OR_API | 3 | hr |
-| `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 15 | hr, manager |
+| `app/tests/hr-payroll-management.test.tsx` | UNIT_OR_API | 18 | hr, manager |
 | `app/tests/hr-reports.test.tsx` | UNIT_OR_API | 10 | hr, owner, manager, accountant, advisor, technician, qc, frontdesk, parts, callcenter |
 | `app/tests/hr-roster-week.test.ts` | UNIT_OR_API | 5 | — |
-| `app/tests/hr-staff-directory.test.tsx` | UNIT_OR_API | 5 | hr, manager |
+| `app/tests/hr-staff-directory.test.tsx` | UNIT_OR_API | 6 | hr, manager |
 | `app/tests/hr-timesheets.test.tsx` | UNIT_OR_API | 8 | hr, manager |
 | `app/tests/i18n-dictionary-load.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/i18n-supplement.test.ts` | UNIT_OR_API | 5 | — |

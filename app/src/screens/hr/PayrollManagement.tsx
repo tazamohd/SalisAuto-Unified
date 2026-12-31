@@ -15,7 +15,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, useUpdate, queryKeys } from '@/data/useCollection'
+import { useCreate, useUpdate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, draftPayrollRun, isRefusal, postPayrollRun } from './api'
@@ -24,6 +24,7 @@ import { Pay, StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { typedHalalas } from '../finance/money'
 import { useWorkshopTimeZone, workshopToday } from '@/lib/workshopTimeZone'
 
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
@@ -65,7 +66,7 @@ export function PayrollManagement() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
 
-  const runs = useCollection('payrollRuns', { sort: 'period:desc' })
+  const runs = useWholeCollection('payrollRuns', { sort: 'period:desc' })
   const rows = (runs.data ?? []) as readonly PayrollRunRow[]
   const canCreate = can('hr', 'c', role)
 
@@ -181,7 +182,11 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const client = useQueryClient()
   const runRef = run._id ?? run.period
 
-  const lines = useCollection('payrollLines', { filter: { payrollRunId: run._id ?? '' } })
+  /* Every line, not the first page: the run is posted from what is read here. */
+  const lines = useWholeCollection('payrollLines', {
+    filter: { payrollRunId: run._id ?? '' },
+    sort: 'employeeName:asc',
+  })
   const lineRows = (lines.data ?? []) as readonly PayrollLineRow[]
 
   const posted = run.status === 'posted'
@@ -396,17 +401,6 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   )
 }
 
-/** Typed riyals → integer halalas, or `null` when the text is not an amount.
- *  Strict, unlike `parseSar`, which reads text it cannot parse as zero: a
- *  mistyped salary must stop the form, not pay the employee nothing. */
-function amountHalalas(text: string): number | null {
-  const value = text.trim().replace(/,/g, '')
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null
-  const [riyals, fraction = ''] = value.split('.')
-  const halalas = Number(riyals) * 100 + Number(fraction.padEnd(2, '0'))
-  return Number.isSafeInteger(halalas) ? halalas : null
-}
-
 /** What an amount field starts with when a line is opened for editing. */
 function amountText(halalas: number | null): string {
   return halalas === null ? '' : formatHalalas(halalas, { bare: true })
@@ -420,7 +414,7 @@ function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineR
   const client = useQueryClient()
   const create = useCreate('payrollLines')
   const update = useUpdate('payrollLines')
-  const employees = useCollection('employees', { sort: 'name:asc' })
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const empRows = (employees.data ?? []) as readonly EmployeeRow[]
 
   const [employeeId, setEmployeeId] = useState(line?.employeeId ?? '')
@@ -429,10 +423,12 @@ function LineForm({ runId, line, onClose }: { runId: string; line?: PayrollLineR
   const [deductions, setDeductions] = useState(amountText(line?.deductionsHalalas ?? null))
   const [busy, setBusy] = useState(false)
 
-  const grossHalalas = amountHalalas(gross)
+  /* Strict, unlike `parseSar`, which reads text it cannot parse as zero: a
+   * mistyped salary must stop the form, not pay the employee nothing. */
+  const grossHalalas = typedHalalas(gross)
   /* An allowance or a deduction left empty is none; the pay itself is required. */
-  const allowancesHalalas = allowances.trim() ? amountHalalas(allowances) : 0
-  const deductionsHalalas = deductions.trim() ? amountHalalas(deductions) : 0
+  const allowancesHalalas = allowances.trim() ? typedHalalas(allowances) : 0
+  const deductionsHalalas = deductions.trim() ? typedHalalas(deductions) : 0
   const valid =
     Boolean(runId) &&
     Boolean(employeeId) &&

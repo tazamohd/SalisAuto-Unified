@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1505,
-    "cases": 14380,
+    "cases": 14385,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10600,
+      "UNIT_OR_API": 10605,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -24150,13 +24150,14 @@
         "tells a garage with no rules that payroll is unaffected",
         "sends a typed percentage as basis points and no fixed amount",
         "sends a typed SAR amount as halalas and no rate",
+        "refuses a percentage or an amount it cannot read whole",
         "will not submit a service rule with no service named",
         "reads the run’s own period and shows the server net",
         "shows a negative net when a period’s reversals outweigh its accruals",
         "says plainly that payroll is unaffected when nothing was earned",
         "disables adding and pausing for a view-only role"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -24307,6 +24308,7 @@
       "surface": "app",
       "describes": [
         "the runs list and lines",
+        "a workshop with more than one page of staff",
         "posting a draft run",
         "filling a draft run from the staff list",
         "correcting a line of a draft run",
@@ -24316,6 +24318,8 @@
       "cases": [
         "lists a run with its period, status and net pay",
         "opens a run and shows its per-employee lines with server figures",
+        "reaches every line of a run",
+        "offers every employee when a line is added",
         "names the month and the amount, says it cannot be undone, then posts",
         "posts nothing when the confirmation is turned down",
         "refuses a month that has not started when a run is created",
@@ -24325,12 +24329,13 @@
         "is not offered once the run has a line: the server would refuse it",
         "is disabled for a role that cannot edit payroll",
         "opens with the saved figures and sends the changed ones in halalas",
+        "refuses a decimal comma rather than paying a hundred times over",
         "refuses text that is not an amount instead of reading it as zero",
         "does not open a line of a posted run",
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 15,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -24401,16 +24406,18 @@
       "describes": [
         "the live directory",
         "salary redaction is respected",
+        "the salary typed for a new employee",
         "the create gate is UX, honestly surfaced"
       ],
       "cases": [
         "lists an employee with number, name, title, department and salary",
         "opens the employee detail with the full record",
         "renders a null salary as a locked placeholder, never a zero",
+        "saves a readable salary in halalas",
         "enables adding for a role with hr:create",
         "disables adding for a view-only role and says why"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "hr",
