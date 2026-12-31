@@ -170,6 +170,18 @@ describe('DailyClose', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
+  it('will not close on a count typed with a decimal comma', async () => {
+    const user = userEvent.setup()
+    renderScreen(DailyClose, { role: 'manager' })
+    await user.type(await screen.findByLabelText(/Counted cash/), '3500,50')
+    await user.type(screen.getByLabelText(/Variance reason/), 'Float short')
+    await user.click(screen.getByRole('button', { name: 'Close the day' }))
+    expect(
+      (await screen.findAllByText('Enter the counted cash as an amount, e.g. 1840.00.')).length,
+    ).toBeGreaterThan(0)
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('says why when the day cannot be read, and retries', async () => {
     get.mockRejectedValue(new Error('boom'))
     renderScreen(DailyClose, { role: 'manager' })

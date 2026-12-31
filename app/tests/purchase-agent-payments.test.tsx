@@ -193,6 +193,9 @@ describe('the capture goes through the supplier-bill boundary', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment must be greater than zero.')
     await user.type(amount, '1150.01')
     expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment cannot exceed the outstanding balance.')
+    await user.clear(amount)
+    await user.type(amount, '1,5')
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter the amount in riyals, with at most two decimals.')
     expect(within(dialog).getByRole('button', { name: /^record payment$/i })).toBeDisabled()
   })
 

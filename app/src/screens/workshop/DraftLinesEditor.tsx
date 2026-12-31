@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { useCollection, queryKeys } from '@/data/useCollection'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { PartRow } from '@/data/repository'
 import { refusalText } from '@/lib/refusal-text'
@@ -189,8 +190,8 @@ export function DraftLinesEditor({
       (row) =>
         !row.desc.trim() ||
         !(Number(row.qty) > 0) ||
-        toHalalas(row.unit) === null ||
-        (toHalalas(row.unit) ?? 0) < 0,
+        typedHalalas(row.unit) === null ||
+        (typedHalalas(row.unit) ?? 0) < 0,
     )
     if (rows.length === 0) {
       toast.show({ title: t('Add at least one line'), description: t('An estimate with no lines cannot be priced.'), error: true })
@@ -214,7 +215,7 @@ export function DraftLinesEditor({
         ...(row.descAr?.trim() ? { descriptionAr: row.descAr.trim() } : {}),
         kind: row.kind,
         qty: Number(row.qty),
-        unitPriceHalalas: Math.max(0, toHalalas(row.unit) ?? 0),
+        unitPriceHalalas: Math.max(0, typedHalalas(row.unit) ?? 0),
         ...(row.kind === 'part' && row.partSku.trim() ? { partSku: row.partSku.trim() } : {}),
       })))
       if (revision.current === submitted) setDirty(false)
@@ -291,10 +292,13 @@ export function DraftLinesEditor({
               {row.kind === 'labour' ? t('Rate (SAR)') : t('Unit Price')}
               <Input
                 value={row.unit}
+                invalid={isUnreadableAmount(row.unit)}
+                aria-describedby={isUnreadableAmount(row.unit) ? `draft-line-${row.key}-price-error` : undefined}
                 inputMode="decimal"
                 onChange={(e) => update(row.key, { unit: e.target.value })}
                 aria-label={row.kind === 'labour' ? t('Rate (SAR)') : t('Unit Price')}
               />
+              <AmountError id={`draft-line-${row.key}-price-error`} text={row.unit} />
             </label>
             <Button variant="ghost" onClick={() => remove(row.key)} aria-label={`${t('Remove')}: ${row.desc || t('Description')}`}>
               <Icon name="Trash2" size={14} />

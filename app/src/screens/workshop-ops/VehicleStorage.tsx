@@ -12,7 +12,8 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { AbsentNote, KpiGrid, Labeled, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { liveOnly, opsApi } from './ops-api'
 import { useStorageSummary } from './useWorkshopOps'
@@ -74,7 +75,7 @@ export function VehicleStorage() {
       ]
     : []
 
-  const rate = toHalalas(slotDraft.rate || '0')
+  const rate = typedHalalas(slotDraft.rate || '0')
   const saveSlot = async () => {
     if (rate === null || rate < 0) return
     await action.run(
@@ -249,7 +250,8 @@ export function VehicleStorage() {
             </Select>
           </Labeled>
           <Labeled label={t('Daily rate (SAR)')}>
-            <Input value={slotDraft.rate} dir="ltr" inputMode="decimal" onChange={(e) => setSlotDraft({ ...slotDraft, rate: e.target.value })} aria-label={t('Daily rate (SAR)')} />
+            <Input value={slotDraft.rate} invalid={isUnreadableAmount(slotDraft.rate)} aria-describedby={isUnreadableAmount(slotDraft.rate) ? 'storage-slot-rate-error' : undefined} dir="ltr" inputMode="decimal" onChange={(e) => setSlotDraft({ ...slotDraft, rate: e.target.value })} aria-label={t('Daily rate (SAR)')} />
+            <AmountError id="storage-slot-rate-error" text={slotDraft.rate} />
           </Labeled>
         </div>
       </Modal>

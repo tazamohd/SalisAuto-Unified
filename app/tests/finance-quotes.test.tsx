@@ -114,6 +114,18 @@ describe('QuoteNew', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
+  it('refuses a unit price typed with a decimal comma', async () => {
+    const user = userEvent.setup()
+    renderScreen(QuoteNew, { role: 'advisor' })
+    await user.type(screen.getByLabelText(/Customer name/), 'Faisal Al-Qahtani')
+    await user.type(screen.getByLabelText(/^Vehicle/), 'Honda Accord 2019')
+    await user.type(screen.getByLabelText(/Description/), 'Oil change')
+    await user.type(screen.getByLabelText(/Unit price/), '1234,50')
+    await user.click(screen.getByRole('button', { name: 'Save quote' }))
+    expect((await screen.findAllByText(/Enter the unit price, e\.g\. 250\.00\./)).length).toBeGreaterThan(0)
+    expect(create).not.toHaveBeenCalled()
+  })
+
   it('saves a quote with no job card, in halalas, and shows VAT on its own line', async () => {
     create.mockResolvedValue({ id: 'EST-26-00420', _id: '01EST2600420' })
     const user = userEvent.setup()

@@ -24,7 +24,7 @@ import { PAYMENT_METHOD_LABELS } from '@contract'
 import { isLive, RepositoryError } from '@/data/repository'
 import { useWorkshopDayDefault } from '@/screens/accounting/useWorkshopDayDefault'
 import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
-import { fromHalalas, invoiceMoney, toHalalas } from './money'
+import { fromHalalas, invoiceMoney, typedHalalas } from './money'
 import { invoiceEligibility, type PayableInvoice } from './eligibility'
 
 export type { PayableInvoice } from './eligibility'
@@ -96,12 +96,12 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           note: z.string(),
         })
         .superRefine((values, ctx) => {
-          const halalas = toHalalas(values.amount)
+          const halalas = typedHalalas(values.amount)
           if (halalas === null) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: ['amount'],
-              message: 'Enter the amount received.',
+              message: values.amount.trim() ? 'Enter the amount in riyals, with at most two decimals.' : 'Enter the amount received.',
             })
             return
           }
@@ -128,7 +128,7 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           }
         })
         .transform((values) => ({
-          amountHalalas: toHalalas(values.amount) ?? 0,
+          amountHalalas: typedHalalas(values.amount) ?? 0,
           method: values.method as PaymentMethod,
           reference: values.reference.trim(),
           paidOn: values.paidOn,

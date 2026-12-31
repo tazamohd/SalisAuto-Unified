@@ -94,6 +94,8 @@ describe('the client transcription of the discount rule', () => {
   it('leaves an empty field out of the request', () => {
     expect(typedDiscount('', '')).toEqual({})
     expect(typedDiscount('50', '')).toEqual({ discountHalalas: 5_000 })
+    expect(typedDiscount('1234,50', '')).toEqual({})
+    expect(typedDiscount('-5', '')).toEqual({})
     expect(typedDiscount('', '12.5')).toEqual({ discountPercent: 12.5 })
   })
 })

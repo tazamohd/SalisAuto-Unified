@@ -180,6 +180,18 @@ describe('the Register Payment wizard', () => {
     expect((await within(dialog).findAllByText('Enter the amount of an on-account payment.')).length).toBeGreaterThan(0)
     expect(registerPayment).not.toHaveBeenCalled()
   })
+
+  it('refuses a decimal comma instead of reading 1234,50 as 123,450', async () => {
+    const user = userEvent.setup()
+    const { RegisterPaymentModal } = await import('@/screens/finance/RegisterPaymentModal')
+    renderWithProviders(<RegisterPaymentModal open onClose={() => undefined} />, { role: 'accountant' })
+    const dialog = await screen.findByRole('dialog')
+    await user.selectOptions(within(dialog).getByLabelText(/Customer/), 'P1')
+    await user.type(within(dialog).getByRole('textbox', { name: /Amount received/ }), '1234,50')
+    await user.click(within(dialog).getByRole('button', { name: /Register payment/ }))
+    expect((await within(dialog).findAllByText('Enter the amount in riyals, with at most two decimals.')).length).toBeGreaterThan(0)
+    expect(registerPayment).not.toHaveBeenCalled()
+  })
 })
 
 describe('the delivery desk', () => {
@@ -243,6 +255,18 @@ describe('the delivery desk settles through Register Payment', () => {
     await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
     expect(registerPayment).toHaveBeenCalledTimes(1)
     expect(registerPayment.mock.calls[0]![0]).toMatchObject({ invoiceIds: ['I1'], amountHalalas: 4_000 })
+  })
+
+  it('refuses a partial payment typed with a decimal comma', async () => {
+    registerPayment.mockResolvedValue({})
+    const { DeliveryBilling } = await import('@/screens/workshop/DeliveryBilling')
+    renderWithProviders(<DeliveryBilling invoices={[invoice({}) as unknown as InvoiceRow]} estimates={[]} />, { role: 'accountant' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Partial payment' }))
+    /* Read as 15.00 this would have been a payment the balance allows. */
+    await userEvent.type(screen.getByLabelText('Partial payment'), '1,5')
+    expect(screen.getByText('Enter the amount in riyals, with at most two decimals.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Partial payment/ }))
+    expect(registerPayment).not.toHaveBeenCalled()
   })
 
   it('takes no money on account: the invoice stays open on the customer', async () => {

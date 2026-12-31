@@ -23,7 +23,8 @@ import {
 } from '@/components/shell/MobileShell'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { RepositoryError, salesTargetsApi, type SalesTargetRow } from '@/data/repository'
-import { fromHalalas, invoiceMoney, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, invoiceMoney, typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { useInvoicesSummary } from './useFinanceReports'
 import { useSalesTargets } from './useFinanceStatements'
 
@@ -353,7 +354,7 @@ function NewTargetModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const targetHalalas = toHalalas(amount)
+  const targetHalalas = typedHalalas(amount)
   const valid =
     periodStart !== '' && periodEnd !== '' && periodStart <= periodEnd && targetHalalas !== null && targetHalalas > 0
 
@@ -416,9 +417,11 @@ function NewTargetModal({ onClose }: { onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={amount}
+            aria-describedby={isUnreadableAmount(amount) ? 'target-amount-error' : undefined}
             invalid={amount !== '' && (targetHalalas === null || targetHalalas <= 0)}
             onChange={(e) => setAmount(e.target.value)}
           />
+          <AmountError id="target-amount-error" text={amount} />
         </label>
         <label className="flex flex-col gap-1" htmlFor="target-notes">
           <span className="text-[12px] font-medium text-muted">{t('Notes')}</span>

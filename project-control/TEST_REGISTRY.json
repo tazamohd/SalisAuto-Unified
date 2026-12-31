@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1506,
-    "cases": 14402,
+    "suites": 1507,
+    "cases": 14414,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
-      "FINANCIAL_INTEGRITY": 1044,
+      "FINANCIAL_INTEGRITY": 1049,
       "SECURITY": 366,
-      "UNIT_OR_API": 10609,
+      "UNIT_OR_API": 10616,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -14111,6 +14111,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DECIMAL-COMMA-FORMS-TEST-TSX",
+      "file": "app/tests/component/decimal-comma-forms.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "forms that once dropped a decimal comma"
+      ],
+      "cases": [
+        "an estimate line",
+        "a canned job line, which also refuses a minus and letters",
+        "the price a finding is released at",
+        "a storage slot’s daily rate, which may still be left empty",
+        "a discount code’s amount, ceiling and minimum",
+        "a franchise fee",
+        "a sales target"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
       "file": "app/tests/component/deep-record-resolution.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16809,10 +16833,11 @@
         "Partners’ Current Account search narrows the lines, never the server totals",
         "Cash Flow states the method, reconciles, and invents no activity split",
         "shows each budget with its derived actual and variance, and the server totals",
+        "marks a budget amount typed with a decimal comma",
         "offers the accountant Submit on a draft, and sends the transition to the server",
         "offers approval only to a role holding accounting:a"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -23599,11 +23624,12 @@
         "marks the close done on a closed day and says the deposit is not recorded",
         "fills the counted cash from the denomination count",
         "will not close on an invalid recount, even after a valid one filled the total",
+        "will not close on a count typed with a decimal comma",
         "says why when the day cannot be read, and retries",
         "says why it cannot be closed, and links nowhere reception cannot go",
         "shows no such note to a role that may close"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -23786,12 +23812,13 @@
         "works the win rate out of the decided quotes only",
         "offers a new quote only to a role that can create estimates",
         "names every missing field before sending anything",
+        "refuses a unit price typed with a decimal comma",
         "saves a quote with no job card, in halalas, and shows VAT on its own line",
         "says a refused save in the reader’s words, never the server’s sentence",
         "shows the loss reasons as not available rather than inventing bars",
         "says saving needs the live server, never the build variable"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -27729,18 +27756,20 @@
         "offers the customer’s open invoices only, sends the wizard body and shows the server’s figures",
         "reuses the attempt’s key when the same payment is retried after a failure",
         "refuses an on-account payment with no amount before it reaches the server",
+        "refuses a decimal comma instead of reading 1234,50 as 123,450",
         "names the account the invoice is on, and whose",
         "says it in Arabic with the Arabic name",
         "says nothing of an account for an invoice that is not on one",
         "pays the whole balance now, against the invoice",
         "pays part of the balance, and refuses a part that is the whole",
+        "refuses a partial payment typed with a decimal comma",
         "takes no money on account: the invoice stays open on the customer",
         "registers a second identical partial payment as a new payment, with its own key",
         "retries a failed payment under the same key",
         "keeps each invoice’s choice to itself",
         "offers no partial payment to a role without accounting:c"
       ],
-      "caseCount": 16,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "customer",

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { isUnreadableAmount } from '@/screens/finance/AmountError'
+import { typedHalalas } from '@/screens/finance/money'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -48,16 +50,6 @@ function blankLine(key: number): DraftLine {
   return { key, desc: '', kind: 'part', qty: '1', unit: '' }
 }
 
-/** SAR string → halalas, same rounding rule every money field in this app
- *  applies at the boundary. */
-function toHalalas(value: string): number | null {
-  const digits = value.replace(/[^\d.]/g, '')
-  if (!digits) return null
-  const parsed = Number.parseFloat(digits)
-  if (!Number.isFinite(parsed) || parsed < 0) return null
-  return Math.round(parsed * 100)
-}
-
 const lineSchema = z
   .object({ key: z.number(), desc: z.string(), kind: z.enum(['part', 'labour']), qty: z.string(), unit: z.string() })
   .superRefine((line, ctx) => {
@@ -68,7 +60,7 @@ const lineSchema = z
     if (!Number.isFinite(qty) || qty <= 0) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a quantity above zero.' })
     }
-    const unit = toHalalas(line.unit)
+    const unit = typedHalalas(line.unit)
     if (unit === null) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a unit price of zero or more.' })
     }
@@ -351,7 +343,7 @@ function CannedJobForm({
         description: line.desc.trim(),
         kind: line.kind,
         qty: Number(line.qty),
-        unitPriceHalalas: toHalalas(line.unit) ?? 0,
+        unitPriceHalalas: typedHalalas(line.unit) ?? 0,
       }))
       try {
         if (job) {
@@ -391,7 +383,7 @@ function CannedJobForm({
     setLines(lines.map((line, i) => (i === index ? { ...line, ...change } : line)))
   }
 
-  const price = lines.reduce((sum, line) => sum + (Number(line.qty) || 0) * ((toHalalas(line.unit) ?? 0) / 100), 0)
+  const price = lines.reduce((sum, line) => sum + (Number(line.qty) || 0) * ((typedHalalas(line.unit) ?? 0) / 100), 0)
 
   return (
     <Card className={isMobile ? 'flex min-w-0 flex-col gap-4 p-3' : 'flex flex-col gap-4 p-5'}>
@@ -455,6 +447,7 @@ function CannedJobForm({
                 <Input
                   inputMode="decimal"
                   value={line.unit}
+                  invalid={isUnreadableAmount(line.unit)}
                   onChange={(e) => patchLine(index, { unit: e.target.value })}
                   aria-label={t('Unit Price')}
                   placeholder="0.00"

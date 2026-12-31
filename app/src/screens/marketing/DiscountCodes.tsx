@@ -14,7 +14,8 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { toHalalas } from '@/screens/finance/money'
+import { typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import {
   discountCodesApi,
   RepositoryError,
@@ -314,9 +315,9 @@ function NewCodeForm() {
   const canEdit = can('settings', 'e')
   const [draft, setDraft] = useState<NewCodeState>(EMPTY)
 
-  const value = draft.kind === 'percent' ? Math.round(Number(draft.percent) * 100) : toHalalas(draft.amount)
-  const maxDiscountHalalas = toHalalas(draft.maxDiscount)
-  const minSubtotalHalalas = toHalalas(draft.minSubtotal)
+  const value = draft.kind === 'percent' ? Math.round(Number(draft.percent) * 100) : typedHalalas(draft.amount)
+  const maxDiscountHalalas = typedHalalas(draft.maxDiscount)
+  const minSubtotalHalalas = typedHalalas(draft.minSubtotal)
   const maxRedemptions = optional(draft.maxRedemptions)
   const maxPerCustomer = optional(draft.maxPerCustomer)
 
@@ -431,16 +432,21 @@ function NewCodeForm() {
               dir="ltr"
             />
           ) : (
-            <Input
-              value={draft.amount}
-              onChange={(event) => set('amount')(event.target.value)}
-              inputMode="decimal"
-              placeholder="50.00"
-              aria-label={t('Amount off in SAR')}
-              inputSize="sm"
-              className="max-w-[160px]"
-              dir="ltr"
-            />
+            <>
+              <Input
+                value={draft.amount}
+                invalid={isUnreadableAmount(draft.amount)}
+                aria-describedby={isUnreadableAmount(draft.amount) ? 'discount-amount-error' : undefined}
+                onChange={(event) => set('amount')(event.target.value)}
+                inputMode="decimal"
+                placeholder="50.00"
+                aria-label={t('Amount off in SAR')}
+                inputSize="sm"
+                className="max-w-[160px]"
+                dir="ltr"
+              />
+              <AmountError id="discount-amount-error" text={draft.amount} />
+            </>
           )}
         </fieldset>
 
@@ -448,6 +454,8 @@ function NewCodeForm() {
           <span className="font-medium text-heading">{t('Maximum off one document (SAR)')}</span>
           <Input
             value={draft.maxDiscount}
+            invalid={isUnreadableAmount(draft.maxDiscount)}
+            aria-describedby={isUnreadableAmount(draft.maxDiscount) ? 'discount-max-error' : undefined}
             onChange={(event) => set('maxDiscount')(event.target.value)}
             inputMode="decimal"
             placeholder={t('No ceiling')}
@@ -455,11 +463,14 @@ function NewCodeForm() {
             inputSize="sm"
             dir="ltr"
           />
+          <AmountError id="discount-max-error" text={draft.maxDiscount} />
         </label>
         <label className="grid gap-1 text-[13px]">
           <span className="font-medium text-heading">{t('Minimum subtotal (SAR)')}</span>
           <Input
             value={draft.minSubtotal}
+            invalid={isUnreadableAmount(draft.minSubtotal)}
+            aria-describedby={isUnreadableAmount(draft.minSubtotal) ? 'discount-min-error' : undefined}
             onChange={(event) => set('minSubtotal')(event.target.value)}
             inputMode="decimal"
             placeholder={t('Any')}
@@ -467,6 +478,7 @@ function NewCodeForm() {
             inputSize="sm"
             dir="ltr"
           />
+          <AmountError id="discount-min-error" text={draft.minSubtotal} />
         </label>
         <label className="grid gap-1 text-[13px]">
           <span className="font-medium text-heading">{t('Maximum uses in total')}</span>
