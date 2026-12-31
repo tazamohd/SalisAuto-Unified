@@ -30,7 +30,7 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { RepositoryError, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../../registry/writes'
@@ -544,8 +544,8 @@ interface LinePriceDraft {
 }
 
 /** Quote against an incoming request, line by line. Prices are entered in SAR
- *  and converted to halalas here, at the boundary — the same `parseSar` every
- *  money form in this product uses, so the browser never hands the server a
+ *  and converted to halalas here, at the boundary — the strict `typedHalalas`, which
+ *  refuses text that is not an amount, so the browser never hands the server a
  *  float. A line left without a price is not quoted, and the server totals
  *  the quotation by the contract's rule (`partsNetworkQuotationCoverage`).
  *  `status` is absent by design: a quotation is born `pending` and only the
@@ -561,6 +561,16 @@ const quotationForm = (requestId: string) =>
       warrantyMonths: z.string(),
       notes: z.string(),
     })
+    .superRefine((values, ctx) => {
+      /* On `lines`, where the form shows what is wrong with the price table. */
+      if (values.prices.some((price) => price.unitPrice.trim() && typedHalalas(price.unitPrice) === null)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['lines'],
+          message: 'Enter the amount in riyals, with at most two decimals.',
+        })
+      }
+    })
     .transform((values) => {
       const optionalInt = (raw: string) => {
         const trimmed = raw.trim()
@@ -573,7 +583,7 @@ const quotationForm = (requestId: string) =>
         .map((price) => ({
           requestLineId: price.requestLineId,
           /* SAR in the form, integer halalas on the wire. */
-          unitPriceHalalas: Math.round(parseSar(price.unitPrice) * 100),
+          unitPriceHalalas: typedHalalas(price.unitPrice) ?? 0,
           qtyAvailable: optionalInt(price.qtyAvailable) ?? 0,
         }))
       const memberId = values.memberId.trim()
@@ -719,6 +729,7 @@ export function QuotationFormModal({
                       inputMode="decimal"
                       dir="ltr"
                       value={prices[index]?.unitPrice ?? ''}
+                      invalid={Boolean(prices[index]?.unitPrice.trim()) && typedHalalas(prices[index]?.unitPrice ?? '') === null}
                       onChange={(e) => setPrice(index, { unitPrice: e.target.value })}
                       aria-label={`${t('Unit Price')}: ${line.partName}`}
                       placeholder="0.00"

@@ -4,7 +4,7 @@ import { fleetRenewBody } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, serverFieldError } from './writes'
@@ -30,7 +30,9 @@ const TYPE_OPTIONS = [
 const renewForm = z
   .object({
     contractEndDate: z.string(),
-    contractValue: z.string(),
+    contractValue: z.string().refine((text) => !text.trim() || typedHalalas(text) !== null, {
+      message: 'Enter an amount such as 450 or 450.00, or leave it empty.',
+    }),
     contractStartDate: z.string(),
     renewalDate: z.string(),
     contractType: z.string(),
@@ -42,7 +44,7 @@ const renewForm = z
     const type = values.contractType.trim()
     return {
       contractEndDate: values.contractEndDate.trim(),
-      ...(value ? { contractValueHalalas: Math.round(parseSar(value) * 100) } : {}),
+      ...(value ? { contractValueHalalas: typedHalalas(value) ?? undefined } : {}),
       ...(start ? { contractStartDate: start } : {}),
       ...(renewal ? { renewalDate: renewal } : {}),
       ...(type ? { contractType: type } : {}),

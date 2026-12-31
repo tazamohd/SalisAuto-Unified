@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { useWorkshopTimeZone } from '@/lib/workshopTimeZone'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -190,7 +190,7 @@ function SessionCard({ session }: { session: TrainingSessionRow }) {
 
 function BookSeat({ session }: { session: TrainingSessionRow }) {
   const { t } = usePreferences()
-  const employees = useCollection('employees')
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const book = useBookSeat()
   const report = useReport()
   const [employeeId, setEmployeeId] = useState('')
@@ -223,7 +223,7 @@ function BookSeat({ session }: { session: TrainingSessionRow }) {
 function SessionModal({ onClose }: { onClose: () => void }) {
   const { t, rtl } = usePreferences()
   const zone = useWorkshopTimeZone()
-  const courses = useCollection('trainingCourses')
+  const courses = useWholeCollection('trainingCourses')
   const create = useCreateSession()
   const report = useReport()
   const [courseCode, setCourse] = useState('')

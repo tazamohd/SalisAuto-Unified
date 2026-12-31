@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money, parseSar } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
@@ -81,7 +82,8 @@ export function ClaimSubmit() {
   const incidentRows = (incidents.data ?? []) as readonly InsuranceIncidentRow[]
   const chosen = policyRows.find((p) => (p._id ?? p.policyNumber) === policyId)
   const chosenIncident = incidentRows.find((i) => (i._id ?? i.incidentNumber) === incidentId)
-  const amountHalalas = Math.round(parseSar(amount) * 100)
+  const amountHalalas = typedHalalas(amount) ?? 0
+  const amountUnreadable = amount.trim() !== '' && typedHalalas(amount) === null
   const najmRef = najm.replace(/\s/g, '').toUpperCase()
   const najmOk = NAJM_REF.test(najmRef)
   const mayCreate = can('insurance', 'c', role)
@@ -94,7 +96,7 @@ export function ClaimSubmit() {
       : najmRef && !najmOk
         ? t('The accident report number is two letters and eight digits')
         : !(amountHalalas > 0)
-          ? t('Enter the amount claimed')
+          ? t(amountUnreadable ? 'Enter an amount such as 6500.00.' : 'Enter the amount claimed')
           : !incidentDate
             ? t('Enter the incident date')
             : !description.trim()
@@ -319,10 +321,17 @@ export function ClaimSubmit() {
                 inputMode="decimal"
                 dir="ltr"
                 value={amount}
+                invalid={amountUnreadable}
                 disabled={busy}
+                aria-describedby={amountUnreadable ? 'claim-amount-error' : undefined}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
               />
+              {amountUnreadable ? (
+                <span id="claim-amount-error" role="alert" className="text-xs text-salis-orange-ink">
+                  {t('Enter an amount such as 6500.00.')}
+                </span>
+              ) : null}
             </Field>
           </div>
           <Field id="claim-desc" label="Description">

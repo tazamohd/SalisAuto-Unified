@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { Field, FormErrorSummary, useZodForm } from '@/components/ui/Form'
-import { parseSar } from '@/components/ui/Money'
+import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, serverFieldError } from './writes'
@@ -65,7 +65,9 @@ let nextKey = 1
  *  schema checks the result. */
 const revisionForm = z.object({
   summary: z.string(),
-  contractValue: z.string(),
+  contractValue: z.string().refine((text) => !text.trim() || typedHalalas(text) !== null, {
+    message: 'Enter an amount such as 450 or 450.00, or leave it empty.',
+  }),
   contractEndDate: z.string(),
 })
 
@@ -117,13 +119,16 @@ export function FleetRevisionModal({
       /* The bands and the promises are turned into the shape the contract
        * expects — integer halalas, integer units, and only the fields that
        * were actually filled in. */
+      if (bands.some((band) => band.price.trim() && typedHalalas(band.price) === null)) {
+        throw new Error(t('Enter the amount in riyals, with at most two decimals.'))
+      }
       const tiers: FleetPricingTier[] = bands
         .filter((band) => band.code.trim() && band.label.trim() && band.price.trim())
         .map((band) => ({
           code: band.code.trim(),
           label: band.label.trim(),
           basis: band.basis as FleetPricingTier['basis'],
-          unitPriceHalalas: Math.round(parseSar(band.price) * 100),
+          unitPriceHalalas: typedHalalas(band.price) ?? 0,
           ...(band.fromUnits.trim() ? { fromUnits: Number(band.fromUnits.trim()) } : {}),
           ...(band.toUnits.trim() ? { toUnits: Number(band.toUnits.trim()) } : {}),
         }))
@@ -137,7 +142,7 @@ export function FleetRevisionModal({
       const body = {
         ...(values.summary?.trim() ? { summary: values.summary.trim() } : {}),
         ...(values.contractValue?.trim()
-          ? { contractValueHalalas: Math.round(parseSar(values.contractValue) * 100) }
+          ? { contractValueHalalas: typedHalalas(values.contractValue) ?? undefined }
           : {}),
         ...(values.contractEndDate?.trim() ? { contractEndDate: values.contractEndDate.trim() } : {}),
         ...(tiers.length ? { tiers } : {}),
@@ -193,7 +198,7 @@ export function FleetRevisionModal({
       }
     >
       <NoWritesNotice />
-      <div className="flex flex-col gap-4">
+      <Form form={form} className="gap-4">
         <FormErrorSummary />
         <p className="m-0 text-[13px] text-muted">
           {t('A revision is a proposal. It waits in the contract’s history until an approver accepts it.')}
@@ -293,6 +298,7 @@ export function FleetRevisionModal({
                   <Input
                     value={band.price}
                     dir="ltr"
+                    invalid={band.price.trim() !== '' && typedHalalas(band.price) === null}
                     onChange={(event) =>
                       setBands((current) =>
                         current.map((row) =>
@@ -433,7 +439,7 @@ export function FleetRevisionModal({
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
           {t('Propose a revision')}
         </button>
-      </div>
+      </Form>
     </Modal>
   )
 }

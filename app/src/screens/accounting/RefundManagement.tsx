@@ -10,7 +10,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
-import { Money, formatSar, parseSar, moneyText } from '@/components/ui/Money'
+import { Money, formatSar, moneyText } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
@@ -561,8 +562,7 @@ function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () 
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const parsed = parseSar(amount)
-  const amountHalalas = Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN
+  const amountHalalas = typedHalalas(amount) ?? Number.NaN
   const valid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= note.refundBalanceHalalas
 
   async function submit() {

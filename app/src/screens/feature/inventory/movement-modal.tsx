@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -177,8 +177,8 @@ export const unitCostSchema = z
   .string()
   .trim()
   .refine(
-    (value) => value === '' || (!Number.isNaN(parseSar(value)) && parseSar(value) >= 0),
-    'Enter a cost of zero or more.',
+    (value) => value === '' || typedHalalas(value) !== null,
+    'Enter an amount such as 450 or 450.00, or leave it empty.',
   )
 
 function movementSchema(kind: MovementKind) {
@@ -243,7 +243,7 @@ export function MovementModal({
       // request entirely when it is empty, so the part's recorded cost is
       // used instead.
       const unitCostHalalas = values.unitCost.trim()
-        ? Math.round(parseSar(values.unitCost) * 100)
+        ? (typedHalalas(values.unitCost) ?? undefined)
         : undefined
       // The same rule the endpoint applies, run early so an impossible movement
       // is refused on the field rather than as a round trip. The server still

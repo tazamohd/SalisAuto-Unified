@@ -15,11 +15,11 @@
  *  checks the same body with. The VAT number, CR number and address are stored
  *  identifiers, checked by shape only. */
 import { z } from 'zod'
-import { CUSTOMER_KINDS, partnerUpdate, sarToHalalas } from '@contract'
+import { CUSTOMER_KINDS, partnerUpdate } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
 import { Loading } from '@/components/ui/States'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, RepositoryError, useCollection, useRecord, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -52,7 +52,9 @@ const cardForm = z
     customerKind: z.string(),
     receivableAccountId: z.string(),
     paymentTermId: z.string(),
-    creditLimit: z.string(),
+    creditLimit: z.string().refine((text) => !text.trim() || typedHalalas(text) !== null, {
+      message: 'Enter an amount such as 450 or 450.00, or leave it empty.',
+    }),
     payableAccountId: z.string(),
     supplierPaymentTermId: z.string(),
     bankName: z.string(),
@@ -65,7 +67,7 @@ const cardForm = z
     customerKind: v.customerKind || undefined,
     receivableAccountId: blankToNull(v.receivableAccountId ?? ''),
     paymentTermId: blankToNull(v.paymentTermId ?? ''),
-    creditLimitHalalas: (v.creditLimit ?? '').trim() ? sarToHalalas(parseSar(v.creditLimit ?? '')) : null,
+    creditLimitHalalas: typedHalalas(v.creditLimit ?? ''),
     payableAccountId: blankToNull(v.payableAccountId ?? ''),
     supplierPaymentTermId: blankToNull(v.supplierPaymentTermId ?? ''),
     bankName: blankToNull(v.bankName ?? ''),

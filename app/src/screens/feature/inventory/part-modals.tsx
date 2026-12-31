@@ -16,7 +16,6 @@ import {
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
 import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate } from '@/data/useCollection'
@@ -357,7 +356,10 @@ const partSchema = z.object({
     .string()
     .trim()
     .min(1, 'Enter the sell price.')
-    .refine((value) => parseSar(value) >= 0, 'A price cannot be negative.'),
+    .refine(
+      (value) => value === '' || typedCostHalalas(value) !== null,
+      'Enter the amount in riyals, with at most two decimals.',
+    ),
   cost: costSchema,
   reorder: z
     .string()
@@ -389,7 +391,7 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           input: {
             name: values.name,
             sku: values.sku,
-            priceHalalas: Math.round(parseSar(values.price) * 100),
+            priceHalalas: typedCostHalalas(values.price) ?? undefined,
             /* What the books value a unit at. A part with no cost on record
              * cannot be valued when it moves, so its stock never reaches the
              * chart of accounts — the cost is recorded here, once, for the

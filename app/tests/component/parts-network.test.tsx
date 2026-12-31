@@ -546,6 +546,22 @@ describe('PartsNetworkIncoming (fixture build)', () => {
     expect(within(dialog).queryByLabelText(/Status/)).toBeNull()
   })
 
+  it.each(['abc', '12abc', '1234,50'])('refuses "%s" as a quoted price, and says so on the price table', async (typed) => {
+    const name = `Typo Garage ${typed}`
+    const member = await seedMember({ name })
+    await seedRequest({ partName: `Typo Part ${typed}`, direction: 'incoming', memberId: member._id, memberName: name, qty: 3 })
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkIncoming />, { role: 'procurement' })
+    const row = rowOf(await screen.findByText(`Typo Part ${typed}`).then((el) => el.textContent ?? ''))
+    await user.click(within(row).getByRole('button', { name: /Submit Quotation/ }))
+    const dialog = await screen.findByRole('dialog')
+    const price = within(dialog).getByLabelText(/Unit Price/)
+    await user.type(price, typed)
+    expect(price).toHaveAttribute('aria-invalid', 'true')
+    await user.click(within(dialog).getByRole('button', { name: /^Submit Quotation$/ }))
+    expect(await within(dialog).findByText('Enter the amount in riyals, with at most two decimals.')).toBeInTheDocument()
+  })
+
   it('refuses a demo-mode quotation rather than reporting a false success', async () => {
     const member = await seedMember({ name: 'Demo Refusal Garage' })
     await seedRequest({

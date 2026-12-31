@@ -200,6 +200,21 @@ describe('Record a supplier bill — the input VAT it is offered (RAC9)', () => 
     expect(within(dialog).getByRole('button', { name: 'Record bill' })).not.toBeDisabled()
   })
 
+  it.each(['abc', '12abc', '1234,50'])('refuses "%s" as the net or the VAT, and says so', async (typed) => {
+    const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
+    const dialog = await openBillForm(supplier)
+    const record = within(dialog).getByRole('button', { name: 'Record bill' })
+    fireEvent.change(within(dialog).getByLabelText('Supplier VAT number'), { target: { value: VAT } })
+    fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: '1000.00' } })
+    fireEvent.change(vatField(dialog), { target: { value: typed } })
+    expect(record).toBeDisabled()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter an amount such as 6500.00.')
+    fireEvent.change(vatField(dialog), { target: { value: '150.00' } })
+    expect(record).toBeEnabled()
+    fireEvent.change(within(dialog).getByLabelText('Net (SAR)'), { target: { value: typed } })
+    expect(record).toBeDisabled()
+  })
+
   it('records the figure the form shows: the default is what the server receives', async () => {
     const [supplier] = seed('suppliers', [{ code: 'SUP-0001', name: 'Gulf Parts Trading' }])
     seed('purchaseOrders', [{ ...WHOLE_ORDER, supplierId: supplier._id }])

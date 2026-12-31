@@ -30,12 +30,21 @@ vi.mock('@/data/repository', async (importOriginal) => ({
 }))
 vi.mock('@/data/useCollection', async (importOriginal) => {
   const rows: Record<string, unknown[]> = {
-    employees: [{ _id: 'emp-1', name: 'Omar' }, { _id: 'emp-2', name: 'Sara' }],
-    trainingCourses: [{ _id: 'c1', code: 'TRN-1', title: 'High voltage safety', status: 'active' }],
+    /* Thirty people and thirty courses: more than the 25 rows one page holds. */
+    employees: [
+      { _id: 'emp-1', name: 'Omar' },
+      { _id: 'emp-2', name: 'Sara' },
+      ...Array.from({ length: 28 }, (_, i) => ({ _id: `emp-${i + 3}`, name: `Person ${i + 3}` })),
+    ],
+    trainingCourses: [
+      { _id: 'c1', code: 'TRN-1', title: 'High voltage safety', status: 'active' },
+      ...Array.from({ length: 29 }, (_, i) => ({ _id: `c${i + 2}`, code: `TRN-${i + 2}`, title: `Course ${i + 2}`, status: 'active' })),
+    ],
   }
   return {
     ...(await importOriginal<typeof import('@/data/useCollection')>()),
-    useCollection: (key: string) => ({ data: rows[key] ?? [], isLoading: false, isError: false }),
+    useCollection: (key: string) => ({ data: (rows[key] ?? []).slice(0, 25), isLoading: false, isError: false }),
+    useWholeCollection: (key: string) => ({ data: rows[key] ?? [], isLoading: false, isError: false }),
   }
 })
 
@@ -187,6 +196,13 @@ describe('HR’s certificate screen', () => {
     )
   })
 
+  it('offers every employee, not only the first page of them', async () => {
+    renderScreen(Certifications, { role: 'hr' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Record certificate' }))
+    const picker = within(screen.getByRole('dialog')).getByLabelText('Employee')
+    expect(within(picker).getByRole('option', { name: 'Person 30' })).toBeTruthy()
+  })
+
   it('will not revoke without a reason', async () => {
     renderScreen(Certifications, { role: 'hr' })
     fireEvent.click((await screen.findAllByRole('button', { name: 'Revoke' }))[0]!)
@@ -242,6 +258,13 @@ describe('training sessions', () => {
     await waitFor(() =>
       expect(api.writes).toHaveBeenCalledWith('POST', 'training/sessions/ses-1/enrolments', { employeeId: 'emp-2' }),
     )
+  })
+
+  it('offers every employee, not only the first page of them', async () => {
+    api.reads['training/sessions'] = { rows: [session({ capacity: 5 })] }
+    renderScreen(TrainingSessions, { role: 'hr' })
+    const picker = await screen.findByLabelText('Employee')
+    expect(within(picker).getByRole('option', { name: 'Person 30' })).toBeTruthy()
   })
 
   it('counts the seats taken in other branches, and says how many are not shown', async () => {

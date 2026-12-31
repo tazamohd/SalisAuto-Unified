@@ -9,7 +9,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -39,7 +39,9 @@ const leadForm = z
   .object({
     name: z.string(),
     company: z.string(),
-    value: z.string(),
+    value: z.string().refine((text) => !text.trim() || typedHalalas(text) !== null, {
+      message: 'Enter an amount such as 450 or 450.00, or leave it empty.',
+    }),
     source: z.string(),
     stage: z.string(),
     score: z.string(),
@@ -52,7 +54,7 @@ const leadForm = z
     return {
       name: values.name.trim(),
       ...(company ? { company } : {}),
-      ...(value ? { valueHalalas: Math.round(parseSar(value) * 100) } : {}),
+      ...(value ? { valueHalalas: typedHalalas(value) ?? undefined } : {}),
       ...(source ? { source } : {}),
       stage: values.stage.trim() || 'new',
       ...(score ? { score: Number(score) } : {}),

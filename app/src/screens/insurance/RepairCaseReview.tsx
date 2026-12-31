@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { Textarea } from '@/components/ui/Textarea'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -33,9 +34,11 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
   const [amount, setAmount] = useState(Number.isFinite(subtotalSar) ? formatSar(subtotalSar, { bare: true }) : '')
   /* The ceiling bounds the amount actually entered, not the whole subtotal:
    * a decider whose ceiling sits below the estimate may still approve less. */
-  const mayApprove = canApprove(role, parseSar(amount), 'insurance')
+  const approvedHalalas = typedHalalas(amount)
+  const aboveCeiling = approvedHalalas !== null && !canApprove(role, approvedHalalas / 100, 'insurance')
   const [note, setNote] = useState('')
-  const insurerShareSar = Math.max(0, parseSar(amount) - row.deductibleHalalas / 100)
+  const insurerShareSar =
+    approvedHalalas === null ? Number.NaN : Math.max(0, approvedHalalas - row.deductibleHalalas) / 100
 
   const photos = damage.length ? (
     <div>
@@ -79,11 +82,18 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
           </span>
           <Input
             value={amount}
+            invalid={approvedHalalas === null}
             onChange={(e) => setAmount(e.target.value)}
             dir="ltr"
             inputMode="decimal"
             aria-label={t('Approved amount (SAR, excl. VAT)')}
+            aria-describedby={approvedHalalas === null ? 'review-amount-error' : undefined}
           />
+          {approvedHalalas === null ? (
+            <span id="review-amount-error" role="alert" className="text-xs text-orange-ink">
+              {t('Enter an amount such as 6500.00.')}
+            </span>
+          ) : null}
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t('Reason / note')}</span>
@@ -111,7 +121,7 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!mayApprove ? (
+          {aboveCeiling ? (
             <span className="basis-full text-xs font-semibold text-orange-ink" role="note">
               {t('This amount is above your approval ceiling.')}
             </span>
@@ -131,14 +141,15 @@ export function ReviewCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChang
             {t('Request amendment')}
           </Button>
           <Button
-            disabled={busy || !mayApprove}
-            title={mayApprove ? undefined : t('This amount is above your approval ceiling.')}
+            disabled={busy || approvedHalalas === null || aboveCeiling}
+            title={aboveCeiling ? t('This amount is above your approval ceiling.') : undefined}
             onClick={() =>
+              approvedHalalas !== null &&
               void run(
                 () =>
                   api().decide(row._id!, {
                     decision: 'approve',
-                    approvedHalalas: Math.round(parseSar(amount) * 100),
+                    approvedHalalas,
                     note: note.trim() || undefined,
                   }),
                 'Repair authorized',

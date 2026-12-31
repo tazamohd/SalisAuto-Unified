@@ -4,7 +4,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { Select } from '@/components/ui/Select'
-import { formatSar, parseSar } from '@/components/ui/Money'
+import { formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can, canApprove } from '@/data/rbac'
@@ -120,7 +121,7 @@ function RespondToSupplement({
   const [busy, setBusy] = useState(false)
 
   const supplementHalalas = Number(supplement.amountHalalas ?? 0)
-  const approvedHalalas = Math.round(parseSar(amount) * 100)
+  const approvedHalalas = typedHalalas(amount) ?? 0
   const partialValid = approvedHalalas > 0 && approvedHalalas <= supplementHalalas
   const mayDecide = can('insurance', 'a', role)
 
@@ -223,7 +224,7 @@ export function AuthorizeRepairForm({
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const authorizedHalalas = Math.round(parseSar(amount) * 100)
+  const authorizedHalalas = typedHalalas(amount) ?? 0
   const amountValid = authorizedHalalas > 0
   const scopeValid = scope.trim().length > 0
   const mayAuthorize = canApprove(role, authorizedHalalas / 100, 'insurance')
@@ -364,7 +365,7 @@ export function RequestSupplementForm({
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const amountHalalas = Math.round(parseSar(amount) * 100)
+  const amountHalalas = typedHalalas(amount) ?? 0
   const amountValid = amountHalalas > 0
   const descriptionValid = description.trim().length > 0
   const mayCreate = can('insurance', 'c', role)

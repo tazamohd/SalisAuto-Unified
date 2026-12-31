@@ -15,11 +15,11 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import {
   MAX_PAGE_SIZE,
   RepositoryError,
-  useCollection,
   useCreate,
   usePagedCollection,
   useUpdate,
   type RowOf,
+  useWholeCollection,
 } from '@/data/useCollection'
 import { rowId } from '../registry/writes'
 import { TrainingSessions } from './TrainingSessions'
@@ -135,7 +135,7 @@ export function TrainingLMS() {
   const mayEditCourse = can('hr', 'e')
   const mayEnrol = can('hr', 'c')
 
-  const courses = useCollection('trainingCourses')
+  const courses = useWholeCollection('trainingCourses')
   /* The whole roster in one read, because every course's figures are a group
    * over it. `MAX_PAGE_SIZE` is the ceiling the API enforces, so a tenant with
    * more enrolments than that would be counted from a partial list — which the
@@ -143,7 +143,7 @@ export function TrainingLMS() {
   const enrolments = usePagedCollection('trainingEnrolments', { pageSize: MAX_PAGE_SIZE })
   /* Only for the enrol picker: a roster shows the name it recorded, so the
    * employee directory is not needed to read this screen. */
-  const employees = useCollection('employees', mayEnrol ? undefined : { pageSize: 1 })
+  const employees = useWholeCollection('employees', { sort: 'name:asc' }, { enabled: mayEnrol })
 
   const updateCourse = useUpdate('trainingCourses')
   const updateEnrolment = useUpdate('trainingEnrolments')
