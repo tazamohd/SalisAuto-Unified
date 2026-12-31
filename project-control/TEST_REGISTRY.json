@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1506,
-    "cases": 14401,
+    "cases": 14402,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
       "FINANCIAL_INTEGRITY": 1044,
       "SECURITY": 366,
-      "UNIT_OR_API": 10608,
+      "UNIT_OR_API": 10609,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -31400,9 +31400,10 @@
       ],
       "cases": [
         "asks for the largest page and then every page after it, in order",
-        "asks once for a collection the role may not read, whatever the client retries"
+        "asks once for a collection the role may not read, whatever the client retries",
+        "lets an update claim the version of a row only the whole list holds"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },

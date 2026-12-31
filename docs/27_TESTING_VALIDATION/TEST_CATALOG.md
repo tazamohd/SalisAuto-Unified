@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-1506 spec files containing 14401 test cases.
+1506 spec files containing 14402 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1091 | 10608 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1091 | 10609 | Handler behaviour, repository seam, presentation |
 | E2E | 175 | 1014 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 97 | 1044 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 515 | 6517 |
-| app | 740 | 6284 |
+| app | 740 | 6285 |
 | browser | 194 | 1146 |
 
 ## Suites
@@ -951,7 +951,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/supplier-bill-vat.test.ts` | UNIT_OR_API | 16 | — |
 | `app/tests/unit/technician-punch-evidence.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/translation-coverage.test.ts` | UNIT_OR_API | 4 | — |
-| `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 2 | — |
+| `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/vehicle-catalog.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vehicle-fields.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vin.test.ts` | UNIT_OR_API | 9 | — |
