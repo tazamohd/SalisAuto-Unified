@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-1505 spec files containing 14385 test cases.
+1505 spec files containing 14391 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1091 | 10605 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1091 | 10606 | Handler behaviour, repository seam, presentation |
 | E2E | 175 | 1014 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 96 | 1036 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 515 | 6517 |
+| server | 515 | 6523 |
 | app | 739 | 6268 |
 | browser | 194 | 1146 |
 
@@ -1371,7 +1371,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/payment-idempotency.test.ts` | FINANCIAL_INTEGRITY | 9 | accountant, technician |
 | `server/tests/payment-method-lines.test.ts` | FINANCIAL_INTEGRITY | 4 | accountant, advisor, owner |
 | `server/tests/payment-terms.test.ts` | FINANCIAL_INTEGRITY | 15 | accountant, owner, advisor, procurement |
-| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 28 | accountant, owner, advisor, manager |
+| `server/tests/payments-gateway.test.ts` | FINANCIAL_INTEGRITY | 33 | accountant, owner, advisor, manager |
 | `server/tests/payroll-draft.test.ts` | UNIT_OR_API | 11 | hr, manager, owner, technician |
 | `server/tests/payroll-period.test.ts` | UNIT_OR_API | 13 | hr |
 | `server/tests/payroll-posted-delete-regression.test.ts` | UNIT_OR_API | 2 | hr, owner |
@@ -1409,7 +1409,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/proof-collections-08.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-09.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-10.test.ts` | UNIT_OR_API | 21 | — |
-| `server/tests/provider-http-retry.test.ts` | UNIT_OR_API | 10 | — |
+| `server/tests/provider-http-retry.test.ts` | UNIT_OR_API | 11 | — |
 | `server/tests/public-estimate-findings.test.ts` | UNIT_OR_API | 8 | test, advisor |
 | `server/tests/public-leads-promotion.test.ts` | UNIT_OR_API | 9 | callcenter, technician, advisor, owner, superadmin |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |

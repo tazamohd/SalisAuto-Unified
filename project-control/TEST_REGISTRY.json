@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1505,
-    "cases": 14385,
+    "cases": 14391,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
-      "FINANCIAL_INTEGRITY": 1031,
+      "FINANCIAL_INTEGRITY": 1036,
       "SECURITY": 366,
-      "UNIT_OR_API": 10605,
+      "UNIT_OR_API": 10606,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -59225,6 +59225,7 @@
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "a token charge carries one given_id for its whole life",
+        "reconciliation asks the gateway about an attempt whose outcome is unknown",
         "credit-note refunds to the card, through the gateway",
         "a refund that left the card and is not in the books yet",
         "diagnostics"
@@ -59245,6 +59246,11 @@
         "sends the id of the stored attempt, and the payment made has it",
         "does not send one when opening a hosted page, which is an invoice",
         "continues with the payment on file when the resend is told the id is used",
+        "finds the charge that was made, waits while it is undecided, and captures it once when paid",
+        "frees the invoice for a new charge when the gateway holds no payment under the id",
+        "leaves the attempt open, still blocking a second charge, when the gateway cannot be asked",
+        "does not adopt a payment that carries another attempt’s ids",
+        "still expires an attempt after a day when the gateway cannot be asked",
         "does not resend a definite refusal",
         "gives a second attempt on the same invoice an id of its own",
         "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
@@ -59259,7 +59265,7 @@
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 28,
+      "caseCount": 33,
       "touches": [
         {
           "method": "POST",
@@ -59310,6 +59316,11 @@
           "method": null,
           "path": "/v1/payments",
           "norm": "v1/payments"
+        },
+        {
+          "method": null,
+          "path": "/v1/payments/${givenId}",
+          "norm": "v1/payments/*"
         },
         {
           "method": null,
@@ -64532,10 +64543,11 @@
         "gives up after the last attempt with the last ProviderFailure",
         "retries a connection that never opened",
         "never retries a timeout, because the request may have reached the provider",
+        "says the outcome is not known after a timeout, and that nothing was sent only when no connection opened",
         "Unifonic",
         "Twilio"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": []
     },

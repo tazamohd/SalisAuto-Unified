@@ -1002,6 +1002,25 @@ export function orgsToReconcile(tx: Tx, now: Date, provider: string): Promise<st
   return orgsWithGatewayPaymentsToReconcile(tx, reconcileWindow(now, provider))
 }
 
+/** A token charge whose reply was lost, looked up at the gateway by the id it
+ *  was sent under. The row with the gateway's reference adopted; `none` when
+ *  the gateway answers that it holds no such payment; null when it cannot be
+ *  asked, or holds one that does not carry this attempt's ids. Asked only by
+ *  reconciliation, so at least `RECONCILE_AFTER_MS` after the charge was
+ *  sent: the request that may have made it is long over. */
+async function findLostCharge(
+  deps: CheckoutDeps,
+  actor: Principal,
+  row: GatewayPaymentRow,
+): Promise<GatewayPaymentRow | 'none' | null> {
+  const gateway = await gatewayOf(deps.gateways, row)
+  if (!gateway?.findTokenCharge || !sameAccount(row, gateway)) return null
+  const charge = await gateway.findTokenCharge(givenIdFor(row.id))
+  if (!charge) return 'none'
+  const adopted = await withTenant(deps.db, actor, (tx) => adoptCheckoutRef(tx, row, charge.providerRef, charge.view))
+  return adopted ?? null
+}
+
 /** Re-reads one stale checkout and says whether it took money or closed. */
 async function reconcileCheckout(
   deps: CheckoutDeps,
@@ -1017,6 +1036,16 @@ async function reconcileCheckout(
   }
   /* Before the ask, so a row that keeps failing backs off too. */
   await withTenant(deps.db, actor, (tx) => updateGatewayPayment(tx, row.id, { checkedAt: now }))
+  if (!row.providerRef && row.mode === 'token' && row.status === 'initiated') {
+    /* A gateway that cannot be asked must not keep the attempt open past the
+     * time it would have expired anyway. */
+    const lost = await findLostCharge(deps, actor, row).catch((error: unknown) => {
+      if (age >= CHECKOUT_EXPIRY_MS) return null
+      throw error
+    })
+    if (lost === 'none') return close('failed', 'the gateway holds no payment for this attempt')
+    if (lost) row = lost
+  }
   if (!row.providerRef) {
     if (row.mode !== 'token') return close('failed', 'never reached the gateway')
     return age >= CHECKOUT_EXPIRY_MS ? close('expired', 'never confirmed') : null

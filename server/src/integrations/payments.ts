@@ -121,6 +121,10 @@ export interface PaymentGateway {
   publicConfig(): { provider: string; publishableKey: string | null; currency: string; mock: boolean }
   createCheckout(request: CheckoutRequest): Promise<CheckoutResult>
   fetchCheckout(mode: CheckoutMode, providerRef: string): Promise<GatewayPaymentView>
+  /** The token charge the gateway holds under an attempt's `givenId`, for a
+   *  charge whose reply was lost. Null only when the gateway answers that it
+   *  holds none; anything less certain throws. */
+  findTokenCharge?(givenId: string): Promise<{ providerRef: string; view: GatewayPaymentView } | null>
   refund(providerPaymentId: string, amountHalalas: number): Promise<RefundResult>
   /** How much of a settled payment the gateway's own record says has been
    *  refunded, or null when the record does not say. How a refund whose reply
@@ -475,6 +479,19 @@ export function moyasarGateway(
       return { providerRef: body.id, redirectUrl: body.source?.transaction_url ?? null, mock: false }
     },
 
+    /* docs.moyasar.com/api/idempotency: a payment made with a `given_id` has
+     * that id, so the attempt is read like any payment. A 404 is the only
+     * answer that says there is none. */
+    async findTokenCharge(givenId) {
+      try {
+        const { body } = await call<MoyasarPayment>('GET', `/payments/${encodeURIComponent(givenId)}`)
+        if (!body?.id) throw new ProviderFailure('Moyasar', 'Moyasar answered without a payment.', null)
+        return { providerRef: body.id, view: viewOfPayment(body) }
+      } catch (error) {
+        if (error instanceof ProviderFailure && error.upstreamStatus === 404) return null
+        throw error
+      }
+    },
     async fetchCheckout(mode, providerRef) {
       if (mode === 'token') {
         const { body } = await call<MoyasarPayment>('GET', `/payments/${encodeURIComponent(providerRef)}`)

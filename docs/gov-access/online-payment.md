@@ -104,10 +104,19 @@ Moyasar's published documentation and is exercised against local fakes only.
 - **Refunded and not yet in the books** (a locked month, a crash): it stays on the Payments
   screen and still counts against its credit note, so neither the card nor the counter can
   pay it again. "Record in the books", or the same request again, books it once.
-- **Token charge with no answer**: the row stays open for 24 hours, blocking a second
-  charge; the paid webhook adopts the reference when the gateway's record carries our ids.
-  Without a webhook we hold no reference to ask about. After 24 hours it
-  is closed and stays listed on the Payments screen as a charge to check.
+- **Token charge with no answer**: the row stays open, blocking a second charge. The paid
+  webhook adopts the reference when the gateway's record carries our ids. From ten minutes
+  on, the reconciliation job also asks Moyasar for the payment under the attempt's own
+  `given_id` (`GET /payments/{given_id}`):
+  - a payment that carries our ids is adopted, then read and recorded like any other;
+  - a 404 means no payment was made: the attempt is closed as failed and the invoice can be
+    charged again, without waiting 24 hours;
+  - any other answer, no answer, or a payment that does not carry our ids changes nothing.
+    After 24 hours the attempt is closed and stays listed on the Payments screen as a
+    charge to check.
+
+  The message shown when Moyasar does not answer says the outcome is not yet known. "Nothing
+  was charged or sent" is said only when no connection was made.
 - **Money taken and not applied**: listed on the Payments screen. Staff apply the captured
   amount to the invoice or refund all of it. No new checkout opens on the invoice until then.
 
@@ -124,6 +133,7 @@ Moyasar's published documentation and is exercised against local fakes only.
 9. Should the owner alone also be able to turn card payment off, or should a manager be able to? Built as owner only.
 17. Should staff choose the branch of an invoice typed in with no job card or estimate? Built as: the creator's branch, and no card payment when they have none.
 18. Invoices made before 28 Dec 2026 may carry their creator's branch. Built as: card payment is refused where it differs from the job card's or estimate's, and no old record is changed.
+19. Sandbox run needed: ten minutes after a create-payment request that got no answer, does `GET /payments/{given_id}` answer 404 only when no payment was made, and never while one is still being made? Built on Moyasar's published statement that a payment made with a `given_id` has that id.
 
 ## Control Room · platform subscription billing (2026-11-12)
 
