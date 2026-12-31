@@ -31,14 +31,14 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '../finance/money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type CannedJobRow, type EmployeeRow } from '@/data/repository'
 import {
@@ -194,7 +194,7 @@ function RulesTable({ rows }: { rows: readonly CommissionRule[] }) {
   /* Loaded so a canned-job rule names the job it is for rather than the bare
    * word "canned job". Absent on a build whose collection is empty, which the
    * fallback below covers. */
-  const cannedJobs = useCollection('cannedJobs', { sort: 'name:asc' })
+  const cannedJobs = useWholeCollection('cannedJobs', { sort: 'name:asc' })
   const cannedRows = (cannedJobs.data ?? []) as readonly CannedJobRow[]
 
   async function toggleActive(rule: CommissionRule) {
@@ -309,22 +309,22 @@ function CreateRule({ onClose }: { onClose: () => void }) {
   const [trigger, setTrigger] = useState<CommissionRule['trigger']>('paid')
   const [busy, setBusy] = useState(false)
 
-  const cannedJobs = useCollection('cannedJobs', { sort: 'name:asc' })
+  const cannedJobs = useWholeCollection('cannedJobs', { sort: 'name:asc' })
   const cannedRows = (cannedJobs.data ?? []) as readonly CannedJobRow[]
-  const employees = useCollection('employees', { sort: 'name:asc' })
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const empRows = (employees.data ?? []) as readonly EmployeeRow[]
 
   /* A percentage is stored in basis points: 10.5 % is 1050. Typed as a
-   * percentage because that is how a garage states it, rounded to the nearest
-   * basis point so a stray third decimal cannot land a fraction in the column.
-   * Parsed here rather than with `parseSar` — this is a rate, not money, and a
-   * bracketed negative is not a thing a commission rate can be. */
-  const typedPercent = Number.parseFloat(percent)
-  const percentValid = Number.isFinite(typedPercent) && typedPercent >= 0
+   * percentage because that is how a garage states it, with two decimals at
+   * most, so a fraction of a basis point cannot land in the column.
+   * Read whole, not as far as it parses: `10,5` is refused, never taken as 10. */
+  const typedPercent = Number(percent)
+  const percentValid = /^\d{1,3}(\.\d{1,2})?$/.test(percent.trim()) && typedPercent <= 100
+  const percentUnreadable = percent.trim().length > 0 && !percentValid
   const rateBps = percentValid ? Math.round(typedPercent * 100) : 0
-  const fixedHalalas = Math.round(parseSar(fixed) * 100)
+  const fixedHalalas = typedHalalas(fixed)
 
-  const amountValid = type === 'percentage' ? percentValid : fixed.trim().length > 0 && fixedHalalas >= 0
+  const amountValid = type === 'percentage' ? percentValid : fixedHalalas !== null
   const scopeValid = scope === 'service' ? Boolean(service) : scope === 'canned_job' ? Boolean(cannedJobId) : true
   const valid = name.trim().length > 0 && amountValid && scopeValid
 
@@ -340,7 +340,7 @@ function CreateRule({ onClose }: { onClose: () => void }) {
         ...(scope === 'canned_job' ? { cannedJobId } : {}),
         ...(employeeId ? { employeeId } : {}),
         type,
-        ...(type === 'percentage' ? { rateBps } : { fixedHalalas }),
+        ...(type === 'percentage' ? { rateBps } : { fixedHalalas: fixedHalalas ?? undefined }),
         base,
         trigger,
       }
@@ -513,10 +513,17 @@ function CreateRule({ onClose }: { onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={percent}
+            invalid={percentUnreadable}
             disabled={busy}
             onChange={(e) => setPercent(e.target.value)}
+            aria-describedby={percentUnreadable ? 'rule-percent-error' : undefined}
             placeholder="10"
           />
+          {percentUnreadable ? (
+            <span id="rule-percent-error" role="alert" className="text-[11px] text-salis-orange-ink">
+              {t('Enter a percentage from 0 to 100, with at most two decimals.')}
+            </span>
+          ) : null}
           <span className="text-[11px] text-muted">
             {t('Stored in basis points, so a half percent is exact.')}
           </span>
@@ -532,10 +539,17 @@ function CreateRule({ onClose }: { onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={fixed}
+            invalid={fixed.trim().length > 0 && fixedHalalas === null}
             disabled={busy}
             onChange={(e) => setFixed(e.target.value)}
+            aria-describedby={fixed.trim().length > 0 && fixedHalalas === null ? 'rule-fixed-error' : undefined}
             placeholder="0.00"
           />
+          {fixed.trim().length > 0 && fixedHalalas === null ? (
+            <span id="rule-fixed-error" role="alert" className="text-[11px] text-salis-orange-ink">
+              {t('Enter an amount such as 6500.00.')}
+            </span>
+          ) : null}
         </div>
       )}
 
