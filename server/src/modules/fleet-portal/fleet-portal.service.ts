@@ -381,24 +381,26 @@ export async function updateSettings(
 ): Promise<FleetPortalSettingsRow> {
   const before = await settingsOf(tx, fleetId)
 
-  if (body.managerCustomerIds.length) {
-    const members = await repo.listFleetMembersAmong(tx, fleetId, body.managerCustomerIds)
-    if (members.length !== new Set(body.managerCustomerIds).size) {
+  const { manager, managerCustomerIds } = body
+  const promoted = managerCustomerIds ?? (manager?.manages ? [manager.customerId] : [])
+  if (promoted.length) {
+    const members = await repo.listFleetMembersAmong(tx, fleetId, promoted)
+    if (members.length !== new Set(promoted).size) {
       throw ruleViolated('A portal manager must be a customer of this fleet.', 'managerCustomerIds')
     }
   }
 
+  /* A limit left out of the request is not written. */
   await repo.updateFleetLimits(tx, fleetId, {
     monthlyBudgetHalalas: body.monthlyBudgetHalalas,
     autoApprovalLimitHalalas: body.autoApprovalLimitHalalas,
     updatedBy: principal.userId,
   })
-  /* The managers are exactly the ids given: everyone else on the fleet is
-   * demoted in the same transaction. */
-  await repo.demoteAllManagers(tx, fleetId, principal.userId)
-  if (body.managerCustomerIds.length) {
-    await repo.promoteManagers(tx, fleetId, body.managerCustomerIds, principal.userId)
-  }
+  /* Given a list, the managers are exactly those ids: everyone else on the
+   * fleet is demoted in the same transaction. */
+  if (managerCustomerIds) await repo.demoteAllManagers(tx, fleetId, principal.userId)
+  if (promoted.length) await repo.promoteManagers(tx, fleetId, promoted, principal.userId)
+  if (manager && !manager.manages) await repo.demoteManager(tx, fleetId, manager.customerId, principal.userId)
 
   const after = await settingsOf(tx, fleetId)
   await writeAudit(tx, {

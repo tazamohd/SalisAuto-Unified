@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1505,
-    "cases": 14378,
+    "cases": 14380,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10598,
+      "UNIT_OR_API": 10600,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -14900,6 +14900,7 @@
         "will not send it again within the hour, or to nobody",
         "says why it cannot be sent when no manager can sign in",
         "saves a chosen limit with the budget, and refuses a figure it cannot read",
+        "sends the limit alone when the budget was not touched",
         "makes a manager without dropping the ones the server holds",
         "asks before taking a customer off, and adds the one picked",
         "shows the agreed terms and saves an emptied one as not agreed",
@@ -14907,7 +14908,7 @@
         "names what a role may not read instead of showing a zero",
         "draws the same panels on a phone"
       ],
-      "caseCount": 12,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -49734,6 +49735,7 @@
         "counts a shop-approved estimate this month as spent, and not a draft or a sent one",
         "does not count an estimate approved in an earlier month",
         "goes negative, not clamped, when staff cut the budget below what is committed",
+        "leaves alone what a change does not send, so two people do not undo each other",
         "refuses a fractional or negative amount in the settings",
         "refuses a manager who is not a customer of that fleet",
         "answers a fleet in another tenant with 404 on the staff routes",
@@ -49747,7 +49749,7 @@
         "holds one final decision per estimate even when two requests race",
         "shows staff what the fleet decided"
       ],
-      "caseCount": 27,
+      "caseCount": 28,
       "touches": [
         {
           "method": "GET",
@@ -49766,6 +49768,11 @@
         },
         {
           "method": "PUT",
+          "path": "/fleets/${ids.fleetA}/portal-settings",
+          "norm": "fleets/*/portal-settings"
+        },
+        {
+          "method": null,
           "path": "/fleets/${ids.fleetA}/portal-settings",
           "norm": "fleets/*/portal-settings"
         },

@@ -338,10 +338,10 @@ function SettingsForm({ fleetId, limit, budget, canEdit }: { fleetId: string; li
 
   const save = useMutation({
     mutationFn: () =>
-      fleetAccountApi!.changeSettings(fleetId, () => ({
-        autoApprovalLimitHalalas: nextLimit,
-        monthlyBudgetHalalas: monthlyRead.success ? monthlyRead.data : budget,
-      })),
+      fleetAccountApi!.changeSettings(fleetId, {
+        ...(nextLimit !== limit ? { autoApprovalLimitHalalas: nextLimit } : {}),
+        ...(monthlyRead.success && monthlyRead.data !== budget ? { monthlyBudgetHalalas: monthlyRead.data } : {}),
+      }),
     onSuccess: (row) => {
       client.setQueryData(settingsKey(fleetId), row)
       refresh()
@@ -496,9 +496,7 @@ export function FleetMembers({ fleetId, account, canEdit }: { fleetId: string; a
   })
   const manage = useMutation({
     mutationFn: ({ customerId, manager }: { customerId: string; manager: boolean }) =>
-      fleetAccountApi!.changeSettings(fleetId, (now) => ({
-        managerCustomerIds: [...now.managerCustomerIds.filter((one) => one !== customerId), ...(manager ? [customerId] : [])],
-      })),
+      fleetAccountApi!.changeSettings(fleetId, { manager: { customerId, manages: manager } }),
     onSuccess: (row) => {
       client.setQueryData(settingsKey(fleetId), row)
       refresh()

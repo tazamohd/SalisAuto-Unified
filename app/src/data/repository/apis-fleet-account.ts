@@ -5,7 +5,7 @@
  *  page shows what the fixtures hold.
  *
  *  Imported directly by its screen rather than through `../repository`. */
-import type { FleetAccount, FleetPortalSettingsRow, FleetStatementSent, FleetTerms } from '@contract'
+import type { FleetAccount, FleetPortalSettingsRow, FleetPortalSettingsUpdate, FleetStatementSent, FleetTerms } from '@contract'
 import { API_URL } from './active'
 import { request } from './http'
 
@@ -16,12 +16,9 @@ export interface FleetAccountApi {
   removeCustomer(fleetId: string, customerId: string): Promise<FleetAccount>
   sendStatement(fleetId: string): Promise<FleetStatementSent>
   settings(fleetId: string): Promise<FleetPortalSettingsRow>
-  /** The server takes the budget, the limit and the managers together. Each
-   *  caller changes one of them from what the server holds now. */
-  changeSettings(
-    fleetId: string,
-    change: (now: FleetPortalSettingsRow) => Partial<Omit<FleetPortalSettingsRow, 'fleetId'>>,
-  ): Promise<FleetPortalSettingsRow>
+  /** The server leaves alone what is not sent, so each caller sends only what
+   *  its user changed. */
+  changeSettings(fleetId: string, change: FleetPortalSettingsUpdate): Promise<FleetPortalSettingsRow>
 }
 
 function createFleetAccountApi(baseUrl: string): FleetAccountApi {
@@ -29,18 +26,14 @@ function createFleetAccountApi(baseUrl: string): FleetAccountApi {
   const at = (fleetId: string, path: string) => `${root}/${encodeURIComponent(fleetId)}/${path}`
   const send = <T>(method: string, url: string, body?: unknown) =>
     request<T>(url, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
-  const settings = (fleetId: string) => request<FleetPortalSettingsRow>(at(fleetId, 'portal-settings'))
   return {
     account: (fleetId) => request<FleetAccount>(at(fleetId, 'account')),
     setTerms: (fleetId, terms) => send('PUT', at(fleetId, 'terms'), terms),
     addCustomer: (fleetId, customerId) => send('POST', at(fleetId, 'customers'), { customerId }),
     removeCustomer: (fleetId, customerId) => send('DELETE', at(fleetId, `customers/${encodeURIComponent(customerId)}`)),
     sendStatement: (fleetId) => send('POST', at(fleetId, 'statement'), {}),
-    settings,
-    async changeSettings(fleetId, change) {
-      const { fleetId: _fleetId, ...now } = await settings(fleetId)
-      return send('PUT', at(fleetId, 'portal-settings'), { ...now, ...change({ fleetId, ...now }) })
-    },
+    settings: (fleetId) => request<FleetPortalSettingsRow>(at(fleetId, 'portal-settings')),
+    changeSettings: (fleetId, change) => send('PUT', at(fleetId, 'portal-settings'), change),
   }
 }
 

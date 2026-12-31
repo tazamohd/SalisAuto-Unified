@@ -159,14 +159,22 @@ describe('the fleet account on a server', () => {
     fireEvent.change(within(panel).getByRole('textbox', { name: /Monthly budget/ }), { target: { value: '' } })
     fireEvent.click(within(panel).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(h.api.changeSettings).toHaveBeenCalled())
-    expect(h.api.changeSettings.mock.calls[0]![1](settings)).toEqual({ autoApprovalLimitHalalas: 325_050, monthlyBudgetHalalas: null })
+    expect(h.api.changeSettings).toHaveBeenCalledWith(FLEET, { autoApprovalLimitHalalas: 325_050, monthlyBudgetHalalas: null })
+  })
+
+  it('sends the limit alone when the budget was not touched', async () => {
+    await open()
+    const limits = await screen.findByRole('radiogroup', { name: 'Auto-approve up to' })
+    fireEvent.click(within(limits).getByRole('radio', { name: 'Ask every time' }))
+    fireEvent.click(within(limits.parentElement!).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(h.api.changeSettings).toHaveBeenCalledWith(FLEET, { autoApprovalLimitHalalas: null }))
   })
 
   it('makes a manager without dropping the ones the server holds', async () => {
     await open()
     fireEvent.click(screen.getByRole('button', { name: 'Make Salem a fleet manager' }))
     await waitFor(() => expect(h.api.changeSettings).toHaveBeenCalled())
-    expect(h.api.changeSettings.mock.calls[0]![1](settings)).toEqual({ managerCustomerIds: [WALEED, SALEM] })
+    expect(h.api.changeSettings).toHaveBeenCalledWith(FLEET, { manager: { customerId: SALEM, manages: true } })
   })
 
   it('asks before taking a customer off, and adds the one picked', async () => {

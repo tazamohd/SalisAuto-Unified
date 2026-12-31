@@ -509,7 +509,7 @@ export function listFleetMembersAmong(tx: Tx, fleetId: string, customerIds: stri
 export async function updateFleetLimits(
   tx: Tx,
   fleetId: string,
-  values: { monthlyBudgetHalalas: number | null; autoApprovalLimitHalalas: number | null; updatedBy: string },
+  values: { monthlyBudgetHalalas?: number | null; autoApprovalLimitHalalas?: number | null; updatedBy: string },
 ): Promise<void> {
   await tx.update(fleets).set(values).where(eq(fleets.id, fleetId))
 }
@@ -527,6 +527,13 @@ export async function promoteManagers(tx: Tx, fleetId: string, customerIds: stri
     .update(customers)
     .set({ fleetPortalManager: true, updatedBy })
     .where(and(eq(customers.fleetId, fleetId), inArray(customers.id, customerIds)))
+}
+
+export async function demoteManager(tx: Tx, fleetId: string, customerId: string, updatedBy: string): Promise<void> {
+  await tx
+    .update(customers)
+    .set({ fleetPortalManager: false, updatedBy })
+    .where(and(eq(customers.fleetId, fleetId), eq(customers.id, customerId)))
 }
 
 /** Everything the fleet has decided, newest first. */
