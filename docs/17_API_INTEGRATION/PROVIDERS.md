@@ -57,7 +57,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
   - `mode: "hosted"` opens a Moyasar invoice and returns its payment page URL.
   - `mode: "token"` charges a token that the browser created with Moyasar.js and the **publishable** key. It returns the 3-D Secure URL.
 - **Row first, then gateway.** A `gateway_payments` row (`initiated`) is written before Moyasar is called, so every webhook and callback has something to reconcile against.
-- **A token charge is sent with a `given_id`.** One UUID per `gateway_payments` row, derived from the row's id, so sending the request again cannot make a second payment. A timeout, a dropped reply or a 5xx is sent once more with the same id; if that is not answered either, the row stays open for the webhook. Details: `docs/gov-access/online-payment.md`. Tested against the local mock only.
+- **A token charge is sent with a `given_id`.** One UUID per `gateway_payments` row, derived from the row's id, so sending the request again cannot make a second payment. A timeout, a dropped reply or a 5xx is sent once more with the same id; if that is not answered either, the row stays open for the webhook, and from ten minutes on the reconciliation job asks Moyasar for the payment under that id: found with our ids it is adopted, a 404 closes the attempt and frees the invoice. Details: `docs/gov-access/online-payment.md`. Tested against the local mock only.
 - **Capture happens once and is re-verified.** The webhook and `POST /gateway-payments/:id/confirm` (called by the app when the browser returns to `PAYMENT_CALLBACK_URL`) both:
   1. re-read the payment from Moyasar with the secret key;
   2. check amount and currency;

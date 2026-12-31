@@ -112,6 +112,20 @@ describe('callProvider retry', () => {
     await expect(callProvider('P', request(policy()), fake.fetchImpl)).rejects.toBeInstanceOf(ProviderFailure)
     expect(fake.count()).toBe(1)
   })
+
+  it('says the outcome is not known after a timeout, and that nothing was sent only when no connection opened', async () => {
+    const timeout = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
+    const late = sequence(() => Promise.reject(timeout))
+    const afterTimeout = await callProvider('P', request(), late.fetchImpl).catch((error: unknown) => error)
+    expect(afterTimeout).toBeInstanceOf(ProviderFailure)
+    expect((afterTimeout as ProviderFailure).message).toMatch(/outcome of the request is not yet known/)
+    expect((afterTimeout as ProviderFailure).message).not.toMatch(/Nothing was charged or sent/)
+
+    const refused = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) })
+    const closed = sequence(() => Promise.reject(refused))
+    const neverSent = await callProvider('P', request(), closed.fetchImpl).catch((error: unknown) => error)
+    expect((neverSent as ProviderFailure).message).toMatch(/Nothing was charged or sent/)
+  })
 })
 
 describe('SMS adapters retry a momentary provider 503', () => {

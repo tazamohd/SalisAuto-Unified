@@ -164,8 +164,18 @@ async function callProviderOnce<T>(
     })
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause)
-    const failure = new ProviderFailure(provider, `${provider} could not be reached. Nothing was charged or sent.`, null, reason)
-    throw request.retry && neverConnected(cause) ? new RetryableFailure(failure, null) : failure
+    /* Only a connection that was never made proves nothing happened. A timeout
+     * or a dropped connection may come after the provider acted on the request. */
+    const unsent = neverConnected(cause)
+    const failure = new ProviderFailure(
+      provider,
+      unsent
+        ? `${provider} could not be reached. Nothing was charged or sent.`
+        : `${provider} did not answer, so the outcome of the request is not yet known. Check with the provider before retrying.`,
+      null,
+      reason,
+    )
+    throw request.retry && unsent ? new RetryableFailure(failure, null) : failure
   }
 
   /* The timeout covers the body too, so a provider that sends its headers and

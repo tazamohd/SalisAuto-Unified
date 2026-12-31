@@ -514,6 +514,92 @@ describe('a token charge carries one given_id for its whole life', () => {
     expect(second.sent).toHaveLength(0)
   })
 
+  describe('reconciliation asks the gateway about an attempt whose outcome is unknown', () => {
+    /** The job's own instance of the live adapter, some minutes from now. */
+    const jobTick = (minutesAhead: number, apiBase = `${moyasar.url}/v1`) =>
+      runCardReconcileTick(
+        {
+          db: harness.handle.db,
+          gateways: workshopGateways({
+            db: harness.handle.db,
+            config: cardConfig(apiBase),
+            appEnv: harness.env.APP_ENV as string,
+            sealer: credentialSealer(process.env.AUTH_ENCRYPTION_KEY as string, true),
+          }),
+          ledger: ledgerFor(null),
+        },
+        new Date(Date.now() + minutesAhead * 60_000),
+      )
+    const attempt = async (id: string) =>
+      (
+        await rows<{ status: string; provider_ref: string | null; failure_reason: string | null }>(
+          sql`select status, provider_ref, failure_reason from gateway_payments where id = ${id}`,
+        )
+      )[0]!
+    const asksFor = (givenId: string) =>
+      moyasar.requests.filter((r) => r.method === 'GET' && r.path === `/v1/payments/${givenId}`).length
+
+    it('finds the charge that was made, waits while it is undecided, and captures it once when paid', async () => {
+      const { invoiceId, response, row, made } = await charge(['charged_then_dropped', 'charged_then_500'])
+      expect(response.statusCode).toBe(503)
+      expect(made).toBe(1)
+      const givenId = givenIdFor(row.id)
+
+      /* Not before the attempt has been left to the webhook for ten minutes. */
+      await jobTick(5)
+      expect(asksFor(givenId)).toBe(0)
+
+      await jobTick(11)
+      expect(await attempt(row.id)).toMatchObject({ status: 'initiated', provider_ref: givenId, failure_reason: null })
+      expect(await paymentsFor(invoiceId)).toHaveLength(0)
+
+      moyasar.pay(givenId)
+      await jobTick(40)
+      expect((await attempt(row.id)).status).toBe('paid')
+      await jobTick(120)
+      expect(await paymentsFor(invoiceId)).toHaveLength(1)
+    })
+
+    it('frees the invoice for a new charge when the gateway holds no payment under the id', async () => {
+      const { invoiceId, response, row, made } = await charge(['used_given_id'])
+      expect(response.statusCode).toBe(503)
+      expect(made).toBe(0)
+
+      await jobTick(11)
+      const closed = await attempt(row.id)
+      expect(closed.status).toBe('failed')
+      expect(closed.failure_reason).toMatch(/holds no payment for this attempt/)
+
+      const again = await charge([], invoiceId)
+      expect(again.response.statusCode, again.response.body).toBe(201)
+      expect(again.row.id).not.toBe(row.id)
+    })
+
+    it('leaves the attempt open, still blocking a second charge, when the gateway cannot be asked', async () => {
+      const { invoiceId, row } = await charge(['charged_then_dropped', 'charged_then_500'])
+      await jobTick(11, 'http://127.0.0.1:9/v1')
+      expect(await attempt(row.id)).toMatchObject({ status: 'initiated', provider_ref: null })
+      expect((await charge([], invoiceId)).response.statusCode).toBe(409)
+    })
+
+    it('does not adopt a payment that carries another attempt’s ids', async () => {
+      const { invoiceId, row } = await charge(['charged_then_dropped', 'charged_then_500'])
+      const givenId = givenIdFor(row.id)
+      moyasar.payments.get(givenId)!.metadata = { gateway_payment_id: 'someone-else', org_id: 'someone-else' }
+      moyasar.pay(givenId)
+      await jobTick(11)
+      expect(asksFor(givenId)).toBeGreaterThan(0)
+      expect(await attempt(row.id)).toMatchObject({ status: 'initiated', provider_ref: null })
+      expect(await paymentsFor(invoiceId)).toHaveLength(0)
+    })
+
+    it('still expires an attempt after a day when the gateway cannot be asked', async () => {
+      const { row } = await charge(['charged_then_dropped', 'charged_then_500'])
+      await jobTick(25 * 60, 'http://127.0.0.1:9/v1')
+      expect(await attempt(row.id)).toMatchObject({ status: 'expired', provider_ref: null })
+    })
+  })
+
   it('does not resend a definite refusal', async () => {
     const { response, sent, row } = await charge(['rate_limited'])
     expect(response.statusCode).toBe(503)
