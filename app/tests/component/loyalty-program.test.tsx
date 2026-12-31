@@ -88,6 +88,10 @@ describe('LoyaltyProgram', () => {
     renderWithProviders(<LoyaltyProgram />, { role: 'owner' })
     const rate = await screen.findByLabelText('Paid spend per point (SAR)')
     await user.clear(rate)
+    await user.type(rate, '1,25')
+    expect(screen.getByRole('button', { name: 'Save Program' })).toBeDisabled()
+    expect(rate).toHaveAccessibleDescription('Enter the amount in riyals, with at most two decimals.')
+    await user.clear(rate)
     await user.type(rate, '1.25')
     await user.click(screen.getByRole('button', { name: 'Save Program' }))
     await waitFor(() => {

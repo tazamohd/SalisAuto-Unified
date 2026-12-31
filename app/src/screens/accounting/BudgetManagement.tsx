@@ -16,7 +16,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can, canApprove } from '@/data/rbac'
 import { RepositoryError, budgetsApi, type BudgetRow, type BudgetStatus } from '@/data/repository'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { bilingualReason } from '@/lib/refusal-text'
 import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
 import { ReportGap, ServerTotalsNote } from './ReportControls'
@@ -315,7 +316,7 @@ function NewBudgetModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const amountHalalas = toHalalas(amount)
+  const amountHalalas = typedHalalas(amount)
   const valid =
     accountCode !== '' &&
     periodStart !== '' &&
@@ -400,9 +401,11 @@ function NewBudgetModal({ onClose }: { onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={amount}
+            aria-describedby={isUnreadableAmount(amount) ? 'budget-amount-error' : undefined}
             invalid={amount !== '' && (amountHalalas === null || amountHalalas <= 0)}
             onChange={(e) => setAmount(e.target.value)}
           />
+          <AmountError id="budget-amount-error" text={amount} />
         </label>
         <label className="flex flex-col gap-1" htmlFor="budget-notes">
           <span className="text-[12px] font-medium text-muted">{t('Notes')}</span>

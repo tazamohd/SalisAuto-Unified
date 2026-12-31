@@ -127,6 +127,23 @@ describe('Create invoice', () => {
     expect(screen.queryByRole('button', { name: 'Save Draft' })).not.toBeInTheDocument()
   })
 
+  it.each(['Unit Price', 'Discount'])('refuses a decimal comma in %s', async (field) => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    h.rows.estimates = []
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+    await user.type(await screen.findByLabelText('Description'), 'Oil service')
+    await user.type(screen.getByLabelText('Unit Price'), '20000')
+    const typed = screen.getByLabelText(field)
+    await user.clear(typed)
+    await user.type(typed, '1234,50')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+    expect(
+      (await screen.findAllByText(field === 'Discount' ? 'That is not an amount.' : 'Every line needs a unit price of zero or more.')).length,
+    ).toBeGreaterThan(0)
+    expect(h.created).toHaveLength(0)
+  })
+
   it('refuses a draft that names no customer', async () => {
     const user = userEvent.setup()
     renderWithProviders(<InvoiceCreate />, { role: 'owner' })

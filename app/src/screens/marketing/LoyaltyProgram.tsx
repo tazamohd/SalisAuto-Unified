@@ -12,7 +12,8 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { loyaltyApi, RepositoryError, type LoyaltySettingsView, type LoyaltySummary } from '@/data/repository'
 import { ApiRequiredNotice, Note, Points } from './crm-loyalty-ui'
 
@@ -150,7 +151,7 @@ function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
     setTiers(settings.tiers.map((tier) => ({ name: tier.name, minLifetimePoints: String(tier.minLifetimePoints) })))
   }, [settings])
 
-  const rateHalalas = toHalalas(spendSar)
+  const rateHalalas = typedHalalas(spendSar)
   const parsedTiers = tiers.map((tier) => ({ name: tier.name.trim(), minLifetimePoints: Number(tier.minLifetimePoints) }))
   const tiersValid = parsedTiers.every((tier) => tier.name && Number.isInteger(tier.minLifetimePoints) && tier.minLifetimePoints >= 0)
   const canSave = canEdit && rateHalalas !== null && rateHalalas > 0 && tiersValid && !saving
@@ -199,6 +200,8 @@ function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
           <span className="font-medium text-heading">{t('Paid spend per point (SAR)')}</span>
           <Input
             value={spendSar}
+            invalid={isUnreadableAmount(spendSar)}
+            aria-describedby={isUnreadableAmount(spendSar) ? 'loyalty-spend-error' : undefined}
             onChange={(event) => setSpendSar(event.target.value)}
             inputMode="decimal"
             disabled={!canEdit}
@@ -207,6 +210,7 @@ function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
             className="max-w-[200px]"
             dir="ltr"
           />
+          <AmountError id="loyalty-spend-error" text={spendSar} />
         </label>
 
         <div className="grid gap-2">

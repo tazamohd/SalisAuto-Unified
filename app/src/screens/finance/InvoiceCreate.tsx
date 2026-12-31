@@ -43,9 +43,10 @@ import {
   computeInvoiceTotals, fromHalalas,
   greaterDiscountHalalas,
   isDiscountPercent,
-  toHalalas,
+  typedHalalas,
   typedDiscount,
 } from './money'
+import { isUnreadableAmount } from './AmountError'
 
 /** A line as the editor holds it: money as the user typed it, converted to
  *  halalas only at the boundary. */
@@ -91,7 +92,7 @@ const lineSchema = z
     if (!Number.isFinite(qty) || qty <= 0) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a quantity above zero.' })
     }
-    const unit = toHalalas(line.unit)
+    const unit = typedHalalas(line.unit)
     if (unit === null || unit < 0) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Every line needs a unit price of zero or more.' })
     }
@@ -207,7 +208,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             lines: z.array(lineSchema).min(1, 'Add at least one line item before sending.'),
           })
           .superRefine((values, ctx) => {
-            if (values.discount.trim() && toHalalas(values.discount) === null) {
+            if (values.discount.trim() && typedHalalas(values.discount) === null) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['discount'],
@@ -289,7 +290,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   const provisional = useMemo(() => {
     const priced = lines.map((line) => ({
       qty: Number(line.qty) || 0,
-      unitPriceHalalas: toHalalas(line.unit) ?? 0,
+      unitPriceHalalas: typedHalalas(line.unit) ?? 0,
     }))
     const { subtotalHalalas } = computeInvoiceTotals(priced)
     return computeInvoiceTotals(
@@ -577,6 +578,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                           <Input
                             inputMode="decimal"
                             value={line.unit}
+                            invalid={isUnreadableAmount(line.unit)}
                             readOnly={Boolean(saved)}
                             onChange={(e) => patch(index, { unit: e.target.value })}
                             aria-label={t('Unit Price')}
@@ -591,7 +593,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                         <span>{t('Total')}</span>
                         <Money
                           sar={fromHalalas(
-                            Math.round((Number(line.qty) || 0) * (toHalalas(line.unit) ?? 0))
+                            Math.round((Number(line.qty) || 0) * (typedHalalas(line.unit) ?? 0))
                           )}
                           className="font-semibold text-heading"
                         />
@@ -673,6 +675,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                           <Input
                             inputMode="decimal"
                             value={line.unit}
+                            invalid={isUnreadableAmount(line.unit)}
                             readOnly={Boolean(saved)}
                             onChange={(e) => patch(index, { unit: e.target.value })}
                             aria-label={t('Unit Price')}
@@ -685,7 +688,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
                         <td className="border-b border-border px-3 py-2 text-end">
                           <Money
                             sar={fromHalalas(
-                              Math.round((Number(line.qty) || 0) * (toHalalas(line.unit) ?? 0))
+                              Math.round((Number(line.qty) || 0) * (typedHalalas(line.unit) ?? 0))
                             )}
                             className="font-semibold text-heading"
                           />
@@ -955,7 +958,7 @@ function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
     description: line.desc.trim(),
     kind: line.kind,
     qty: Number(line.qty),
-    unitPriceHalalas: Math.max(0, toHalalas(line.unit) ?? 0),
+    unitPriceHalalas: Math.max(0, typedHalalas(line.unit) ?? 0),
     ...(line.partSku.trim() ? { partSku: line.partSku.trim() } : {}),
     ...(taxId ? { taxId } : {}),
     ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),

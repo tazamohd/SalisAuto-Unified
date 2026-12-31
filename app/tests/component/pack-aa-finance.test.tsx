@@ -329,6 +329,19 @@ describe('live: Budget Management', () => {
     expect(screen.getByText('-300.00 SAR')).toBeInTheDocument()
   })
 
+  it('marks a budget amount typed with a decimal comma', async () => {
+    live.statements = api()
+    live.budgets = budgets([])
+    const { BudgetManagement } = await import('@/screens/accounting/BudgetManagement')
+    renderWithProviders(<BudgetManagement />, { role: 'accountant' })
+    fireEvent.click((await screen.findAllByRole('button', { name: /New Budget/ }))[0]!)
+    const amount = await screen.findByLabelText('Amount (SAR)')
+    fireEvent.change(amount, { target: { value: '1234,50' } })
+    expect(amount).toHaveAccessibleDescription('Enter the amount in riyals, with at most two decimals.')
+    fireEvent.change(amount, { target: { value: '1234.50' } })
+    expect(amount).not.toHaveAttribute('aria-describedby')
+  })
+
   it('offers the accountant Submit on a draft, and sends the transition to the server', async () => {
     live.statements = api()
     const client = budgets([row({})])

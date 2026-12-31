@@ -21,7 +21,7 @@ import { endOfWorkshopDay } from '@/lib/estimate-validity'
 import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fetchCannedJobLines } from '@/screens/workshop/canned-job-api'
-import { computeInvoiceTotals, toHalalas } from './money'
+import { computeInvoiceTotals, typedHalalas } from './money'
 import { QuoteCustomerCard, type QuoteCustomerValue } from './QuoteCustomerCard'
 import { QuotePriceList } from './QuotePriceList'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
@@ -97,7 +97,7 @@ export function QuoteNew() {
 
   const priced = lines.map((line) => ({
     qty: QTY.test(line.qty.trim()) ? Number(line.qty.trim()) : null,
-    unitPriceHalalas: line.price.trim() === '' ? null : toHalalas(line.price),
+    unitPriceHalalas: line.price.trim() === '' ? null : typedHalalas(line.price),
   }))
   const preview = computeInvoiceTotals(
     priced

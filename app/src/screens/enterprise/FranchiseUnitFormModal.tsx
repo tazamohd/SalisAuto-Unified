@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { franchiseUnitCreate, franchiseUnitUpdate, parseSarToHalalas } from '@contract'
+import { franchiseUnitCreate, franchiseUnitUpdate } from '@contract'
+import { typedHalalas } from '@/screens/finance/money'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
@@ -27,13 +28,8 @@ function percentToBps(value: string): number {
 }
 
 function sarToHalalasOrNaN(value: string): number | undefined {
-  const trimmed = value.trim()
-  if (!trimmed) return undefined
-  try {
-    return parseSarToHalalas(trimmed)
-  } catch {
-    return Number.NaN
-  }
+  if (!value.trim()) return undefined
+  return typedHalalas(value) ?? Number.NaN
 }
 
 const baseShape = z.object({
@@ -43,7 +39,9 @@ const baseShape = z.object({
   agreementStart: z.string(),
   agreementEnd: z.string(),
   royaltyPercent: z.string(),
-  feeSar: z.string(),
+  feeSar: z.string().refine((text) => !text.trim() || typedHalalas(text) !== null, {
+    message: 'Enter an amount such as 450 or 450.00, or leave it empty.',
+  }),
   status: z.string(),
   notes: z.string(),
 })

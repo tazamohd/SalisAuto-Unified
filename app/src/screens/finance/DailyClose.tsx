@@ -30,7 +30,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
 import { newIdempotencyKey, writeFailureMessage } from './api'
-import { fromHalalas, toHalalas } from './money'
+import { fromHalalas, typedHalalas } from './money'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** Daily close — the branch cash box, one session per business day, laid out
@@ -238,7 +238,7 @@ export function DailyCloseBody({ view, header, picker }: { view: DailyCloseView;
   const attempt = useRef<{ signature: string; key: string } | null>(null)
 
   const expected = closed && record ? record.expectedCashHalalas : view.expected.cashHalalas
-  const countedHalalas = counted.trim() === '' ? null : toHalalas(counted)
+  const countedHalalas = counted.trim() === '' ? null : typedHalalas(counted)
   const variance = closed && record ? record.varianceHalalas : countedHalalas === null ? null : countedHalalas - expected
   const balanced = variance === 0
   const shownCounted = closed && record ? record.countedCashHalalas : countedHalalas
@@ -249,13 +249,13 @@ export function DailyCloseBody({ view, header, picker }: { view: DailyCloseView;
   const stage = stageOf(view)
 
   const noteValid = (raw: string) => raw.trim() === '' || /^\d+$/.test(raw.trim())
-  const coinsHalalas = coins.trim() === '' ? 0 : toHalalas(coins)
+  const coinsHalalas = coins.trim() === '' ? 0 : typedHalalas(coins)
   const coinsValid = coinsHalalas !== null && coinsHalalas >= 0
 
   /** A denomination edit fills the counted figure in, once every entry is a
    *  whole count and the coins an amount; clearing them all clears it. */
   function recount(nextNotes: Record<number, string>, nextCoins: string) {
-    const coinPart = nextCoins.trim() === '' ? 0 : toHalalas(nextCoins)
+    const coinPart = nextCoins.trim() === '' ? 0 : typedHalalas(nextCoins)
     if (coinPart === null || coinPart < 0) return
     if (!NOTES.every((value) => noteValid(nextNotes[value] ?? ''))) return
     const empty = nextCoins.trim() === '' && NOTES.every((value) => (nextNotes[value] ?? '').trim() === '')

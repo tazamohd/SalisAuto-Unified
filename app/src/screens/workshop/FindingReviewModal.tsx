@@ -13,7 +13,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { can } from '@/data/rbac'
 import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
 import { RepositoryError, type InspectionFindingReviewStatus, type InspectionFindingRow } from '@/data/repository'
-import { toHalalas } from '@/screens/finance/money'
+import { typedHalalas } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { bilingualReason } from '@/lib/refusal-text'
 import { decideFinding, releaseFinding, requestFindingCheck, uploadInspectionMedia } from './inspection-api'
@@ -254,7 +255,7 @@ function AdvisorReleaseForm({ finding, busy, run }: { finding: InspectionFinding
   const [line, setLine] = useState(finding.item)
   const [lineAr, setLineAr] = useState(finding.itemAr ?? '')
   const [price, setPrice] = useState('')
-  const priceHalalas = toHalalas(price)
+  const priceHalalas = typedHalalas(price)
   const chosen = estimateId || open[0]?._id || ''
   const ready = chosen !== '' && wording.trim() !== '' && line.trim() !== '' && priceHalalas !== null && priceHalalas >= 0
 
@@ -283,7 +284,8 @@ function AdvisorReleaseForm({ finding, busy, run }: { finding: InspectionFinding
         <Input id="finding-line-ar" dir="rtl" value={lineAr} disabled={busy} onChange={(e) => setLineAr(e.target.value)} />
       </Field>
       <Field id="finding-price" label={t('Price (SAR)')}>
-        <Input id="finding-price" inputMode="decimal" dir="ltr" value={price} disabled={busy} onChange={(e) => setPrice(e.target.value)} />
+        <Input id="finding-price" inputMode="decimal" dir="ltr" value={price} invalid={isUnreadableAmount(price)} aria-describedby={isUnreadableAmount(price) ? 'finding-price-error' : undefined} disabled={busy} onChange={(e) => setPrice(e.target.value)} />
+        <AmountError id="finding-price-error" text={price} />
       </Field>
       <div className="flex justify-end">
         <Button

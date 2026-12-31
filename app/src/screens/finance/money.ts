@@ -87,7 +87,7 @@ export function greaterDiscountHalalas(
 /** The form's two discount fields as the request sends them; an empty or
  *  unreadable field is left out. */
 export function typedDiscount(amount: string, percent: string): { discountHalalas?: number; discountPercent?: number } {
-  const halalas = toHalalas(amount)
+  const halalas = typedHalalas(amount)
   return {
     ...(halalas === null ? {} : { discountHalalas: Math.max(0, halalas) }),
     ...(isDiscountPercent(percent) ? { discountPercent: Number(percent) } : {}),

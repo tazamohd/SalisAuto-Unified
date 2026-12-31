@@ -25,6 +25,7 @@ import {
   writeFailureMessage,
 } from '@/screens/finance/api'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from '@/screens/finance/money'
+import { AmountError, isUnreadableAmount } from '@/screens/finance/AmountError'
 import { bilingualReason } from '@/lib/refusal-text'
 import { useInvoiceDueDate } from '@/screens/finance/useInvoiceDueDate'
 import { usePastDueIssue } from '@/screens/finance/usePastDueIssue'
@@ -36,7 +37,7 @@ import {
   type PayableInvoice,
 } from '@/screens/finance/RecordPaymentModal'
 import type { PaymentMethod } from '@/screens/finance/api'
-import { toHalalas } from '@/screens/finance/money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useFinanceTerms } from '@/lib/finance-terms'
 
 /** The board's payment-journal list, as far as the contract holds it.
@@ -320,7 +321,7 @@ export function DeliveryBilling({
   async function register(row: InvoiceRow) {
     const balance = row.balanceHalalas ?? 0
     const settle = settleOf(row)
-    const amountHalalas = settle === 'partial' ? toHalalas(partialBy[refOf(row)] ?? '') : balance
+    const amountHalalas = settle === 'partial' ? typedHalalas(partialBy[refOf(row)] ?? '') : balance
     if (!amountHalalas || amountHalalas <= 0 || amountHalalas > balance || (settle === 'partial' && amountHalalas === balance)) {
       toast.show({ title: t('Enter an amount below the balance due.'), error: true })
       return
@@ -516,10 +517,13 @@ export function DeliveryBilling({
                           id={`delivery-partial-amount-${ref}`}
                           inputMode="decimal"
                           value={partialBy[ref] ?? ''}
+                          invalid={isUnreadableAmount(partialBy[ref] ?? '')}
+                          aria-describedby={isUnreadableAmount(partialBy[ref] ?? '') ? `delivery-partial-amount-${ref}-error` : undefined}
                           onChange={(e) => setPartialBy((prev) => ({ ...prev, [ref]: e.target.value }))}
                           inputSize="sm"
                           dir="ltr"
                         />
+                        <AmountError id={`delivery-partial-amount-${ref}-error`} text={partialBy[ref] ?? ''} />
                       </div>
                     ) : null}
                   </fieldset>

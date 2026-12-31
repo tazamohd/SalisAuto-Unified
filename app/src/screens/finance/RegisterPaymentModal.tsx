@@ -23,7 +23,7 @@ import { isLive } from '@/data/repository'
 import { PAYMENT_METHODS, registerPayment, writeFailureMessage, type PaymentMethod } from './api'
 import { useWorkshopDayDefault } from '@/screens/accounting/useWorkshopDayDefault'
 import { useIdempotentAttempt } from './RecordPaymentModal'
-import { fromHalalas, invoiceMoney, toHalalas } from './money'
+import { fromHalalas, invoiceMoney, typedHalalas } from './money'
 
 /** The payment as the server returned it, for the confirmation. */
 interface Registered {
@@ -78,8 +78,11 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
           if (!values.partnerId) {
             ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['partnerId'], message: 'Choose the customer who paid.' })
           }
-          const halalas = values.amount.trim() ? toHalalas(values.amount) : null
-          if (values.amount.trim() && (halalas === null || halalas <= 0)) {
+          const halalas = values.amount.trim() ? typedHalalas(values.amount) : null
+          if (values.amount.trim() && halalas === null) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['amount'], message: 'Enter the amount in riyals, with at most two decimals.' })
+          }
+          if (halalas !== null && halalas <= 0) {
             ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['amount'], message: 'A payment must be greater than zero.' })
           }
           if (!values.invoiceId && !values.amount.trim()) {
@@ -104,7 +107,7 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
       memo: '',
     },
     async onSubmit(values) {
-      const amountHalalas = values.amount.trim() ? (toHalalas(values.amount) ?? undefined) : undefined
+      const amountHalalas = values.amount.trim() ? (typedHalalas(values.amount) ?? undefined) : undefined
       const body = {
         paymentType: 'inbound' as const,
         partnerId: values.partnerId,

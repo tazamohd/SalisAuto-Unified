@@ -25,7 +25,7 @@ import {
   newIdempotencyKey,
   payables,
 } from '@/screens/accounting/payables-api'
-import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { fromHalalas, typedHalalas } from '@/screens/finance/money'
 import { LiveOnlyNotice, SourceNote } from './insights'
 
 /** Purchase Agent Payments (F-082) — what is owed to suppliers, and what has
@@ -309,13 +309,15 @@ function CaptureDialog({ order, onClose }: { order: OpenPayablesOrder; onClose: 
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const amountHalalas = toHalalas(amount)
+  const amountHalalas = typedHalalas(amount)
   const amountProblem =
-    amountHalalas === null || !Number.isInteger(amountHalalas) || amountHalalas <= 0
-      ? 'A payment must be greater than zero.'
-      : amountHalalas > balance
-        ? 'A payment cannot exceed the outstanding balance.'
-        : null
+    amountHalalas === null && amount.trim()
+      ? 'Enter the amount in riyals, with at most two decimals.'
+      : amountHalalas === null || amountHalalas <= 0
+        ? 'A payment must be greater than zero.'
+        : amountHalalas > balance
+          ? 'A payment cannot exceed the outstanding balance.'
+          : null
   const valid = amountProblem === null
 
   async function submit() {
