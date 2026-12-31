@@ -25,7 +25,7 @@ export function registerCustomerNoteRoutes(app: FastifyInstance, deps: RouteDeps
     requirePermission(principal, 'customers', 'v')
     requireStaff(principal)
     const { id } = request.params as { id: string }
-    const found = await withTenant(deps.db, principal, (tx) => customerNotes.readNotesOnCustomer(tx, id))
+    const found = await withTenant(deps.db, principal, (tx) => customerNotes.readNotesOnCustomer(tx, principal, id))
     notePlatformRead(request, 'customer', [found.customer])
     return found.notes
   })

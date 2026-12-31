@@ -30,7 +30,7 @@ export async function listPage(
   input: VehicleRegisterQuery,
   sight: Sight,
 ): Promise<{ rows: Listed[]; page: ListResult['page'] }> {
-  const found = await repo.listVehicles(tx, input)
+  const found = await repo.listVehicles(tx, principal, input)
   const ids = found.rows.map((row) => String(row.id))
   const byVehicle = <T extends { vehicle_id: string }>(list: T[]) => new Map(list.map((item) => [item.vehicle_id, item]))
 
@@ -72,8 +72,8 @@ export async function listPage(
   }
 }
 
-export async function figures(tx: Tx, sight: Sight): Promise<VehicleRegisterFigures> {
-  const counts = await repo.figures(tx)
+export async function figures(tx: Tx, principal: Principal, sight: Sight): Promise<VehicleRegisterFigures> {
+  const counts = await repo.figures(tx, principal)
   return {
     vehicles: counts.vehicles,
     inactive: counts.inactive,

@@ -401,8 +401,8 @@ export async function createFuelLog(
  *  the same vehicle as the comparison. A vehicle's fills are read in time
  *  order, so "the previous fill" is a fact about the same car rather than
  *  about the whole list. */
-export async function reconciliation(tx: Tx, vehicleId: string | undefined) {
-  const fills = await repo.listFillsForReconciliation(tx, vehicleId)
+export async function reconciliation(tx: Tx, principal: Principal, vehicleId: string | undefined) {
+  const fills = await repo.listFillsForReconciliation(tx, principal, vehicleId)
 
   /* The tank sizes, for the vehicles these fills belong to. A vehicle with
    * no recorded tank size is not judged on litres, and is reported as

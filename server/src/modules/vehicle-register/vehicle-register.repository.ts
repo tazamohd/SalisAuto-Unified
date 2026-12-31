@@ -16,9 +16,10 @@ import {
   vehicleDocuments,
   vehicles,
 } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
 import { listRows, type ListResult } from '../../query'
 import { collectionByKey } from '../../registry'
+import { assignedVehicles } from '../collections/own-scope.repository'
 import { IN_SHOP, REMINDER_DUE } from '../customer-register/customer-register.repository'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -77,13 +78,17 @@ function searchCondition(q: string): SQL | undefined {
   )
 }
 
+/** A technician is given the vehicles of their own jobs and no others. */
 export function listVehicles(
   tx: Tx,
+  principal: Principal,
   input: { page: number; pageSize: number; q?: string; view: VehicleRegisterView },
 ): Promise<ListResult> {
-  const extra = [viewCondition(input.view), input.q ? searchCondition(input.q) : undefined].filter(
-    (condition): condition is SQL => condition !== undefined,
-  )
+  const extra = [
+    assignedVehicles(tx, principal),
+    viewCondition(input.view),
+    input.q ? searchCondition(input.q) : undefined,
+  ].filter((condition): condition is SQL => condition !== undefined)
   return listRows(
     tx,
     collectionByKey('vehicles')!,
@@ -212,7 +217,8 @@ export interface FigureCounts {
   papers: number
 }
 
-export async function figures(tx: Tx): Promise<FigureCounts> {
+export async function figures(tx: Tx, principal: Principal): Promise<FigureCounts> {
+  const mine = assignedVehicles(tx, principal)
   const [row] = await rows<FigureCounts>(
     tx,
     sql`
@@ -225,7 +231,7 @@ export async function figures(tx: Tx): Promise<FigureCounts> {
         count(*) filter (where c.id in (${inShopVehicles} and j.bay_id is not null))::int as in_bay,
         count(*) filter (where c.id in (${dueVehicles}))::int              as due,
         count(*) filter (where c.id in (${paperVehicles}))::int            as papers
-      from (select id, status, customer_id from ${vehicles} where deleted_at is null) c
+      from (select id, status, customer_id from ${vehicles} where deleted_at is null ${mine ? sql`and ${mine}` : sql``}) c
     `,
   )
   return row!

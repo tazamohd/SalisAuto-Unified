@@ -43,12 +43,12 @@
 | POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 10 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/login` | — | public | — | — | 30 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/me` | — | token | — | — | 22 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/me` | — | token | — | — | 23 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 12 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 19 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 10 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/request-otp` | — | public | — | — | 13 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/request-otp` | — | public | — | — | 14 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
 | DELETE | `/api/v1/auth/sessions/:id` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
@@ -61,7 +61,7 @@
 | POST | `/api/v1/auth/sso/callback` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/sso/start` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 12 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/verify-otp` | — | public | — | — | 13 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp/organization` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 3 | `server/src/auth/routes.ts` |

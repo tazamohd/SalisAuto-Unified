@@ -97,9 +97,9 @@ async function seedSubject(): Promise<Seeded> {
       values (${ulid()}, ${SEED.orgId}, ${customerId}, ${ulid()}, ${`${SUBJECT_NAME} prefers a call on ${phone}.`})`)
 
     await tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, name_ar, role, customer_id, password_hash, status, last_login_at)
+      insert into users (id, org_id, branch_id, email, name, name_ar, role, customer_id, phone, password_hash, status, last_login_at)
       values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`zzyzx.${customerId.toLowerCase()}@example.test`},
-              ${SUBJECT_NAME}, ${SUBJECT_NAME}, 'customer', ${customerId},
+              ${SUBJECT_NAME}, ${SUBJECT_NAME}, 'customer', ${customerId}, ${phone},
               ${'$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'},
               'active', now())`)
 
@@ -373,9 +373,11 @@ describe('a subject erasure leaves the person nowhere', () => {
     /* The credential itself is gone, so the account cannot be signed in to even
      * if a session were somehow reinstated. */
     const account = (await platform((tx) =>
-      tx.execute(sql`select password_hash, email, name from users where id = ${seeded.userId}`),
-    )) as unknown as { password_hash: string | null; email: string; name: string }[]
+      tx.execute(sql`select password_hash, email, name, phone, expires_at <= now() as ended from users where id = ${seeded.userId}`),
+    )) as unknown as { password_hash: string | null; email: string; name: string; phone: string | null; ended: boolean | null }[]
     expect(account[0]?.password_hash).toBeNull()
+    expect(account[0]?.phone, 'a texted code to this number signs in').toBeNull()
+    expect(account[0]?.ended, 'the end date closes the PIN and passkey ways in').toBe(true)
     expect(account[0]?.email).toMatch(/@invalid$/)
 
     /* Push tokens are deliberately NOT claimed, and this pins why rather than

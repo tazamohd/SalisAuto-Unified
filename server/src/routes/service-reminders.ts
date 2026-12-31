@@ -74,7 +74,7 @@ export function registerServiceReminderRoutes(app: FastifyInstance, deps: Servic
     await reminders.fileDueNotifications(deps.notifier, crossed)
 
     const { summary, rows: list } = await withTenant(deps.db, principal, (tx) =>
-      reminders.listReminders(tx, vehicleId),
+      reminders.listReminders(tx, principal, vehicleId),
     )
     return {
       /* No scheduler exists: the date half is evaluated by this read, and

@@ -44,7 +44,7 @@ export async function vehicleDocuments(
   principal: Principal,
   vehicleId: string,
 ): Promise<(VehicleDocumentListRow & { reminderText: string })[]> {
-  const rows = await repo.listVehicleDocuments(tx, vehicleId)
+  const rows = await repo.listVehicleDocuments(tx, principal, vehicleId)
   if (rows.length === 0) return []
   const workshop = await repo.findWorkshopName(tx, principal.orgId)
   return rows.map((row) => ({ ...row, reminderText: paperText(workshop, row) }))
@@ -262,7 +262,7 @@ export async function openAlerts(tx: Tx, principal: Principal, limit: number): P
 
   /* One more than asked for, so the list can say it was cut short rather
    * than quietly truncating. */
-  const rows = await repo.listOpenAlerts(tx, limit + 1, visibilityOf(principal))
+  const rows = await repo.listOpenAlerts(tx, principal, limit + 1, visibilityOf(principal))
 
   const truncated = rows.length > limit
   const visible = truncated ? rows.slice(0, limit) : rows

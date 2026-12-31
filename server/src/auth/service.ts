@@ -16,7 +16,7 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   CR_NUMBER_TAKEN_MESSAGE,
@@ -2283,7 +2283,15 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select({ id: users.id })
           .from(users)
-          .where(and(eq(users.customerId, customerId), isNull(users.deletedAt)))
+          /* A login the retention engine ended opens nothing, so it is no
+           * access: the customer it belonged to may be given a new one. */
+          .where(
+            and(
+              eq(users.customerId, customerId),
+              isNull(users.deletedAt),
+              or(isNull(users.expiresAt), gt(users.expiresAt, sql`now()`)),
+            ),
+          )
           .limit(1),
       )
       if (existingLink.length > 0) {
@@ -2306,6 +2314,12 @@ export function createAuthService(deps: AuthDeps) {
 
       const userId = ulid()
       await withTenant(db, principal, async (tx) => {
+        /* An ended login steps aside, so the customer has one login on file
+         * and whatever reads it by customer reads the live one. */
+        await tx
+          .update(users)
+          .set({ deletedAt: sql`now()`, updatedBy: principal.userId })
+          .where(and(eq(users.customerId, customerId), isNull(users.deletedAt), lte(users.expiresAt, sql`now()`)))
         await tx.insert(users).values({
           id: userId,
           orgId: principal.orgId,

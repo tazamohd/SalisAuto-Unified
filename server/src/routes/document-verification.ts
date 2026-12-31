@@ -88,7 +88,7 @@ export function registerDocumentVerificationRoutes(app: FastifyInstance, deps: R
     if (customerId) requirePermission(principal, MODULE, 'e')
 
     return withTenant(deps.db, principal, (tx) =>
-      documents.listDocuments(tx, vehicleId, customerId, hasPermission(principal, MODULE, 'e')),
+      documents.listDocuments(tx, principal, vehicleId, customerId, hasPermission(principal, MODULE, 'e')),
     )
   })
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1501,
-    "cases": 14339,
+    "suites": 1502,
+    "cases": 14347,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1013,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10560,
+      "UNIT_OR_API": 10568,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -35895,9 +35895,10 @@
         "an expired invitation previews and accepts as nothing, and creates no membership",
         "is refused for another tenant's customer (404) and for a role without customer edit (403)",
         "binds the accepted account to exactly that customer",
+        "may be granted again once the retention engine has ended the old login",
         "refuses social sign-in with 503 for any provider, and mints no token"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": "POST",
@@ -35945,6 +35946,11 @@
           "norm": "customers/*/portal-access"
         },
         {
+          "method": "GET",
+          "path": "/api/v1/portal/customer/profile",
+          "norm": "portal/customer/profile"
+        },
+        {
           "method": "POST",
           "path": "/api/v1/auth/social/:provider",
           "norm": "auth/social/*"
@@ -35955,7 +35961,8 @@
         "advisor",
         "frontdesk",
         "technician",
-        "customer"
+        "customer",
+        "manager"
       ]
     },
     {
@@ -44456,7 +44463,8 @@
         "the PIN lockout",
         "a customer passkey",
         "sign-up",
-        "the credential-change code"
+        "the credential-change code",
+        "an erased customer account"
       ],
       "cases": [
         "is for customers only",
@@ -44497,9 +44505,10 @@
         "stores no PIN when the code is wrong",
         "never sends or accepts the code on a staff-edited contact phone instead of the account's own",
         "goes to the verified sign-in number, not the profile number the session just changed",
-        "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey"
+        "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey",
+        "can no longer be signed in to with the PIN, a texted code or a token already held"
       ],
-      "caseCount": 39,
+      "caseCount": 40,
       "touches": [
         {
           "method": null,
@@ -44630,6 +44639,21 @@
           "method": "PATCH",
           "path": "/portal/customer/profile",
           "norm": "portal/customer/profile"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
         }
       ],
       "touchesRoles": [
@@ -44702,7 +44726,6 @@
       "touchesRoles": [
         "manager",
         "accountant",
-        "technician",
         "qc",
         "parts",
         "customer",
@@ -46641,6 +46664,25 @@
         "accountant",
         "frontdesk",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ERASED-LOGIN-MIGRATION-TEST-TS",
+      "file": "server/tests/erased-login-migration.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "accounts erased before the eraser cleared the phone"
+      ],
+      "cases": [
+        "lose the phone, the open session and the way back in, and no other account changes",
+        "keeps an end date that had already passed"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "customer",
+        "advisor"
       ]
     },
     {
@@ -55641,6 +55683,11 @@
         },
         {
           "method": "POST",
+          "path": "/vehicles/${vehicle.id}/maintenance",
+          "norm": "vehicles/*/maintenance"
+        },
+        {
+          "method": null,
           "path": "/vehicles/${vehicle.id}/maintenance",
           "norm": "vehicles/*/maintenance"
         },
@@ -68813,16 +68860,21 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "a technician reads only their assigned jobs (P0-2)"
+        "a technician reads only their assigned jobs (P0-2)",
+        "the staff pages with their own query keep to the same jobs"
       ],
       "cases": [
         "GET /customers: their jobs’ customers only, with no contact details and no spend",
         "GET /vehicles: their jobs’ vehicles only",
         "GET /estimates: their jobs’ estimates only, and every price nulled",
         "GET /estimates/:id/lines: theirs without prices; a colleague’s is a 404",
-        "GET /jobs/:id: an unassigned job card is a 404 (pinned from 0002)"
+        "GET /jobs/:id: an unassigned job card is a 404 (pinned from 0002)",
+        "counts only what the list shows",
+        "answers 404 for a colleague’s customer, their notes and their vehicle",
+        "shows no papers and no shared links of a colleague’s vehicle",
+        "leaves out an assigned customer’s other car"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -68848,11 +68900,117 @@
           "method": "GET",
           "path": "/jobs/${saeed.jobId}",
           "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": null,
+          "path": "/partners",
+          "norm": "partners"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-parties",
+          "norm": "vehicle-parties"
+        },
+        {
+          "method": null,
+          "path": "/fuel-logs",
+          "norm": "fuel-logs"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-driver-documents",
+          "norm": "vehicle-driver-documents"
+        },
+        {
+          "method": null,
+          "path": "/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register",
+          "norm": "vehicle-register"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-health",
+          "norm": "vehicle-health"
+        },
+        {
+          "method": null,
+          "path": "/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": null,
+          "path": "/customer-register/figures",
+          "norm": "customer-register/figures"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-register/figures",
+          "norm": "vehicle-register/figures"
+        },
+        {
+          "method": "GET",
+          "path": "/fuel-logs/reconciliation",
+          "norm": "fuel-logs/reconciliation"
+        },
+        {
+          "method": "GET",
+          "path": "/service-reminders",
+          "norm": "service-reminders"
+        },
+        {
+          "method": null,
+          "path": "/customer-register/${who.customerId}",
+          "norm": "customer-register/*"
+        },
+        {
+          "method": null,
+          "path": "/customer-register/${who.customerId}/notes",
+          "norm": "customer-register/*/notes"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${who.vehicleId}/maintenance",
+          "norm": "vehicles/*/maintenance"
+        },
+        {
+          "method": null,
+          "path": "/customers/${who.customerId}/history",
+          "norm": "customers/*/history"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${who.vehicleId}/history",
+          "norm": "vehicles/*/history"
+        },
+        {
+          "method": null,
+          "path": "/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${id}/history-shares",
+          "norm": "vehicles/*/history-shares"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-register",
+          "norm": "customer-register"
         }
       ],
       "touchesRoles": [
         "technician",
-        "manager"
+        "manager",
+        "customer"
       ]
     },
     {
@@ -70619,7 +70777,6 @@
       "touchesRoles": [
         "parts",
         "manager",
-        "technician",
         "customer",
         "owner"
       ]

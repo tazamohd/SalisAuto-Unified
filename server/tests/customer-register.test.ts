@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { CustomerProfile, CustomerRegisterFigures, CustomerRegisterPage, CustomerRegisterRow } from '@salis/contract'
 import { SEED, startHarness, type Harness } from './harness'
-import { asPlatform, requester } from './workshop-ops-b-helpers'
+import { asPlatform, requester, technicianAssignedTo } from './workshop-ops-b-helpers'
 
 let harness: Harness
 let http: ReturnType<typeof requester>
@@ -237,7 +237,12 @@ describe('the figures', () => {
 
 describe('who may read what', () => {
   it('keeps money, contact details and other people’s visits from a technician', async () => {
-    const technician = await harness.token('technician')
+    const { _id: customerId } = await only(manager, 'Zz Regular')
+    /* The customer has two cars; the technician's job is on one. */
+    const [car] = await asPlatform(harness, (tx) =>
+      tx.execute(sql`select id from vehicles where customer_id = ${customerId} order by created_at, id limit 1`),
+    )
+    const technician = await technicianAssignedTo(harness, { customerId, vehicleId: String(car!.id) })
     const row = await only(technician, 'Zz Regular')
     expect(row.phone ?? null).toBeNull()
     expect(row.facts).toMatchObject({
@@ -246,17 +251,19 @@ describe('who may read what', () => {
       visitsKnown: false,
       inShop: null,
       loyaltyTier: null,
-      vehicleCount: 2,
+      vehicleCount: 1,
     })
     expect(await figures(technician)).toMatchObject({ activeCustomers: null, withBalance: null })
     expect((await http.get('/customer-register?view=balance', technician)).statusCode).toBe(403)
   })
 
   it('does not let a hidden mobile number be confirmed by searching for it', async () => {
-    const { phone } = await only(manager, 'Zz Regular')
+    const { phone, _id: customerId } = await only(manager, 'Zz Regular')
     const q = encodeURIComponent(phone)
     expect((await list(manager, `q=${q}`)).rows).toHaveLength(1)
-    expect((await list(await harness.token('technician'), `q=${q}`)).rows).toEqual([])
+    const technician = await technicianAssignedTo(harness, { customerId })
+    await only(technician, 'Zz Regular')
+    expect((await list(technician, `q=${q}`)).rows).toEqual([])
   })
 
   it.each(['qc', 'parts', 'customer', 'supplier'] as const)('refuses %s', async (role) => {
@@ -399,11 +406,15 @@ describe('one customer’s profile', () => {
     })
     /* The database shows a technician only their own contact choices, so theirs
      * is "unknown", never "none chosen". */
-    expect(await profile(await harness.token('technician'), told)).toMatchObject({ contact: null, marketing })
+    expect(await profile(await technicianAssignedTo(harness, { customerId: told }), told)).toMatchObject({ contact: null, marketing })
   })
 
   it('keeps from a technician what the technician may not read', async () => {
-    const found = await profile(await harness.token('technician'))
+    const cars = await asPlatform(harness, (tx) => tx.execute(sql`select id from vehicles where customer_id = ${id}`))
+    let technician = await technicianAssignedTo(harness, { customerId: id })
+    expect((await profile(technician)).vehicles, 'no job on any of the cars').toEqual([])
+    for (const car of cars) technician = await technicianAssignedTo(harness, { vehicleId: String(car.id) })
+    const found = await profile(technician)
     expect(found).toMatchObject({
       visits: null,
       averageInvoiceHalalas: null,

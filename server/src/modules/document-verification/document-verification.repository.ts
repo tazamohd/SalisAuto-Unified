@@ -7,9 +7,10 @@
  *  driver (a `customers` row), so reads join both and keep the one that
  *  matches `subject`.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, ne, or } from 'drizzle-orm'
 import { customers, vehicleDriverDocuments, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { onAssignedVehicles } from '../collections/own-scope.repository'
 
 /** A document as it is read, with the subject's label joined in. */
 export interface DocumentRow {
@@ -85,9 +86,14 @@ export async function findDocument(tx: Tx, id: string): Promise<DocumentRow | un
 /** The live documents: all of them, one kind of subject's, or one subject's. */
 export async function listDocuments(
   tx: Tx,
+  principal: Principal,
   on: { subject: 'vehicle' | 'driver'; subjectId?: string } | null,
 ): Promise<DocumentRow[]> {
-  const conditions = [isNull(vehicleDriverDocuments.deletedAt)]
+  const mine = onAssignedVehicles(tx, principal, vehicleDriverDocuments.subjectId)
+  const conditions = [
+    isNull(vehicleDriverDocuments.deletedAt),
+    mine && or(ne(vehicleDriverDocuments.subject, 'vehicle'), mine),
+  ]
   if (on) conditions.push(eq(vehicleDriverDocuments.subject, on.subject))
   if (on?.subjectId) conditions.push(eq(vehicleDriverDocuments.subjectId, on.subjectId))
   return (await selectDocuments(tx)
