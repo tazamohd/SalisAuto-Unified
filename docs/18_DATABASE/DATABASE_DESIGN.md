@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-PostgreSQL, accessed through Drizzle ORM. 309 tables, 5698 columns, 229 migrations.
+PostgreSQL, accessed through Drizzle ORM. 309 tables, 5702 columns, 230 migrations.
 
 ## Migrations
 
@@ -245,6 +245,7 @@ PostgreSQL, accessed through Drizzle ORM. 309 tables, 5698 columns, 229 migratio
 | `server/drizzle/0226_review_calls_and_rating_requests.sql` | — |
 | `server/drizzle/0227_campaign_sends.sql` | — |
 | `server/drizzle/0228_fleet_portal_every_branch.sql` | — |
+| `server/drizzle/0229_fleet_agreed_terms.sql` | — |
 
 ## Structural guarantees
 

@@ -54,7 +54,7 @@ export function CustomerAppNotifications() {
   })
   /** A notice about a page of this app opens it; any other is only marked read. */
   const openerOf = (note: CustomerNotificationView): (() => void) | undefined => {
-    const page = note.link?.startsWith('/customer-app/') ? note.link : null
+    const page = note.link?.startsWith('/customer-app/') || note.link === '/fleet-portal' ? note.link : null
     if (note.read && !page) return undefined
     return () => {
       if (!note.read) markRead.mutate(note.id)

@@ -301,6 +301,7 @@ export function listLiveJobs(tx: Tx, fleetId: string) {
   return tx
     .select({
       id: jobCards.id,
+      vehicleId: jobCards.vehicleId,
       vehicleLabel: jobCards.vehicleLabel,
       plate: vehicles.plate,
       customerName: jobCards.customerName,

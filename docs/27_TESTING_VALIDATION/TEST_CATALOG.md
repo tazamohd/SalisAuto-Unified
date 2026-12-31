@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-30
 
-1501 spec files containing 14339 test cases.
+1504 spec files containing 14370 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1088 | 10560 | Handler behaviour, repository seam, presentation |
-| E2E | 174 | 1013 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 1090 | 10590 | Handler behaviour, repository seam, presentation |
+| E2E | 175 | 1014 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 513 | 6491 |
-| app | 738 | 6249 |
-| browser | 193 | 1145 |
+| server | 514 | 6508 |
+| app | 739 | 6262 |
+| browser | 194 | 1146 |
 
 ## Suites
 
@@ -95,6 +95,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/fd3-appointment-reschedule.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fi8-zatca-qr.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/fix-013-workshop-setup.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/fleet-account.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/fleet-portal.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/inspection-templates.spec.ts` | E2E | 1 | — |
 | `app/e2e/live/invite-acceptance.spec.ts` | E2E | 3 | advisor, technician |
@@ -392,7 +393,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-loans.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/component/customer-app-marketplace.test.tsx` | UNIT_OR_API | 5 | customer |
 | `app/tests/component/customer-app-mobile.test.tsx` | UNIT_OR_API | 20 | customer |
-| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 9 | customer, manager |
+| `app/tests/component/customer-app-notifications.test.tsx` | UNIT_OR_API | 10 | customer, manager |
 | `app/tests/component/customer-app-orders.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-profile.test.tsx` | UNIT_OR_API | 4 | customer |
 | `app/tests/component/customer-app-service-tracking.test.tsx` | UNIT_OR_API | 16 | customer |
@@ -447,6 +448,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/finance-payments.test.tsx` | FINANCIAL_INTEGRITY | 9 | owner, accountant |
 | `app/tests/component/find-garage-mobile.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/finding-review-modal.test.tsx` | UNIT_OR_API | 2 | technician, manager, advisor |
+| `app/tests/component/fleet-account-live.test.tsx` | UNIT_OR_API | 12 | owner, accountant |
 | `app/tests/component/fleet-account-pages.test.tsx` | UNIT_OR_API | 13 | owner, advisor |
 | `app/tests/component/fleet-portal.phone.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/fleet-portal.test.tsx` | UNIT_OR_API | 18 | customer |
@@ -1232,6 +1234,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/finance-template.test.ts` | FINANCIAL_INTEGRITY | 11 | — |
 | `server/tests/fk-no-cascade.test.ts` | UNIT_OR_API | 2 | advisor |
 | `server/tests/fk-tenant-references.test.ts` | UNIT_OR_API | 17 | parts |
+| `server/tests/fleet-account.test.ts` | UNIT_OR_API | 17 | customer, parts, owner, advisor, technician, accountant, manager |
 | `server/tests/fleet-contract-eligibility.test.ts` | CONTRACT | 5 | manager, frontdesk, accountant, advisor |
 | `server/tests/fleet-contract-versions.test.ts` | CONTRACT | 12 | owner, manager |
 | `server/tests/fleet-portal-branches.test.ts` | UNIT_OR_API | 17 | customer, parts, manager, owner, advisor, frontdesk, technician |

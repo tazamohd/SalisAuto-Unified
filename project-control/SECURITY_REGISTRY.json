@@ -14746,7 +14746,8 @@
       "server/drizzle/0225_technician_own_bookings.sql",
       "server/drizzle/0226_review_calls_and_rating_requests.sql",
       "server/drizzle/0227_campaign_sends.sql",
-      "server/drizzle/0228_fleet_portal_every_branch.sql"
+      "server/drizzle/0228_fleet_portal_every_branch.sql",
+      "server/drizzle/0229_fleet_agreed_terms.sql"
     ]
   },
   "authenticationSurface": [

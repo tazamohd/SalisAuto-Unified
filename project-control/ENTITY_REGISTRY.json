@@ -15,7 +15,7 @@
     "audited": 287,
     "withMoneyColumns": 88,
     "rlsEnabled": 307,
-    "columns": 5698
+    "columns": 5702
   },
   "entities": [
     {
@@ -8535,6 +8535,66 @@
           "references": null,
           "money": true,
           "presentational": false
+        },
+        {
+          "property": "labourRateHalalas",
+          "column": "labour_rate_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "partsDiscountBps",
+          "column": "parts_discount_bps",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "paymentDays",
+          "column": "payment_days",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "creditLimitHalalas",
+          "column": "credit_limit_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -8575,7 +8635,9 @@
       "moneyColumns": [
         "contract_value_halalas",
         "monthly_budget_halalas",
-        "auto_approval_limit_halalas"
+        "auto_approval_limit_halalas",
+        "labour_rate_halalas",
+        "credit_limit_halalas"
       ],
       "presentationalColumns": [],
       "missingUniversal": [],
@@ -12699,6 +12761,7 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTER-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -13627,6 +13690,7 @@
         "TS-APP-TESTS-COMPONENT-CUSTOMER-PROFILE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMERS-REGISTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FLEET-ACCOUNT-LIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
@@ -36719,6 +36783,7 @@
         "TS-SERVER-TESTS-FINANCE-BRANCH-CASH-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-PERIOD-CONSISTENCY-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-PORTAL-BRANCHES-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-BUYER-DEFAULT-TEST-TS",
         "TS-SERVER-TESTS-INVOICE-CORRECTNESS-TEST-TS",

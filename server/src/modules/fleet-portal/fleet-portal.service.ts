@@ -69,7 +69,7 @@ function asNumber(value: unknown): number {
 /** Halalas end to end: `spent` is what the shop approved this month for the
  *  fleet's customers, `pending` is what the fleet approved that the shop has
  *  not, and `remaining = budget - spent - pending` is signed. */
-async function budgetFor(tx: Tx, fleet: FleetRow): Promise<FleetPortalBudget> {
+export async function budgetFor(tx: Tx, fleet: FleetRow): Promise<FleetPortalBudget> {
   const spent = await repo.sumSpentThisMonth(tx, fleet.id)
   const pending = await repo.sumPendingThisMonth(tx, fleet.id)
   return fleetBudgetOf(fleet.monthlyBudgetHalalas, asNumber(spent), asNumber(pending))
@@ -83,10 +83,9 @@ export function overAutoApprovalLimit(totalHalalas: number, limit: number | null
 
 /* ───────────────────────────────────────────────────────────── manager */
 
-export async function overview(tx: Tx): Promise<FleetPortalOverview> {
-  const fleet = await ownFleet(tx)
-  const today = dayInZone(DEFAULT_ORG_TIMEZONE)
-
+/** The sent estimates over the limit with no final fleet decision, and all the
+ *  fleet has said about them. */
+async function undecided(tx: Tx, fleet: FleetRow) {
   const sent = await repo.listSentEstimates(tx, fleet.id)
   const candidates = sent.filter(({ estimate }) =>
     overAutoApprovalLimit(estimate.totalHalalas, fleet.autoApprovalLimitHalalas),
@@ -96,6 +95,14 @@ export async function overview(tx: Tx): Promise<FleetPortalOverview> {
     : []
   const decided = new Set(said.filter((d) => isFinal(d.decision)).map((d) => d.estimateId))
   const open = candidates.filter(({ estimate }) => !decided.has(estimate.id))
+  return { open, said }
+}
+
+export async function overview(tx: Tx): Promise<FleetPortalOverview> {
+  const fleet = await ownFleet(tx)
+  const today = dayInZone(DEFAULT_ORG_TIMEZONE)
+
+  const { open, said } = await undecided(tx, fleet)
   const lines = open.length ? await repo.listEstimateLines(tx, open.map(({ estimate }) => estimate.id)) : []
   const openJobs = open.flatMap(({ estimate }) => (estimate.jobCardId ? [estimate.jobCardId] : []))
   const photos = openJobs.length ? await repo.listReleasedPhotos(tx, openJobs) : []
@@ -137,7 +144,9 @@ export async function overview(tx: Tx): Promise<FleetPortalOverview> {
     answers: (await repo.listRecentAnswers(tx, fleet.id, open.map(({ estimate }) => estimate.id))).map(
       ({ question, ...about }) => ({ ...questionOf(question), estimateId: question.estimateId, ...about }),
     ),
-    inWorkshop: await carsInWorkshop(tx, fleet, open.map(({ estimate }) => estimate), awaiting),
+    inWorkshop: (
+      await carsInWorkshop(tx, fleet, open.map(({ estimate }) => estimate), new Set(awaiting.filter((a) => a.openQuestions > 0).map((a) => a.estimateId)))
+    ).map(({ vehicleId: _vehicleId, ...car }) => car),
     statement: await statementFor(tx, fleet, today),
     groupVisits: groupVisitsOf(await repo.listComingBookings(tx, fleet.id, today)),
   }
@@ -155,12 +164,18 @@ function questionOf(row: DecisionRow): FleetPortalQuestion {
   }
 }
 
-async function carsInWorkshop(
-  tx: Tx,
-  fleet: FleetRow,
-  open: EstimateRow[],
-  awaiting: FleetPortalAwaitingEstimate[],
-): Promise<FleetPortalWorkshopVehicle[]> {
+type CarInWorkshop = FleetPortalWorkshopVehicle & { vehicleId: string | null }
+
+/** The same cars and states for the fleet's page in the workshop (BOARD-057),
+ *  narrowed to what the calling staff member can read. */
+export async function staffCarsInWorkshop(tx: Tx, fleet: FleetRow): Promise<CarInWorkshop[]> {
+  const { open, said } = await undecided(tx, fleet)
+  const asked = new Set(said.filter((d) => d.decision === 'question' && d.answer === null).map((d) => d.estimateId))
+  return carsInWorkshop(tx, fleet, open.map(({ estimate }) => estimate), asked)
+}
+
+/** `asked` holds the estimates with a question the workshop has not answered. */
+async function carsInWorkshop(tx: Tx, fleet: FleetRow, open: EstimateRow[], asked: ReadonlySet<string>): Promise<CarInWorkshop[]> {
   const jobs = await repo.listLiveJobs(tx, fleet.id)
   if (!jobs.length) return []
   const jobIds = jobs.map((j) => j.id)
@@ -172,12 +187,13 @@ async function carsInWorkshop(
   const waiting = new Map<string, 'question' | 'decision'>()
   for (const e of open) {
     if (!e.jobCardId) continue
-    const asked = (awaiting.find((a) => a.estimateId === e.id)?.openQuestions ?? 0) > 0
+    const question = asked.has(e.id)
     /* Two estimates on one card: the one that needs the manager wins. */
-    if (!asked || !waiting.has(e.jobCardId)) waiting.set(e.jobCardId, asked ? 'question' : 'decision')
+    if (!question || !waiting.has(e.jobCardId)) waiting.set(e.jobCardId, question ? 'question' : 'decision')
   }
   return jobs.map((j) => ({
     jobCardId: j.id,
+    vehicleId: j.vehicleId,
     vehicleLabel: j.vehicleLabel,
     plate: j.plate,
     customerName: j.customerName,
@@ -201,7 +217,7 @@ export function daysOverdue(dueDate: string, today: string): number {
   return Math.max(0, Math.round((Date.parse(today) - Date.parse(dueDate)) / DAY_MS))
 }
 
-async function statementFor(tx: Tx, fleet: FleetRow, today: string): Promise<FleetPortalStatement> {
+export async function statementFor(tx: Tx, fleet: FleetRow, today: string): Promise<FleetPortalStatement> {
   const rows = await repo.listUnpaidInvoices(tx, fleet.id)
   const invoices = rows.map((r) => ({
     invoiceId: r.id,
@@ -410,8 +426,8 @@ export async function decisions(tx: Tx, fleetId: string): Promise<{ rows: Decisi
 /** Runs `fn` as the system, then puts the caller's context back. For the two
  *  facts a branch's staff cannot read when the fleet or its manager is
  *  registered at another branch: which fleet it is, and whom to tell. */
-async function asSystem<T>(tx: Tx, principal: Principal, fn: () => Promise<T>): Promise<T> {
-  await applyTenantContext(tx, systemPrincipal(principal.orgId, NOTIFIER_USER_ID))
+export async function asSystem<T>(tx: Tx, principal: Principal, fn: () => Promise<T>, orgId = principal.orgId): Promise<T> {
+  await applyTenantContext(tx, systemPrincipal(orgId, NOTIFIER_USER_ID))
   const result = await fn()
   await applyTenantContext(tx, principal)
   return result

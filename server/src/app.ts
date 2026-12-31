@@ -67,6 +67,7 @@ import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerFleetPortalRoutes } from './routes/fleet-portal'
+import { registerFleetAccountRoutes } from './routes/fleet-account'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
@@ -1167,6 +1168,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCustomerSegmentRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
+      registerFleetAccountRoutes(api, { db: deps.db })
       registerFleetPortalRoutes(api, { db: deps.db, notifier, mediaStore })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       /* ── NS7 insurance cases ── */

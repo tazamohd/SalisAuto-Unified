@@ -1602,6 +1602,13 @@
       "when": 1795710946160,
       "tag": "0228_fleet_portal_every_branch",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1795711006160,
+      "tag": "0229_fleet_agreed_terms",
+      "breakpoints": true
     }
   ]
 }
