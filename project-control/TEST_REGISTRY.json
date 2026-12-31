@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -35944,6 +35944,11 @@
           "method": "POST",
           "path": "/api/v1/customers/:id/portal-access",
           "norm": "customers/*/portal-access"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/portal/customer/profile",
+          "norm": "portal/customer/profile"
         },
         {
           "method": "POST",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -51606,6 +51606,7 @@
       ],
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]

@@ -376,6 +376,9 @@ describe('customer portal access', () => {
     expect(first.status, first.text).toBe(201)
     expect((await accept()).status).toBe(200)
     expect((await grant()).status, 'a live login is not doubled').toBe(409)
+    const held = (await signIn()).body.accessToken as string
+    const profile = () => call('GET', '/api/v1/portal/customer/profile', {}, undefined, held)
+    expect((await profile()).status).toBe(200)
 
     const org = { userId: 'retention', role: 'manager', orgId: SEED.orgId, branchId: null, scope: 'org', sessionId: null, customerId: null, supplierId: null } as const
     await withTenant(handle.db, org as never, async (tx) => {
@@ -383,9 +386,12 @@ describe('customer portal access', () => {
       await portalLoginEraser.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: '01JEINVITEERASE00000000001' })
     })
     expect((await signIn()).status).toBe(401)
+    const refused = await profile()
+    expect(refused.status, 'a token the old login still holds').not.toBe(200)
 
     const second = await grant()
     expect(second.status, second.text).toBe(201)
+    expect((await profile()).status, 'and it stays refused once the login is replaced').toBe(refused.status)
     expect(second.body.user.id).not.toBe(first.body.user.id)
     expect((await accept()).status).toBe(200)
     expect((await signIn()).status).toBe(200)
