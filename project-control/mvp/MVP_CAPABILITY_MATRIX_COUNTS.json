@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 53,
       "dataBacked": 51,
-      "endpoints": 250
+      "endpoints": 251
     },
     {
       "capability": "CAP-PLATFORM",
@@ -276,7 +276,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 321
+      "endpoints": 323
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1708,
-      "attributed": 1708,
+      "total": 1711,
+      "attributed": 1711,
       "ok": true
     },
     "surfaces": [

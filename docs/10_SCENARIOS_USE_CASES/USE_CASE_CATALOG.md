@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-441 behavioural use cases.
+442 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -203,6 +203,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ESTIMATES-ID-APPLY-DISCOUNT-CODE | POST /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-ESTIMATES-ID-APPROVE | POST /estimates/:id/approve | owner, manager, test | estimates:a | yes | — | — | yes | `server/src/routes/estimates.ts` |
 | UC-POST-ESTIMATES-ID-CUSTOMER-SIGN | POST /estimates/:id/customer-sign | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-otp.ts` |
+| UC-POST-ESTIMATES-ID-FLEET-QUESTIONS-QUESTIONID-ANSWER | POST /estimates/:id/fleet-questions/:questionId/answer | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/fleet-portal.ts` |
 | UC-POST-ESTIMATES-ID-INVOICE | POST /estimates/:id/invoice | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK | POST /estimates/:id/issue-approval-link | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/approval-links.ts` |
 | UC-POST-ESTIMATES-ID-LINES-LINEID-DECLINE | POST /estimates/:id/lines/:lineId/decline | owner, manager, test | estimates:a | — | — | — | yes | `server/src/routes/estimates.ts` |

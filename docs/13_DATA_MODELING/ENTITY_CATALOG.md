@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
 309 tables. 298 are tenant-scoped (carry `org_id`) and 307 have row-level security enabled and forced.
 
@@ -60,7 +60,7 @@
 | ENT-VEHICLE-DRIVER-DOCUMENTS | `vehicle_driver_documents` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-MAINTENANCE-TEMPLATES | `maintenance_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-MAINTENANCE-SCHEDULES | `vehicle_maintenance_schedules` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-FLEET-ESTIMATE-DECISIONS | `fleet_estimate_decisions` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FUEL-LOGS | `fuel_logs` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CUSTOMERS | `customers` | 22 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CUSTOMER-NOTES | `customer_notes` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |

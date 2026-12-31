@@ -87,7 +87,7 @@
 | GET | `/api/v1/inspection-findings/:id` | jobcards:? | token | `inspectionFindings` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | token | `inspectionFindings` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | token | — | — | 8 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | token | — | — | 10 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | token | — | — | 6 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | token | — | — | 5 | `server/src/routes/inspection.ts` |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | token | `inspectionFindings` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -44,6 +44,10 @@ export const NOTIFIER_USER_ID = '01NTFYSYSTEM00000000000000'
 export const EVENT_TITLES = {
   jobReady: 'Job ready for delivery',
   estimateSigned: 'Customer approved an estimate',
+  /** A fleet manager answered an estimate in the fleet portal (BOARD-056). */
+  fleetApproved: 'Fleet approved an estimate',
+  fleetDeclined: 'Fleet declined an estimate',
+  fleetAsked: 'Fleet asked about an estimate',
   invoicePaid: 'Invoice paid in full',
   /** A customer rated their visit 3 stars or fewer in their app. */
   lowReview: 'A customer left a low rating',
@@ -207,6 +211,20 @@ export const events = {
     title: EVENT_TITLES.estimateSigned,
     message: estimateCode,
     link: '/estimates',
+    recipientRoles: ['advisor', 'manager'],
+  }),
+  /** The link opens the estimate itself: the question is answered there. */
+  fleetDecided: (decision: 'approved' | 'declined' | 'question', estimateId: string, estimateCode: string): NotificationEvent => ({
+    category: 'job',
+    severity: 'info',
+    title:
+      decision === 'approved'
+        ? EVENT_TITLES.fleetApproved
+        : decision === 'declined'
+          ? EVENT_TITLES.fleetDeclined
+          : EVENT_TITLES.fleetAsked,
+    message: estimateCode,
+    link: `/estimate-detail?id=${estimateId}`,
     recipientRoles: ['advisor', 'manager'],
   }),
   invoicePaid: (invoiceCode: string): NotificationEvent => ({

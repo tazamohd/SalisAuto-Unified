@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-28 · 52 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-30 · 53 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,8 +47,9 @@
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
-| POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
-| GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
+| POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 2 | `server/src/routes/fleet-portal.ts` |
+| GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/fleet-portal.ts` |
+| GET | `/api/v1/portal/fleet/photos/:id/file` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/public/estimates/:token` | — | public | — | — | 14 | `server/src/routes/public-approval.ts` |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 3 | `server/src/routes/public-approval.ts` |

@@ -28,7 +28,7 @@ import type { Tx } from '../../db/tenant'
 
 /** Invoice states the customer sees: issued documents only. A draft, a
  *  cancelled invoice or one still awaiting clearance is the workshop's. */
-const HIDDEN_INVOICE_STATUSES = ['draft', 'cancelled', 'rejected', 'pending_clearance'] as const
+export const HIDDEN_INVOICE_STATUSES = ['draft', 'cancelled', 'rejected', 'pending_clearance'] as const
 
 /** An approval link still open on the customer's estimate that is not yet
  *  decided. A link bound to an earlier version of the estimate does not count:

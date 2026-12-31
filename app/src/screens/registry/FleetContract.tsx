@@ -64,11 +64,12 @@ import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
  *    fleet's customers (`joinFleetVehicles`).
  *
  *  Not drawn because nothing holds them (design gaps, see the port report):
- *  the auto-approve limit (no column anywhere in `server/src/db/schema/`), the fleet's
- *  monthly budget, its VAT number, the per-city split, the vehicles' "awaiting
+ *  its VAT number, the per-city split, the vehicles' "awaiting
  *  your approval" wording (the list shows the vehicle's own status), "Send
- *  statement" (no outbound statement exists), the contract PDF and the client
- *  portal preview (no fleet-manager portal exists).
+ *  statement" (no outbound statement exists), the contract PDF. Also not drawn here: the
+ *  auto-approve limit and the monthly budget, which the server keeps (`GET/PUT
+ *  /fleets/:id/portal-settings`) and no staff screen reads yet, and the client
+ *  portal preview (`/fleet-portal` is the manager's own page).
  *
  *  Kept from the screen before the port, because the boards do not draw them
  *  and they are what this screen was for: Renew, Propose a revision, deciding

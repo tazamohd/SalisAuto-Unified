@@ -216,7 +216,7 @@ and so do a PIN on a trusted device and a passkey, whose rows are their owner's
 alone under row-level security and out of the engine's reach. So `portal_login`
 clears the phone too and gives the account an end date of now, which is checked
 wherever a session is opened or renewed and on every request. Accounts erased
-before this rule were brought under it by `drizzle/0228`. The class also ends a
+before this rule were brought under it by `drizzle/0229`. The class also ends a
 login for age alone, when a tenant sets a period for it; that customer is still
 on file, and staff give them a new login by granting portal access again.
 Clearing a password

@@ -45,9 +45,8 @@ import { rowId } from './writes'
  *  invoice's vehicle is not on the invoice list's wire), grouping by cost
  *  centre (no cost-centre entity exists), the 30-day due date (payment terms
  *  are not a column), and — the board's whole action — issuing one
- *  consolidated invoice against the client's PO number and sending it to a
- *  fleet portal. There is no consolidated-invoice entity, no PO field on an
- *  invoice, and no fleet portal; each job card is invoiced, and reported to
+ *  consolidated invoice against the client's PO number. There is no
+ *  consolidated-invoice entity and no PO field on an invoice; each job card is invoiced, and reported to
  *  ZATCA, on its own. The screen says so in place of the button. */
 
 /** The month picker's floor: the vehicle-cost report has no lower bound of its

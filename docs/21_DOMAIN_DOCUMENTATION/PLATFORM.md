@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-29
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-30
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 251 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -279,8 +279,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | explicit | — | 2 |
-| POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
-| GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 2 |
+| GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 2 |
+| GET | `/api/v1/portal/fleet/photos/:id/file` | (persona: CUSTOMER):v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 14 |
 | GET | `/api/v1/public/estimates/:token/photos/:photoId` | — | explicit | — | 1 |

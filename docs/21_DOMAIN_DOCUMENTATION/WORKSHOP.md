@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 321 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 323 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
@@ -192,6 +192,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 26 |
 | POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
+| GET | `/api/v1/estimates/:id/fleet-decisions` | estimates:v | explicit | — | 1 |
+| POST | `/api/v1/estimates/:id/fleet-questions/:questionId/answer` | estimates:e | explicit | — | 1 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 12 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 12 |
@@ -218,7 +220,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/inspection-findings/:id` | jobcards:? | generated | — | 7 |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | explicit | — | 5 |
 | GET | `/api/v1/inspection-findings/:id/history` | jobcards:v | explicit | — | 1 |
-| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 8 |
+| POST | `/api/v1/inspection-findings/:id/media` | jobcards:c | explicit | — | 10 |
 | POST | `/api/v1/inspection-findings/:id/request-check` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/inspection-findings/:id/supervisor-decision` | jobcards:a | explicit | — | 5 |
 | POST | `/api/v1/inspection-findings/bulk-delete` | jobcards:? | generated | — | 2 |
@@ -667,7 +669,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 321 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 323 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 16 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

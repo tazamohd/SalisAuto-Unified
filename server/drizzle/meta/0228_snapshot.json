@@ -23024,6 +23024,24 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "answer": {
+          "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answered_by": {
+          "name": "answered_by",
+          "type": "varchar(26)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -23066,6 +23084,27 @@
             },
             {
               "expression": "decided_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fleet_estimate_decisions_estimate_idx": {
+          "name": "fleet_estimate_decisions_estimate_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "estimate_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -62520,6 +62559,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "44c7f872-94e5-4d7c-9cae-aba9e205b6b4",
+  "id": "112cf86d-79c9-4121-a4c2-ac98203cc860",
   "prevId": "008b550f-b0e2-4821-bc36-1c147ac821e7"
 }

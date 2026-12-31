@@ -12066,6 +12066,231 @@
         "predicate": "(SELECT app_scope()) <> 'external' OR (SELECT app_user()) = 'campaign-send-job'",
         "purpose": null,
         "file": "server/drizzle/0227_campaign_sends.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "customers",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (id = (SELECT app_customer()) OR fleet_id = (SELECT app_fleet_portal())))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "vehicles",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "job_cards",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "estimates",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "invoices",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "appointments",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "estimate_lines",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (estimate_id IN (SELECT e.id FROM estimates e WHERE e.customer_id = (SELECT app_customer()) OR e.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "inspection_findings",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id = (SELECT app_customer()) OR j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "inspection_media",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id = (SELECT app_customer()) OR j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (id = (SELECT app_fleet_portal())))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "job_holds",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch()) OR ((SELECT app_scope()) = 'self' AND (fleet_id = (SELECT app_fleet_portal())))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "invoices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "appointments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR customer_id = (SELECT app_customer()) OR customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal()))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "job_holds",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR job_card_id IN (SELECT j.id FROM job_cards j WHERE j.customer_id IN (SELECT c.id FROM customers c WHERE c.fleet_id = (SELECT app_fleet_portal())))",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_update",
+        "appliesTo": "fleets",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_delete",
+        "appliesTo": "fleets",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_update",
+        "appliesTo": "job_holds",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_delete",
+        "appliesTo": "job_holds",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_update",
+        "appliesTo": "invoices",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_delete",
+        "appliesTo": "invoices",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_update",
+        "appliesTo": "appointments",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_delete",
+        "appliesTo": "appointments",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_update",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
+      },
+      {
+        "name": "r_fleet_portal_delete",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_fleet_portal()) IS NULL",
+        "purpose": null,
+        "file": "server/drizzle/0228_fleet_portal_every_branch.sql"
       }
     ],
     "triggers": [
@@ -14521,7 +14746,8 @@
       "server/drizzle/0225_technician_own_bookings.sql",
       "server/drizzle/0226_review_calls_and_rating_requests.sql",
       "server/drizzle/0227_campaign_sends.sql",
-      "server/drizzle/0228_erased_login_cannot_sign_in.sql"
+      "server/drizzle/0228_fleet_portal_every_branch.sql",
+      "server/drizzle/0229_erased_login_cannot_sign_in.sql"
     ]
   },
   "authenticationSurface": [

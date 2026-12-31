@@ -718,7 +718,7 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
  *  request, so it closes them all. An erased person may register again with the
  *  same number; a login ended only for its age leaves the customer on file, and
  *  staff restore it by granting portal access. Accounts erased before this rule were brought
- *  under it by `drizzle/0228`.
+ *  under it by `drizzle/0229`.
  *
  *  **Why the sessions matter.** Clearing the password alone does not sign
  *  anyone out. `auth/service.ts`'s refresh path checks the account's status and

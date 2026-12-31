@@ -36,13 +36,34 @@ const estimate = {
   estimateId: 'EST1',
   code: 'EST-0042',
   vehicleLabel: 'Hyundai Elantra 2022',
+  plate: 'RUH 6631',
+  complaint: 'The A/C does not cool',
   customerName: 'Driver One',
+  subtotalHalalas: 345_000,
+  discountHalalas: 0,
+  taxHalalas: 51_750,
   totalHalalas: 396_750,
   overLimitHalalas: 246_750,
   notes: null,
-  lines: [{ description: 'A/C compressor', descriptionAr: null, qty: 1, unitPriceHalalas: 396_750 }],
+  lines: [{ description: 'A/C compressor', descriptionAr: null, qty: 1, unitPriceHalalas: 345_000, totalHalalas: 345_000 }],
+  questions: [] as Array<Record<string, unknown>>,
   openQuestions: 0,
+  photoIds: [] as string[],
 }
+
+const car = (over: Record<string, unknown> = {}) => ({
+  jobCardId: 'J1',
+  vehicleLabel: 'Patrol',
+  plate: 'JED 5512',
+  customerName: 'Driver One',
+  complaint: 'Brake repair',
+  status: 'repair',
+  state: 'repair',
+  promisedAt: null,
+  ...over,
+})
+
+const noInvoices = { totalHalalas: 0, overdueHalalas: 0, overdueDays: 0, invoices: [] }
 
 const overview = (over: Record<string, unknown> = {}) => ({
   fleet: { id: 'F1', name: 'Riyadh Logistics', autoApprovalLimitHalalas: 150_000 },
@@ -55,7 +76,10 @@ const overview = (over: Record<string, unknown> = {}) => ({
     overBudget: false,
   },
   awaiting: [estimate],
-  inWorkshop: [{ jobCardId: 'J1', vehicleLabel: 'Patrol', customerName: 'Driver One', status: 'in_progress' }],
+  answers: [],
+  inWorkshop: [car()],
+  statement: noInvoices,
+  groupVisits: [],
   ...over,
 })
 
@@ -81,37 +105,155 @@ describe('FleetPortal', () => {
   it('shows the server’s estimate, vehicles and budget as sent', async () => {
     live.api = { fleetOverview: vi.fn(async () => overview()) }
     await renderPortal()
-    expect(await screen.findByText('Hyundai Elantra 2022')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 3, name: 'Hyundai Elantra 2022 · RUH 6631' })).toBeInTheDocument()
     expect(screen.getAllByText('3,967.50 SAR').length).toBeGreaterThan(0)
-    expect(screen.getByText('Patrol')).toBeInTheDocument()
+    expect(screen.getByText('The A/C does not cool')).toBeInTheDocument()
+    expect(screen.getByText(/Above the auto-approval limit/)).toHaveTextContent('1,500.00 SAR')
+    expect(screen.getByText(/^Patrol/)).toHaveTextContent('Patrol · Brake repair')
+    expect(screen.getByText('JED 5512')).toBeInTheDocument()
     expect(screen.getByText('13,305.50 SAR')).toBeInTheDocument()
     expect(screen.getByText('16,694.50 SAR')).toBeInTheDocument()
   })
 
-  it('shows a line per unit, never a total the browser multiplied', async () => {
+  it('keeps an answer readable after the estimate stopped waiting for the fleet', async () => {
+    const answer = {
+      id: 'Q9', question: 'Is it OEM?', askedAt: '2026-11-01T08:00:00Z', answer: 'Yes, OEM.', answeredAt: '2026-11-02T08:00:00Z',
+      estimateId: 'EST9', code: 'EST-0099', vehicleLabel: 'Kia Cerato', plate: 'RUH 9999',
+    }
+    live.api = { fleetOverview: vi.fn(async () => overview({ awaiting: [], answers: [answer] })) }
+    await renderPortal()
+    const list = await screen.findByRole('list', { name: 'The workshop answered' })
+    expect(list).toHaveTextContent('Is it OEM?')
+    expect(list).toHaveTextContent('Yes, OEM.')
+    expect(list).toHaveTextContent('Kia Cerato · RUH 9999 · EST-0099')
+  })
+
+  /* The server's line total is not 3 × 135.00 here on purpose: a browser that
+   * multiplied would print 405.00. */
+  it('shows each line’s total as the server sent it, never one the browser multiplied', async () => {
     live.api = {
       fleetOverview: vi.fn(async () =>
         overview({
-          awaiting: [{ ...estimate, lines: [{ description: 'Labour', descriptionAr: null, qty: 3, unitPriceHalalas: 13_500 }] }],
+          awaiting: [
+            {
+              ...estimate,
+              discountHalalas: 1_000,
+              lines: [{ description: 'Labour', descriptionAr: null, qty: 3, unitPriceHalalas: 13_500, totalHalalas: 40_400 }],
+            },
+          ],
         }),
       ),
     }
     await renderPortal()
-    const line = (await screen.findByText('Labour')).closest('li')!
-    expect(line).toHaveTextContent('3 ×')
-    expect(line).toHaveTextContent('135.00 SAR')
+    const line = (await screen.findByText(/^Labour/)).closest('li')!
+    expect(line).toHaveTextContent('3 × 135.00')
+    expect(line).toHaveTextContent('404.00 SAR')
     expect(line).not.toHaveTextContent('405.00')
+    expect(screen.getByText('Discount').closest('li')).toHaveTextContent('-10.00 SAR')
+    expect(screen.getByText('VAT').closest('li')).toHaveTextContent('517.50 SAR')
   })
 
-  it('keeps the board regions the portal route does not expose, as not available', async () => {
+  it('shows the inspection photos, four first, and the rest on request', async () => {
+    const user = userEvent.setup()
+    live.api = { fleetOverview: vi.fn(async () => overview({ awaiting: [{ ...estimate, photoIds: ['p1', 'p2', 'p3', 'p4', 'p5'] }] })) }
+    await renderPortal()
+    const list = await screen.findByRole('list', { name: 'Inspection photos' })
+    expect(within(list).getAllByRole('img')).toHaveLength(4)
+    await user.click(screen.getByRole('button', { name: 'Show all photos (5)' }))
+    expect(within(list).getAllByRole('img')).toHaveLength(5)
+  })
+
+  it('shows the questions already asked, with the workshop’s answer or that it is awaited', async () => {
+    live.api = {
+      fleetOverview: vi.fn(async () =>
+        overview({
+          awaiting: [
+            {
+              ...estimate,
+              openQuestions: 1,
+              questions: [
+                { id: 'Q1', question: 'Is it OEM?', askedAt: '2026-11-01T08:00:00Z', answer: 'Yes, from the agency.', answeredAt: '2026-11-01T09:00:00Z' },
+                { id: 'Q2', question: 'How long?', askedAt: '2026-11-01T10:00:00Z', answer: null, answeredAt: null },
+              ],
+            },
+          ],
+        }),
+      ),
+    }
+    await renderPortal()
+    const answered = (await screen.findByText('Is it OEM?')).closest('li')!
+    expect(answered).toHaveTextContent('The workshop answered')
+    expect(answered).toHaveTextContent('Yes, from the agency.')
+    expect(screen.getByText('How long?').closest('li')).toHaveTextContent('Waiting for the workshop to answer')
+  })
+
+  it('says where each car is, and when it was promised until it is ready', async () => {
+    live.api = {
+      fleetOverview: vi.fn(async () =>
+        overview({
+          awaiting: [],
+          inWorkshop: [
+            car({ state: 'waiting_parts', promisedAt: '2026-11-02T13:00:00Z' }),
+            car({ jobCardId: 'J2', plate: null, vehicleLabel: 'Accent', state: 'declined_ready', promisedAt: '2026-11-02T13:00:00Z' }),
+          ],
+        }),
+      ),
+    }
+    await renderPortal()
+    const waiting = (await screen.findByText(/^Patrol/)).closest('li')!
+    expect(within(waiting).getByText('Waiting for parts')).toBeInTheDocument()
+    expect(waiting).toHaveTextContent('Promised for')
+    const ready = screen.getByText(/^Accent/).closest('li')!
+    expect(within(ready).getByText('Declined · ready for pickup')).toBeInTheDocument()
+    expect(ready).not.toHaveTextContent('Promised for')
+  })
+
+  it('shows the unpaid statement and the next group day as the server sent them, and no way to pay', async () => {
+    live.api = {
+      fleetOverview: vi.fn(async () =>
+        overview({
+          statement: {
+            totalHalalas: 1_842_000,
+            overdueHalalas: 1_000_000,
+            overdueDays: 8,
+            invoices: [
+              { invoiceId: 'I1', code: 'INV-0001', customerName: 'Driver One', dueDate: '2026-10-24', balanceHalalas: 1_000_000, overdueDays: 8 },
+              { invoiceId: 'I2', code: 'INV-0002', customerName: 'Driver Two', dueDate: '2026-11-24', balanceHalalas: 842_000, overdueDays: 0 },
+            ],
+          },
+          groupVisits: [
+            {
+              date: '2026-11-10',
+              bookings: [
+                { appointmentId: 'A1', vehicleLabel: 'Accent', plate: 'RUH 8841', startMinute: 600, serviceLabel: 'Oil change' },
+                { appointmentId: 'A2', vehicleLabel: 'Patrol', plate: null, startMinute: 660, serviceLabel: 'Oil change' },
+              ],
+            },
+          ],
+        }),
+      ),
+    }
+    await renderPortal()
+    const statement = await screen.findByTestId('fleet-statement')
+    expect(statement).toHaveTextContent('Unpaid invoices: 2 · Days overdue: 8')
+    expect(statement).toHaveTextContent('18,420.00 SAR')
+    expect(statement).toHaveTextContent('Overdue: 10,000.00 SAR')
+    expect(screen.getByText('INV-0002').closest('li')).toHaveTextContent('8,420.00 SAR')
+    const next = screen.getByRole('region', { name: 'Next group maintenance' })
+    expect(next).toHaveTextContent('Vehicles: 2')
+    expect(next).toHaveTextContent('Accent · RUH 8841')
+    expect(next).toHaveTextContent('10:00')
+    // «Pay» is a not-available note, never a control that could start a payment.
+    expect(screen.getByRole('group', { name: 'Pay' })).toHaveTextContent('Not available yet')
+    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument()
+  })
+
+  it('with nothing owed and nothing booked, says so and offers no payment', async () => {
     live.api = { fleetOverview: vi.fn(async () => overview()) }
     await renderPortal()
-    await screen.findByText('Hyundai Elantra 2022')
-    for (const region of ['Invoices', 'Pay', 'Upcoming group maintenance', 'Attachments']) {
-      expect(screen.getByRole('group', { name: new RegExp(`^${region} · Not available yet$`) })).toBeInTheDocument()
-    }
-    // «Pay» is a not-available region, never a control that could start a payment.
-    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('No unpaid invoices')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Pay' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Next group maintenance' })).not.toBeInTheDocument()
   })
 
   it('shows a negative remainder and says so when the fleet is over budget', async () => {
@@ -175,7 +317,7 @@ describe('FleetPortal', () => {
     live.api = { fleetOverview: vi.fn(async () => overview()), fleetDecide: decide }
     await renderPortal()
     const group = await screen.findByRole('radiogroup')
-    await user.click(within(group).getByRole('radio', { name: 'Decline' }))
+    await user.click(within(group).getByRole('radio', { name: /^Decline/ }))
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(await screen.findByText('Too many attempts. Wait a minute and try again.')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/10\.0\.0\.1/)
@@ -187,8 +329,8 @@ describe('FleetPortal', () => {
       fleetOverview: vi.fn(async () =>
         overview({
           inWorkshop: [
-            { jobCardId: 'J1', vehicleLabel: 'Patrol', customerName: 'Driver One', status: 'in_progress' },
-            { jobCardId: 'J2', vehicleLabel: 'Accent', customerName: 'Driver Two', status: 'waiting' },
+            car(),
+            car({ jobCardId: 'J2', vehicleLabel: 'Accent' }),
           ],
         }),
       ),
@@ -196,11 +338,8 @@ describe('FleetPortal', () => {
     await renderPortal()
     const heading = await screen.findByRole('heading', { level: 2, name: /In the workshop now/ })
     expect(heading).toHaveTextContent('2')
-    // The overview sends no plate: each row keeps the slot and says so.
-    const plates = screen.getAllByRole('group', { name: 'Plate' })
-    expect(plates).toHaveLength(2)
-    for (const plate of plates) expect(plate).toHaveTextContent('The workshop overview does not send the plate.')
-    expect(screen.getByText(/Good (morning|afternoon|evening).* · Riyadh Logistics$/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Good (morning|afternoon|evening), \S/)
+    expect(screen.getByText(/ · Riyadh Logistics$/)).toBeInTheDocument()
   })
 
   it('sends an approval with only the decision', async () => {
@@ -211,10 +350,30 @@ describe('FleetPortal', () => {
     const group = await screen.findByRole('radiogroup')
     const send = screen.getByRole('button', { name: 'Send' })
     expect(send).toBeDisabled()
-    await user.click(within(group).getByRole('radio', { name: 'Approve' }))
+    await user.click(within(group).getByRole('radio', { name: /^Approve/ }))
     await user.click(send)
     await waitFor(() => expect(decide).toHaveBeenCalledWith('EST1', { decision: 'approve' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Approved')
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+  })
+
+  it('keeps the card to say what was sent once the server stops listing it', async () => {
+    const user = userEvent.setup()
+    const read = vi.fn(async () => overview())
+    live.api = {
+      fleetOverview: read,
+      fleetDecide: vi.fn(async () => {
+        read.mockImplementation(async () => overview({ awaiting: [] }))
+        return { estimateId: 'EST1', decision: 'declined', decidedAt: '2026-11-01T00:00:00Z', replayed: false, overBudget: false }
+      }),
+    }
+    await renderPortal()
+    await user.click(await screen.findByRole('radio', { name: /^Decline/ }))
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('status')).toHaveTextContent('Declined. The workshop will not proceed.')
+    expect(screen.getByRole('heading', { level: 3, name: /Hyundai Elantra 2022/ })).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
   })
 
   it('will not send a question that asks nothing, and sends the text when it does', async () => {
@@ -223,12 +382,15 @@ describe('FleetPortal', () => {
     live.api = { fleetOverview: vi.fn(async () => overview()), fleetDecide: decide }
     await renderPortal()
     const group = await screen.findByRole('radiogroup')
-    await user.click(within(group).getByRole('radio', { name: 'Ask the workshop a question' }))
+    await user.click(within(group).getByRole('radio', { name: /^Ask the workshop a question/ }))
     const send = screen.getByRole('button', { name: 'Send' })
     expect(send).toBeDisabled()
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'Is it OEM?')
     expect(send).toBeEnabled()
     await user.click(send)
     await waitFor(() => expect(decide).toHaveBeenCalledWith('EST1', { decision: 'ask', note: 'Is it OEM?' }))
+    // A question is not a decision: approve and decline stay open.
+    expect(await screen.findByRole('status')).toHaveTextContent('Your question is with the workshop')
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument()
   })
 })
