@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -739,8 +739,8 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 77378,
-      "lines": 478,
+      "bytes": 77955,
+      "lines": 481,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 534919,
-      "lines": 9233,
+      "bytes": 535190,
+      "lines": 9237,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1157,8 +1157,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/customers.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 6745,
-      "lines": 66,
+      "bytes": 7326,
+      "lines": 71,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 67204,
-      "lines": 908,
+      "bytes": 67257,
+      "lines": 909,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1542,7 +1542,7 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 13839,
+      "bytes": 14080,
       "lines": 149,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1674,8 +1674,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 8741,
-      "lines": 183,
+      "bytes": 9169,
+      "lines": 188,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 131164,
-      "lines": 1548,
+      "bytes": 131540,
+      "lines": 1552,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -4930,8 +4930,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 507512,
-      "lines": 1218,
+      "bytes": 507844,
+      "lines": 1220,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9858,8 +9858,8 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 78483,
-      "lines": 869,
+      "bytes": 81635,
+      "lines": 892,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

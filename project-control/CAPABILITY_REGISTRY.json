@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 475,
     "screensTotal": 475,
-    "endpointsMapped": 1711,
-    "endpointsTotal": 1711
+    "endpointsMapped": 1716,
+    "endpointsTotal": 1716
   },
   "capabilities": [
     {
@@ -508,7 +508,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 39,
+      "endpointCount": 44,
       "endpoints": [
         "API-GET-CUSTOMER-REGISTER",
         "API-GET-CUSTOMER-REGISTER-ID",
@@ -530,12 +530,17 @@
         "API-FLEETS-DELETEID",
         "API-FLEETS-GETID",
         "API-FLEETS-PATCHID",
+        "API-GET-FLEETS-ID-ACCOUNT",
+        "API-POST-FLEETS-ID-CUSTOMERS",
+        "API-DELETE-FLEETS-ID-CUSTOMERS-CUSTOMERID",
         "API-GET-FLEETS-ID-HISTORY",
         "API-GET-FLEETS-ID-METRICS",
         "API-GET-FLEETS-ID-PORTAL-DECISIONS",
         "API-GET-FLEETS-ID-PORTAL-SETTINGS",
         "API-PUT-FLEETS-ID-PORTAL-SETTINGS",
         "API-POST-FLEETS-ID-RENEW",
+        "API-POST-FLEETS-ID-STATEMENT",
+        "API-PUT-FLEETS-ID-TERMS",
         "API-GET-FLEETS-ID-VERSIONS",
         "API-POST-FLEETS-ID-VERSIONS",
         "API-POST-FLEETS-ID-VERSIONS-VERSIONID-DECIDE",

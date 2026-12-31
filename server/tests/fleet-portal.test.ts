@@ -299,6 +299,28 @@ describe('budget arithmetic in halalas', () => {
     await call('PUT', `/fleets/${ids.fleetA}/portal-settings`, staff, { monthlyBudgetHalalas: 3_000_000, autoApprovalLimitHalalas: 150_000, managerCustomerIds: [ids.managerA] })
   })
 
+  it('leaves alone what a change does not send, so two people do not undo each other', async () => {
+    const staff = await harness.token('owner')
+    const url = `/fleets/${ids.fleetA}/portal-settings`
+    const start = (await call('GET', url, staff)).json()
+    const [limit, budget, manager] = await Promise.all([
+      call('PUT', url, staff, { autoApprovalLimitHalalas: 120_000 }),
+      call('PUT', url, staff, { monthlyBudgetHalalas: 2_900_000 }),
+      call('PUT', url, staff, { manager: { customerId: ids.managerA, manages: false } }),
+    ])
+    for (const answer of [limit, budget, manager]) expect(answer.statusCode, answer.body).toBe(200)
+    expect((await call('GET', url, staff)).json()).toEqual({
+      ...start,
+      autoApprovalLimitHalalas: 120_000,
+      monthlyBudgetHalalas: 2_900_000,
+      managerCustomerIds: start.managerCustomerIds.filter((id: string) => id !== ids.managerA),
+    })
+    expect((await call('PUT', url, staff, { manager: { customerId: ids.managerB, manages: true } })).statusCode).toBe(422)
+    expect((await call('PUT', url, staff, { manager: { customerId: ids.managerA, manages: true }, managerCustomerIds: [] })).statusCode).toBe(400)
+    const { fleetId: _fleetId, ...before } = start
+    expect((await call('PUT', url, staff, before)).json()).toEqual(start)
+  })
+
   it('refuses a fractional or negative amount in the settings', async () => {
     const staff = await harness.token('owner')
     for (const monthlyBudgetHalalas of [30_000.5, -1]) {

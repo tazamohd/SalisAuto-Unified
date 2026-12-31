@@ -512,23 +512,46 @@ Evidence (2026-12-30, A015, closed 2026-12-30):
 - The date is Gregorian and the line under the greeting names the fleet, since the page covers every branch.
 - The page uses the app's own header and menu instead of a separate one.
 
-**Not in this card.** No staff screen sets a fleet's budget, limit or manager yet. The server has the routes; the screen belongs to BOARD-057 (FleetAccount). Until then a fleet's portal must be switched on through the API.
+**Not in this card.** Setting a fleet's budget, limit and managers belongs to BOARD-057 (FleetAccount), which built it.
 
 ### BOARD-057
 
 **Port and verify FleetAccount**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Proposed — scope dependent
+- Status: Closed — ported and accepted (product owner, 2026-12-31)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-057
 
-Candidate: `FleetContract`. Identity: identity unresolved. Historical report: Not assessed in this review.
+Candidate: `FleetContract`. Identity: `FleetContract` at `/fleet-contract?id=`, the workshop's page for one fleet (confirmed from the design file its header names). Historical report: Not assessed in this review.
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
+
+Evidence (2026-12-31, A015):
+
+- **Disposition:** built and tested. The product owner accepted the differences from the design listed below on 2026-12-31.
+- **What was missing and now works.** Staff choose which customers belong to the fleet and which of them manage it, set the amount approved without asking and the monthly budget, and record the agreed terms. This closes the gap BOARD-056 left: a fleet's portal no longer has to be switched on through the API.
+- **True figures.** The page counted vehicles and jobs from two stored numbers that nothing kept up to date, and listed only the fleet cars that fell in the first page of all vehicles. The server now counts them, says where each car stands, and puts those that need something first.
+- **Agreed terms (migration 0230, number approved by the product owner).** Labour rate, parts discount, days to pay and credit limit, with how much of the limit is used. They are a record for staff: no estimate or invoice changes from them, and no job is refused.
+- **Statement.** One button puts the amount owed in the app of each manager who can sign in, in their language, at most once an hour. The other opens WhatsApp with the message ready for staff to send. The notice opens the fleet portal.
+- **Taking a customer off a fleet** ends their fleet portal access. Moving a customer to another fleet no longer carries the manager role along.
+- **Who sees what.** A branch's staff see and change their own branch's customers and see its vehicles, and the page says so. The balance and the budget cover every branch, because the fleet has one of each. Each part follows the role's own permission and says when it is hidden.
+- **Tests.** `server/tests/fleet-account.test.ts` (17) on a real database, `app/tests/component/fleet-account-live.test.tsx` (12), `app/e2e/quadrants/FleetAccount.spec.ts`, and `app/e2e/live/fleet-account.spec.ts` on a real server (add, manager, limit, terms, statement, remove) with accessibility checks.
+- **No new dependency.** No government or outside service is called; the WhatsApp link opens the app on the staff member's own device.
+
+**Differences from the design, accepted.**
+
+- «Auto-approve up to» compares the total including VAT, as the fleet portal does; the board says excluding VAT. It also offers "Ask every time" and an amount of your own, and has a Save button.
+- «This month» is the approved work of the month against the budget, the same figure the fleet's manager sees.
+- «Cost per km» covers the whole record, not the last 12 months.
+- The labour rate and parts discount are shown without the workshop's usual price beside them.
+- The balance names the days overdue, not a monthly statement: the fleet owes on separate invoices.
+- Not shown, because nothing stores them: the fleet's VAT number, a vehicle's insurance-claim status and the contract PDF. The service promise stays in its own box.
+- «Preview client portal» is not there: the portal opens for the manager's own login only.
+- The page adds the customers of the fleet, the monthly budget, the price list, the contract history, and the renew and revision buttons.
 
 ### BOARD-058
 

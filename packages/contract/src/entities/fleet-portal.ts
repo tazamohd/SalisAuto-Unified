@@ -28,12 +28,21 @@ export type FleetPortalDecision = z.infer<typeof fleetPortalDecision>
 export const fleetPortalDecisionKind = z.enum(['approved', 'declined', 'question'])
 export type FleetPortalDecisionKind = z.infer<typeof fleetPortalDecisionKind>
 
-/** Staff: set a fleet's budget and limit, and who may manage it. Null clears. */
-export const fleetPortalSettingsUpdate = z.object({
-  monthlyBudgetHalalas: halalas.nullable(),
-  autoApprovalLimitHalalas: halalas.nullable(),
-  managerCustomerIds: z.array(z.string().min(1).max(26)).max(50).default([]),
-})
+/** Staff: set a fleet's budget and limit, and who may manage it. Null clears,
+ *  and what is left out stays as it is, so two people changing different
+ *  settings do not undo each other. `managerCustomerIds` replaces the whole
+ *  list; `manager` changes one customer and leaves the others alone. */
+export const fleetPortalSettingsUpdate = z
+  .object({
+    monthlyBudgetHalalas: halalas.nullable().optional(),
+    autoApprovalLimitHalalas: halalas.nullable().optional(),
+    managerCustomerIds: z.array(z.string().min(1).max(26)).max(50).optional(),
+    manager: z.object({ customerId: z.string().min(1).max(26), manages: z.boolean() }).optional(),
+  })
+  .refine((body) => !(body.manager && body.managerCustomerIds), {
+    message: 'Send the whole list of managers or a change to one, not both.',
+    path: ['manager'],
+  })
 export type FleetPortalSettingsUpdate = z.infer<typeof fleetPortalSettingsUpdate>
 
 /** The fleet manager's decision on one estimate. A question must say what it

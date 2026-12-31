@@ -12,8 +12,8 @@ import { expectNoEndpointText } from '../not-available'
  *  SCOPE. Both compositions, on the demo build — where no API is configured, so the
  *  spending figures and the balance say why they are empty instead of showing
  *  a number, and the vehicle list is whatever the fixtures join. The
- *  auto-approve limit, budget, VAT number, "Send statement", contract PDF and
- *  client-portal preview are deliberately absent; see the port report.
+ *  approval limit, budget, customers, agreed terms and "Send statement" need
+ *  the server and are walked in `e2e/live/fleet-account.spec.ts`.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */

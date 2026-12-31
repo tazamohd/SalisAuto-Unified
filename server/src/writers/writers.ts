@@ -364,7 +364,11 @@ const RAW_WRITERS: Record<string, Writer> = {
        * "not being changed": writing `null` there detached a fleet customer
        * from its fleet on every rename or bulk note. */
       if (existing && !('fleetId' in input)) return rest
-      return { ...rest, fleetId: fleetId ?? null }
+      /* Managing one fleet says nothing about another: a customer moved here
+       * does not take the role along. `PUT /fleets/:id/portal-settings` gives
+       * it. */
+      const moved = existing && (existing.fleetId ?? null) !== (fleetId ?? null)
+      return { ...rest, fleetId: fleetId ?? null, ...(moved ? { fleetPortalManager: false } : {}) }
     },
   },
 

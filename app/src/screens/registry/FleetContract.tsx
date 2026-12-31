@@ -10,16 +10,31 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { isLive, vehicleCostApi } from '@/data/repository'
+import { fleetAccountApi } from '@/data/repository/apis-fleet-account'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { fill } from '@/lib/fill'
+import { Money } from '@/components/ui/Money'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { FleetContractBadge, VehicleStatusBadge } from './badges'
-import { rowId } from './writes'
+import { repositoryMessage, rowId } from './writes'
 import { FleetChooser } from './RecordChooser'
 import { FleetRenewModal } from './FleetRenewModal'
 import { FleetRevisionModal } from './FleetRevisionModal'
 import { FleetDecisionModal } from './FleetDecisionModal'
+import { FleetTermsModal } from './FleetTermsModal'
+import {
+  AgreedTerms,
+  FleetApprovalSettings,
+  FleetBalance,
+  FleetMembers,
+  FleetVehicles,
+  Panel,
+  budgetNote,
+  useFleetAccount,
+  useRefreshFleetAccount,
+} from './FleetAccountPanels'
 import {
   FleetPricingTiers,
   FleetUtilisationSla,
@@ -49,27 +64,23 @@ import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
  *  with the fleet's name, `PhoneBoard`'s `h1` over the same panels, and a
  *  `BottomActionBar` whose primary is the board's «Plan maintenance».
  *
- *  Where each figure comes from:
+ *  On a build with an API the account is one read, `GET /fleets/:id/account`
+ *  (BOARD-057): the fleet's vehicles and where each stands, its customers and
+ *  managers, the month against its budget, what it owes, and the terms agreed
+ *  with it. Staff set the approval limit, the budget, the managers and the
+ *  terms here, and send the balance to the managers' app. A branch's staff see
+ *  their own branch's customers and vehicles; money covers the whole fleet.
  *
- *  - **Vehicles** and **Active Jobs** are the fleet row's own counts.
- *  - **This month** and **Cost per km** are `GET /vehicle-costs?fleetId=` —
- *    the server's sum over the fleet's vehicles for the calendar month, and
- *    over the whole record. Cost per km is absent, not zero, when no odometer
- *    distance was measured.
- *  - **Balance due** is the same report's outstanding total over the whole
- *    record (issued invoices, less what was paid and credited).
- *  - **Contract terms** are the fleet row's columns (F-027), the price list,
- *    utilisation and SLA are the contract versions (MM-06).
- *  - **Vehicles** are joined the one way the schema allows, through the
- *    fleet's customers (`joinFleetVehicles`).
+ *  **Cost per km** is `GET /vehicle-costs?fleetId=` over the whole record,
+ *  absent rather than zero when no distance was measured. The rest of the
+ *  contract panel is the fleet row (F-027) and its versions (MM-06).
  *
- *  Not drawn because nothing holds them (design gaps, see the port report):
- *  its VAT number, the per-city split, the vehicles' "awaiting
- *  your approval" wording (the list shows the vehicle's own status), "Send
- *  statement" (no outbound statement exists), the contract PDF. Also not drawn here: the
- *  auto-approve limit and the monthly budget, which the server keeps (`GET/PUT
- *  /fleets/:id/portal-settings`) and no staff screen reads yet, and the client
- *  portal preview (`/fleet-portal` is the manager's own page).
+ *  Without an API the figures are the fixture row's own counts and the
+ *  vehicles are joined through the fleet's customers.
+ *
+ *  Not drawn because nothing holds them: the fleet's VAT number, a vehicle's
+ *  insurance-claim status, the contract PDF. The client-portal preview is not
+ *  drawn either: `/fleet-portal` answers the manager's own login only.
  *
  *  Kept from the screen before the port, because the boards do not draw them
  *  and they are what this screen was for: Renew, Propose a revision, deciding
@@ -113,28 +124,13 @@ function Figure({ label, value, note }: { label: string; value: ReactNode; note?
   )
 }
 
-function Panel({ title, sub, action, children }: { title: string; sub?: ReactNode; action?: ReactNode; children: ReactNode }) {
-  const { t } = usePreferences()
-  return (
-    <Card className="flex flex-col gap-2 px-5 py-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="m-0 flex flex-wrap items-baseline gap-2 text-base font-bold text-heading">
-          {t(title)}
-          {sub ? <span className="text-xs font-normal text-muted">{sub}</span> : null}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </Card>
-  )
-}
-
 export function FleetContract() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const ref = useFleetRef()
   const [renewing, setRenewing] = useState(false)
+  const [editingTerms, setEditingTerms] = useState(false)
   const [proposing, setProposing] = useState(false)
   const [deciding, setDeciding] = useState<{ id: string; versionNo: number } | null>(null)
 
@@ -159,13 +155,18 @@ export function FleetContract() {
     enabled: Boolean(fleetId) && isLive,
   })
 
-  /* The fleet → vehicles hop (`joinFleetVehicles`): its customers, then the
-   * vehicles they own, read once the fleet id is known. */
-  const fleetCustomers = useCollection('customers', fleetCustomersQuery(fleetId), { enabled: Boolean(fleetId) })
-  const allVehicles = useCollection('vehicles', undefined, { enabled: Boolean(fleetId) })
+  /* The server answers the whole account in one read. The demo build joins its
+   * own rows instead (`joinFleetVehicles`): the fleet's customers, then the
+   * vehicles they own. */
+  const fromServer = fleetAccountApi !== null
+  const accountQuery = useFleetAccount(fleetId)
+  const account = accountQuery.data
+  const refreshAccount = useRefreshFleetAccount(fleetId ?? '')
+  const fleetCustomers = useCollection('customers', fleetCustomersQuery(fleetId), { enabled: Boolean(fleetId) && !fromServer })
+  const allVehicles = useCollection('vehicles', undefined, { enabled: Boolean(fleetId) && !fromServer })
   const vehiclesLoading = Boolean(fleetId) && (fleetCustomers.isLoading || allVehicles.isLoading)
   const canReadCosts = useCanReadFleetCosts()
-  const thisMonth = useFleetCosts(fleetId, monthWindow(monthOf(new Date())), canReadCosts)
+  const thisMonth = useFleetCosts(fleetId, monthWindow(monthOf(new Date())), canReadCosts && !fromServer)
   const wholeRecord = useFleetCosts(fleetId, {}, canReadCosts)
 
   const backTo = '/fleet-management'
@@ -220,6 +221,19 @@ export function FleetContract() {
     )
   }
 
+  if (fromServer && !account) {
+    return frame(
+      <Card className="p-6">
+        {accountQuery.isError ? (
+          <ErrorState description={repositoryMessage(accountQuery.error, t, rtl)} onRetry={() => void accountQuery.refetch()} />
+        ) : (
+          <Loading label={t('Loading...')} />
+        )}
+      </Card>,
+      { heading: fleet.name, crumb: fleet.name },
+    )
+  }
+
   const assigned = joinFleetVehicles(fleetCustomers.data, allVehicles.data)
   const canRenew = can('customers', 'e')
   const canDecide = can('customers', 'e')
@@ -255,9 +269,35 @@ export function FleetContract() {
 
   const figures = (
     <section aria-label={t('Summary')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Figure label="Vehicles" value={fleet.vehicles ?? '—'} />
-      <Figure label="Active Jobs" value={fleet.active ?? '—'} />
-      <Figure label="This month" value={costValue(thisMonth, thisMonth.data?.totals.workHalalas)} />
+      {account ? (
+        <>
+          <Figure
+            label="Vehicles"
+            value={account.vehicles?.total ?? '—'}
+            note={account.vehicles ? account.vehicles.cities.map((c) => `${c.vehicles} ${t(c.city)}`).join(' · ') : t('Hidden for your role')}
+          />
+          <Figure
+            label="In shop"
+            value={account.vehicles?.inShop ?? '—'}
+            note={
+              account.vehicles?.awaitingFleet == null
+                ? t('Hidden for your role')
+                : fill(t('Waiting for the fleet: {count}'), { count: account.vehicles.awaitingFleet })
+            }
+          />
+          <Figure
+            label="This month"
+            value={account.budget ? <Money halalas={account.budget.committedHalalas} /> : '—'}
+            note={account.budget ? budgetNote(account.budget, t) : t('Hidden for your role')}
+          />
+        </>
+      ) : (
+        <>
+          <Figure label="Vehicles" value={fleet.vehicles ?? '—'} />
+          <Figure label="Active Jobs" value={fleet.active ?? '—'} />
+          <Figure label="This month" value={costValue(thisMonth, thisMonth.data?.totals.workHalalas)} />
+        </>
+      )}
       <Figure
         label="Cost per km"
         value={costValue(wholeRecord, fleetCost ? fleetCost.costPerKmHalalas : wholeRecord.data ? null : undefined)}
@@ -267,7 +307,14 @@ export function FleetContract() {
   )
 
   const outstanding = wholeRecord.data?.totals.outstandingHalalas
-  const balance = (
+  const monthly = (
+    <Link to={statementHref} className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-salis-blue no-underline">
+      {t('Monthly statement')}
+    </Link>
+  )
+  const balance = account && fleetId ? (
+    <FleetBalance fleetId={fleetId} fleet={fleet} account={account} canSend={canRenew} monthly={monthly} />
+  ) : (
     <Card
       tint={outstanding && outstanding > 0 ? 'orange' : undefined}
       className="flex flex-col gap-2 px-5 py-4"
@@ -292,13 +339,13 @@ export function FleetContract() {
       ) : outstanding != null ? (
         <p className="m-0 text-[13px] text-body">{t('Issued invoices, less what was paid and credited.')}</p>
       ) : null}
-      <Link to={statementHref} className="self-start text-[13px] font-semibold text-salis-blue no-underline">
-        {t('Monthly statement')}
-      </Link>
+      {monthly}
     </Card>
   )
 
-  const vehicleList = (
+  const vehicleList = account ? (
+    <FleetVehicles account={account} />
+  ) : (
     <Panel
       title="Fleet vehicles"
       sub={<span dir="ltr">{assigned.length}</span>}
@@ -356,6 +403,7 @@ export function FleetContract() {
             </dd>
           </div>
         ))}
+        {account ? <AgreedTerms account={account} /> : null}
       </dl>
       {terms.length === 0 ? (
         <p className="m-0 rounded-lg border border-border bg-inset px-3 py-2.5 text-[13px] text-muted">
@@ -366,6 +414,12 @@ export function FleetContract() {
       ) : null}
       {canRenew ? (
         <div className="flex flex-wrap gap-2 pt-2">
+          {account ? (
+            <Button variant="subtle" onClick={() => setEditingTerms(true)}>
+              <Icon name="Pencil" size={14} />
+              {t('Edit agreed terms')}
+            </Button>
+          ) : null}
           <Button variant="subtle" onClick={() => setProposing(true)}>
             <Icon name="ScrollText" size={14} />
             {t('Propose a revision')}
@@ -378,6 +432,14 @@ export function FleetContract() {
       ) : null}
     </Panel>
   )
+
+  const settings = account && fleetId ? <FleetApprovalSettings fleetId={fleetId} canEdit={canRenew} /> : null
+  const members = account && fleetId ? <FleetMembers fleetId={fleetId} account={account} canEdit={canRenew} /> : null
+  const branchNote = account?.branchOnly ? (
+    <p className="m-0 text-[13px] text-muted">
+      {t('You see your branch’s customers and vehicles. The balance and the budget cover the whole fleet.')}
+    </p>
+  ) : null
 
   const extras = (
     <>
@@ -430,6 +492,9 @@ export function FleetContract() {
       {renewing ? (
         <FleetRenewModal open onClose={() => setRenewing(false)} fleetRef={fleetId ?? fleet.name} fleetName={fleet.name} />
       ) : null}
+      {editingTerms && account && fleetId ? (
+        <FleetTermsModal fleetId={fleetId} terms={account.terms} onClose={() => setEditingTerms(false)} onSaved={refreshAccount} />
+      ) : null}
       {proposing ? (
         <FleetRevisionModal open onClose={() => setProposing(false)} fleetRef={fleetId ?? fleet.name} fleetName={fleet.name} />
       ) : null}
@@ -452,9 +517,12 @@ export function FleetContract() {
         {frame(
           <>
             {figures}
+            {branchNote}
             {balance}
             {vehicleList}
+            {settings}
             {contract}
+            {members}
             {extras}
             {history}
             <Link to={statementHref} className={LINK_SECONDARY}>
@@ -463,7 +531,7 @@ export function FleetContract() {
           </>,
           {
             heading: fleet.name,
-            subtitle: `${t('Fleet account')} · ${fleet.vehicles ?? assigned.length} ${t('vehicles')}`,
+            subtitle: `${t('Fleet account')} · ${account ? (account.vehicles?.total ?? '—') : (fleet.vehicles ?? assigned.length)} ${t('vehicles')}`,
             bar: (
               <Link to={planHref} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
                 {t('Plan maintenance')}
@@ -507,13 +575,16 @@ export function FleetContract() {
             </span>
           </Card>
           {figures}
+          {branchNote}
           <div className="flex flex-wrap items-start gap-6">
             <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">
               {vehicleList}
+              {members}
               {extras}
             </div>
             <div className="flex flex-[1_1_340px] flex-col gap-4">
               {balance}
+              {settings}
               {contract}
             </div>
           </div>

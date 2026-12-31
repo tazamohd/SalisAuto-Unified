@@ -109,6 +109,26 @@ describe('CustomerAppNotifications', () => {
     expect(markRead).toHaveBeenCalledWith(UNREAD.id)
   })
 
+  it('opens the fleet portal from a statement sent to the fleet’s manager', async () => {
+    live.api = {
+      list: vi.fn().mockResolvedValue({
+        notifications: [{ ...UNREAD, title: 'Your fleet’s statement', link: '/fleet-portal' }],
+        total: 1, unread: 1, pushDelivery: false,
+      }),
+      markRead: vi.fn().mockResolvedValue({}),
+      markAllRead: vi.fn(),
+    }
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<CustomerAppNotifications />} />
+        <Route path="/fleet-portal" element={<p>Fleet page</p>} />
+      </Routes>,
+      { role: 'customer' },
+    )
+    await userEvent.click(await screen.findByText('Your fleet’s statement'))
+    expect(await screen.findByText('Fleet page')).toBeInTheDocument()
+  })
+
   it('marks all read', async () => {
     const markAllRead = vi.fn().mockResolvedValue({ updated: 1 })
     live.api = {
