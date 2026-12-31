@@ -30,7 +30,7 @@ flowchart LR
   OBJ_CONTROL["Keep financial control auditable"]
   CAP_WORKSHOP["Workshop operations<br/>51 screens · 323 endpoints"]
   OBJ_THROUGHPUT --> CAP_WORKSHOP
-  CAP_CUSTOMERS["Customer management<br/>5 screens · 45 endpoints"]
+  CAP_CUSTOMERS["Customer management<br/>5 screens · 47 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERS
   CAP_VEHICLES["Vehicle management<br/>19 screens · 139 endpoints"]
   OBJ_THROUGHPUT --> CAP_VEHICLES
@@ -54,7 +54,7 @@ flowchart LR
   OBJ_RETENTION --> CAP_PORTALS
   CAP_AI["AI and automation<br/>22 screens · 51 endpoints"]
   OBJ_THROUGHPUT --> CAP_AI
-  CAP_PLATFORM["Administration and platform<br/>59 screens · 258 endpoints"]
+  CAP_PLATFORM["Administration and platform<br/>59 screens · 256 endpoints"]
   OBJ_CONTROL --> CAP_PLATFORM
   CAP_IDENTITY["Identity and access<br/>30 screens · 52 endpoints"]
   OBJ_CONTROL --> CAP_IDENTITY
@@ -71,7 +71,7 @@ flowchart LR
 | Capability | Name | Objective | Permission modules | Screens | Data-backed | Endpoints | Entities | Roles with access |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAP-WORKSHOP | Workshop operations | OBJ-THROUGHPUT | `jobcards`, `appointments`, `estimates`, `signonbehalf` | 51 | 50 | 323 | 32 | 12 |
-| CAP-CUSTOMERS | Customer management | OBJ-RETENTION | `customers` | 5 | 5 | 45 | 3 | 9 |
+| CAP-CUSTOMERS | Customer management | OBJ-RETENTION | `customers` | 5 | 5 | 47 | 3 | 9 |
 | CAP-VEHICLES | Vehicle management | OBJ-THROUGHPUT | `vehicles` | 19 | 14 | 139 | 13 | 11 |
 | CAP-INVENTORY | Parts and inventory | OBJ-MARGIN | `inventory` | 13 | 13 | 75 | 6 | 9 |
 | CAP-PROCUREMENT | Procurement | OBJ-MARGIN | `procurement` | 17 | 17 | 40 | 4 | 8 |
@@ -83,7 +83,7 @@ flowchart LR
 | CAP-GOVERNANCE | Approvals, governance and compliance | OBJ-CONTROL | `approvals`, `audit`, `compliance`, `quality`, `safety` | 8 | 8 | 72 | 7 | 10 |
 | CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 42 | 40 | 19 | 0 | 14 |
 | CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 22 | 13 | 51 | 6 | 6 |
-| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 59 | 52 | 258 | 13 | 14 |
+| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 59 | 52 | 256 | 13 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | _(screen domain: auth)_ | 30 | 14 | 52 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 43 | 7 | 2 | 0 | 0 |
 | CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 30 | 0 | 0 |
@@ -130,7 +130,7 @@ flowchart LR
 | Permission modules | `customers` |
 | Screen domains | — |
 | Screens | 5 (5 data-backed) |
-| Endpoints | 45 |
+| Endpoints | 47 |
 | Entities | `customers`, `fleets`, `partners` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, accountant, frontdesk, callcenter, test |
 | Rule guards | BR-CUSTOMER-BOOKING-customerBookingSlots, BR-CUSTOMER-BOOKING-customerBookingWindow, BR-CUSTOMER-BOOKING-customerVisitMinutes, BR-CUSTOMER-BOOKING-DEFAULT_SERVICE_MINUTES |
@@ -298,7 +298,7 @@ flowchart LR
 | Permission modules | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` |
 | Screen domains | `admin` |
 | Screens | 59 (52 data-backed) |
-| Endpoints | 258 |
+| Endpoints | 256 |
 | Entities | `departments`, `branches`, `dashboardWidgetPrefs`, `documentTemplates`, `documents`, `franchiseUnits`, `integrations`, `oemTools`, `notifications`, `partsNetworkMembers`, `partsNetworkOrders`, `partsNetworkQuotations`, `partsNetworkRequests` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, test |
 | Rule guards | — |

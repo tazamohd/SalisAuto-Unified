@@ -108,7 +108,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 5,
       "dataBacked": 5,
-      "endpoints": 45
+      "endpoints": 47
     },
     {
       "capability": "CAP-DESIGNSYSTEM",
@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 53,
       "dataBacked": 51,
-      "endpoints": 258
+      "endpoints": 256
     },
     {
       "capability": "CAP-PLATFORM",

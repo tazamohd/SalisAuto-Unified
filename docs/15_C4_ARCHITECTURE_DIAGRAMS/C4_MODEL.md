@@ -132,7 +132,7 @@ sequenceDiagram
 | callcenter | 22 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 106 | CAP-CRM |
-| customers | 45 | CAP-CUSTOMERS |
+| customers | 47 | CAP-CUSTOMERS |
 | dashboard | 23 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 52 | CAP-WORKSHOP |
@@ -146,7 +146,7 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 28 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 57 | CAP-PLATFORM |
+| platform | 55 | CAP-PLATFORM |
 | portalcustomer | 38 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
 | portaltech | 7 | CAP-PORTALS |

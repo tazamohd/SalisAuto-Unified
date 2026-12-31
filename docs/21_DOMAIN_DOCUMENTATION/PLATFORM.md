@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 258 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 59 screens, 256 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -185,8 +185,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/franchise/units/export` | admin:? | generated | — | 2 |
 | GET | `/api/v1/inbox/conversations/:channel/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/inbox/conversations/:channel/:id/take` | — | explicit | — | 1 |
-| POST | `/api/v1/inbox/customers/:id/pay-link` | (dynamic: kind === 'photos' ? 'jobcards' : 'invoices'):? | explicit | — | 1 |
-| POST | `/api/v1/inbox/customers/:id/photos` | (dynamic: kind === 'photos' ? 'jobcards' : 'invoices'):? | explicit | — | 1 |
 | POST | `/api/v1/inbox/quick-replies` | settings:e | explicit | — | 3 |
 | DELETE | `/api/v1/inbox/quick-replies/:id` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/inbox/quick-replies/:id` | settings:e | explicit | — | 1 |

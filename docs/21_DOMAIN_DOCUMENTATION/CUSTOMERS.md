@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 45 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 47 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -105,6 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 4 |
 | GET | `/api/v1/inbox/customers/:id` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/inbox/customers/:id/pay-link` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/inbox/customers/:id/photos` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/partners` | customers:? | generated | — | 4 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 4 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 6 |

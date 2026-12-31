@@ -19,7 +19,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens | Wiring of the rest |
 | --- | --- | --- | --- | --- | --- | --- |
 | Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 51 | 323 | 32 | 50 of 51 | 50 data-backed, 1 external dependency |
-| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 45 | 3 | 5 of 5 | 5 data-backed |
+| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 47 | 3 | 5 of 5 | 5 data-backed |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 139 | 13 | 14 of 19 | 14 data-backed, 5 external dependency |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 | 13 data-backed |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 | 17 data-backed |
@@ -31,7 +31,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 | 8 data-backed |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 19 | 0 | 40 of 42 | 40 data-backed, 2 external dependency |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 | 13 data-backed, 9 external dependency |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 59 | 258 | 13 | 52 of 59 | 52 data-backed, 1 no backend, 5 external dependency, 1 redirect |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 59 | 256 | 13 | 52 of 59 | 52 data-backed, 1 no backend, 5 external dependency, 1 redirect |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 52 | 0 | 14 of 30 | 16 content only, 14 data-backed |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 | 36 content only, 7 data-backed |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 30 | 0 | 11 of 11 | 11 data-backed |

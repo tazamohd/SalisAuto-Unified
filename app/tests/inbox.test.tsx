@@ -204,6 +204,20 @@ describe('a conversation', () => {
     await waitFor(() => expect(live.portal!.reply).toHaveBeenCalledWith({ body: 'Yes, ready at 5', customerId: PORTAL_CUSTOMER, jobCardId: MESSAGE.jobCardId }))
   })
 
+  it('tries again when the read mark could not be saved', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const api = goLive({ read: vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined) })
+      renderWithProviders(<Inbox />, { role: 'callcenter', route: PORTAL_ROUTE })
+      await waitFor(() => expect(api.read).toHaveBeenCalledTimes(1))
+      await vi.advanceTimersByTimeAsync(16_000)
+      await waitFor(() => expect(api.read).toHaveBeenCalledTimes(2))
+      expect(api.read).toHaveBeenLastCalledWith(PORTAL_CUSTOMER, MESSAGE.id)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('closes up to the newest message on screen', async () => {
     const api = goLive()
     const user = userEvent.setup()

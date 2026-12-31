@@ -15,8 +15,9 @@ import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import {
   auditLog, branches, callLogs, customerNotifications, customers, inboxReads, inspectionFindings, inspectionMedia, invoices, jobCards,
-  portalContactPrefs, portalMessages, users, vehicles,
+  portalContactPrefs, portalMessages, rbacMatrix, users, vehicles,
 } from '../src/db/schema'
+import { invalidatePermissionMatrix } from '../src/security/permission-matrix'
 import { startHarness, SEED, type Harness, type TokenOverrides } from './harness'
 
 type Role = Parameters<Harness['token']>[0]
@@ -333,5 +334,23 @@ describe('the customer’s work and what can be sent', () => {
     const found = await desk(await as('callcenter'))
     expect(found.jobs === null || Array.isArray(found.jobs)).toBe(true)
     expect((await call('POST', `/inbox/customers/${id.nora}/pay-link`, await as('frontdesk'))).statusCode).toBe(403)
+  })
+
+  it('sends nothing for a role that may no longer read customers', async () => {
+    const cell = ulid()
+    await plane((tx) => tx.insert(rbacMatrix).values({ id: cell, orgId: SEED.orgId, module: 'customers', role: 'advisor', actions: '', updatedBy: id.advisorA } as never))
+    invalidatePermissionMatrix(SEED.orgId)
+    try {
+      const a = await advisorA()
+      expect((await call('GET', `/inbox/customers/${id.nora}`, a)).statusCode).toBe(403)
+      for (const kind of ['pay-link', 'photos']) {
+        const refused = await call('POST', `/inbox/customers/${id.nora}/${kind}`, a)
+        expect(refused.statusCode, refused.body).toBe(403)
+        expect(refused.body).not.toContain('Nora')
+      }
+    } finally {
+      await plane((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cell)))
+      invalidatePermissionMatrix(SEED.orgId)
+    }
   })
 })

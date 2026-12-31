@@ -739,7 +739,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 79366,
+      "bytes": 79374,
       "lines": 489,
       "type": "GENERATED",
       "archived": false,
@@ -1157,8 +1157,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/customers.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7431,
-      "lines": 72,
+      "bytes": 7659,
+      "lines": 74,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1311,8 +1311,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/platform.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7393,
-      "lines": 80,
+      "bytes": 7075,
+      "lines": 78,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1674,8 +1674,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERS.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 9242,
-      "lines": 189,
+      "bytes": 9406,
+      "lines": 191,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1751,8 +1751,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 34281,
-      "lines": 568,
+      "bytes": 34027,
+      "lines": 566,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

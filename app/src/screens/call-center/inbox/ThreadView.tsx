@@ -340,17 +340,23 @@ function ChatThread({ threadId, conversation }: { threadId: string; conversation
 function useMarkRead(customerId: string, newestId: string | undefined, unread: number) {
   const client = useQueryClient()
   const told = useRef<string>(undefined)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useRef<number>(undefined)
+  useEffect(() => () => window.clearTimeout(retry.current), [])
   useEffect(() => {
     if (!newestId || unread === 0 || told.current === newestId || inboxApi === null) return
     told.current = newestId
     inboxApi.read(customerId, newestId).then(
       () => void client.invalidateQueries({ queryKey: KEYS.all, predicate: ({ queryKey }) => queryKey[1] === KEYS.list[1] || queryKey[1] === KEYS.one[1] }),
-      /* The badge stays, and the next read of the list tries again. */
+      /* The badge stays. The next poll brings the same message and count, which
+       * would not run this again, so the retry is asked for here. */
       () => {
         told.current = undefined
+        window.clearTimeout(retry.current)
+        retry.current = window.setTimeout(() => setAttempt((n) => n + 1), POLL_MS)
       },
     )
-  }, [client, customerId, newestId, unread])
+  }, [client, customerId, newestId, unread, attempt])
 }
 
 function PortalThread({ customerId, conversation }: { customerId: string; conversation: InboxConversation | undefined }) {

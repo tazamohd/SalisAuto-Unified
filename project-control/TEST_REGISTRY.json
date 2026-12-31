@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1508,
-    "cases": 14417,
+    "cases": 14419,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1015,
       "FINANCIAL_INTEGRITY": 1032,
       "SECURITY": 366,
-      "UNIT_OR_API": 10632,
+      "UNIT_OR_API": 10634,
       "DATA_FIDELITY": 27,
       "CONTRACT": 807
     }
@@ -24565,6 +24565,7 @@
         "gives no reply box to a role without the create grant",
         "takes a colleague’s conversation over",
         "marks the portal messages on screen as read, and replies about the same job card",
+        "tries again when the read mark could not be saved",
         "closes up to the newest message on screen",
         "offers to reopen a closed one, and no reply box",
         "fills the box in the customer’s language and keeps what was typed",
@@ -24573,7 +24574,7 @@
         "sends the pay link once, and offers the same words on WhatsApp",
         "sends nothing in the app to a customer who cannot sign in, and no address on WhatsApp"
       ],
-      "caseCount": 16,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -51110,9 +51111,10 @@
         "has nothing to send before anything is owed or released",
         "sends one pay notice, in the customer’s language, opening the one invoice",
         "sends only photos released to the customer",
-        "leaves out what the role may not see"
+        "leaves out what the role may not see",
+        "sends nothing for a role that may no longer read customers"
       ],
-      "caseCount": 19,
+      "caseCount": 20,
       "touches": [
         {
           "method": "GET",
@@ -51223,6 +51225,11 @@
           "method": null,
           "path": "/customer-app/service-tracking",
           "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": "POST",
+          "path": "/inbox/customers/${id.nora}/${kind}",
+          "norm": "inbox/customers/*/*"
         }
       ],
       "touchesRoles": [

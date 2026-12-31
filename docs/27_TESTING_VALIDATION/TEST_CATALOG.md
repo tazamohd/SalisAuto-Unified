@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-1508 spec files containing 14417 test cases.
+1508 spec files containing 14419 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1092 | 10632 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1092 | 10634 | Handler behaviour, repository seam, presentation |
 | E2E | 176 | 1015 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 96 | 1032 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 74 | 807 | The shared rule functions both sides depend on |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 516 | 6536 |
-| app | 739 | 6277 |
+| server | 516 | 6537 |
+| app | 739 | 6278 |
 | browser | 195 | 1147 |
 
 ## Suites
@@ -768,7 +768,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/i18n-dictionary-load.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/i18n-supplement.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/i18n-t-fallbacks.test.tsx` | UNIT_OR_API | 7 | — |
-| `app/tests/inbox.test.tsx` | UNIT_OR_API | 16 | callcenter, customer, owner, advisor |
+| `app/tests/inbox.test.tsx` | UNIT_OR_API | 17 | callcenter, customer, owner, advisor |
 | `app/tests/insurance-api.test.ts` | UNIT_OR_API | 15 | — |
 | `app/tests/insurance-workspace-fixture.test.tsx` | UNIT_OR_API | 5 | accountant |
 | `app/tests/insurance-workspace-live.test.tsx` | UNIT_OR_API | 11 | accountant, advisor |
@@ -1260,7 +1260,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/identity-verifier-port.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/impersonation.test.ts` | UNIT_OR_API | 44 | owner, superadmin, manager, test, qc, advisor, accountant |
 | `server/tests/import-templates.test.ts` | UNIT_OR_API | 12 | owner, supplier, parts, hr, technician |
-| `server/tests/inbox.test.ts` | UNIT_OR_API | 19 | advisor, customer, callcenter, frontdesk, owner, technician |
+| `server/tests/inbox.test.ts` | UNIT_OR_API | 20 | advisor, customer, callcenter, frontdesk, owner, technician |
 | `server/tests/inspection-finding-measurements.test.ts` | UNIT_OR_API | 5 | test, technician, advisor, manager |
 | `server/tests/inspection-finding-not-applicable.test.ts` | UNIT_OR_API | 8 | test, manager |
 | `server/tests/inspection-finding-review.test.ts` | UNIT_OR_API | 15 | test, technician, advisor, manager, customer |

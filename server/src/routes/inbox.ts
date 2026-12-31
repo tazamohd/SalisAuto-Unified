@@ -187,6 +187,8 @@ export function registerInboxRoutes(app: FastifyInstance, deps: RouteDeps): void
     const principal = principalOf(request)
     requireEither(principal, 'c')
     requirePermission(principal, kind === 'photos' ? 'jobcards' : 'invoices', 'v')
+    /* The answer is the customer's own record, as the read above returns it. */
+    requirePermission(principal, 'customers', 'v')
     requireStaff(principal)
     const { id } = request.params as { id: string }
     const { sent, row } = await withTenant(deps.db, principal, (tx) =>

@@ -13,8 +13,8 @@
     "generated": 773,
     "explicit": 956,
     "unauthenticated": 38,
-    "withPermissionGuard": 1604,
-    "withOtherNamedGuard": 30,
+    "withPermissionGuard": 1606,
+    "withOtherNamedGuard": 28,
     "idempotent": 22,
     "withTests": 1725
   },
@@ -34401,16 +34401,16 @@
       "path": "/api/v1/inbox/customers/:id/pay-link",
       "source": "server/src/routes/inbox.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "customers",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: kind === 'photos' ? 'jobcards' : 'invoices')",
-      "permissionAction": null,
+      "permissionModule": "customers",
+      "permissionAction": "v",
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: kind === 'photos' ? 'jobcards' : 'invoices')",
-          "action": null,
+          "module": "customers",
+          "action": "v",
           "via": "send"
         },
         {
@@ -34433,7 +34433,7 @@
         "inbox.payLinkMessage",
         "jobCard.jobStage"
       ],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-INBOX-TEST-TS"
       ]
@@ -34444,16 +34444,16 @@
       "path": "/api/v1/inbox/customers/:id/photos",
       "source": "server/src/routes/inbox.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "customers",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "(dynamic: kind === 'photos' ? 'jobcards' : 'invoices')",
-      "permissionAction": null,
+      "permissionModule": "customers",
+      "permissionAction": "v",
       "guards": [
         {
           "kind": "permission",
-          "module": "(dynamic: kind === 'photos' ? 'jobcards' : 'invoices')",
-          "action": null,
+          "module": "customers",
+          "action": "v",
           "via": "send"
         },
         {
@@ -34476,7 +34476,7 @@
         "inbox.payLinkMessage",
         "jobCard.jobStage"
       ],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-INBOX-TEST-TS"
       ]

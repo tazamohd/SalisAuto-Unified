@@ -231,8 +231,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-GATEWAY-PAYMENTS-ID-REFUND-UNAPPLIED | POST /gateway-payments/:id/refund-unapplied | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | — | `server/src/routes/payments.ts` |
 | UC-POST-GATEWAY-REFUNDS-ID-RESOLVE | POST /gateway-refunds/:id/resolve | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | — | — | — | `server/src/routes/payments.ts` |
 | UC-POST-INBOX-CONVERSATIONS-CHANNEL-ID-TAKE | POST /inbox/conversations/:channel/:id/take | — | public / auth | — | — | — | yes | `server/src/routes/inbox.ts` |
-| UC-POST-INBOX-CUSTOMERS-ID-PAY-LINK | POST /inbox/customers/:id/pay-link | — | (dynamic: kind === 'photos' ? 'jobcards' : 'invoices'):? | — | — | — | yes | `server/src/routes/inbox.ts` |
-| UC-POST-INBOX-CUSTOMERS-ID-PHOTOS | POST /inbox/customers/:id/photos | — | (dynamic: kind === 'photos' ? 'jobcards' : 'invoices'):? | — | — | — | yes | `server/src/routes/inbox.ts` |
+| UC-POST-INBOX-CUSTOMERS-ID-PAY-LINK | POST /inbox/customers/:id/pay-link | owner, superadmin, manager, advisor, technician +4 | customers:v | — | — | — | yes | `server/src/routes/inbox.ts` |
+| UC-POST-INBOX-CUSTOMERS-ID-PHOTOS | POST /inbox/customers/:id/photos | owner, superadmin, manager, advisor, technician +4 | customers:v | — | — | — | yes | `server/src/routes/inbox.ts` |
 | UC-POST-INBOX-PORTAL-CUSTOMERID-CLOSE | POST /inbox/portal/:customerId/close | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/inbox.ts` |
 | UC-POST-INBOX-PORTAL-CUSTOMERID-READ | POST /inbox/portal/:customerId/read | owner, superadmin, manager, advisor, callcenter +1 | crm:v | — | — | — | yes | `server/src/routes/inbox.ts` |
 | UC-POST-INBOX-PORTAL-CUSTOMERID-REOPEN | POST /inbox/portal/:customerId/reopen | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/inbox.ts` |
