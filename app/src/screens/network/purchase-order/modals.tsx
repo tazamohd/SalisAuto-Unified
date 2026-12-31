@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
 import { Modal, useModal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { type PurchaseOrderRow, type PurchaseOrderLineRow } from '@/data/repository'
@@ -46,7 +46,8 @@ const lineSchema = z.object({
     .string()
     .trim()
     .min(1, 'Enter the unit cost.')
-    .refine((value) => parseSar(value) > 0, 'The unit cost must be above zero.'),
+    .refine((value) => value === '' || typedHalalas(value) !== null, 'Enter the amount in riyals, with at most two decimals.')
+    .refine((value) => typedHalalas(value) !== 0, 'The unit cost must be above zero.'),
 })
 
 export function LineModal({
@@ -91,7 +92,7 @@ export function LineModal({
         stock: part ? part.stock : initial?.stock ?? null,
         reorder: part ? part.reorder : initial?.reorder ?? null,
         qty: Number(values.qty),
-        unitPriceHalalas: Math.round(parseSar(values.unitCost) * 100),
+        unitPriceHalalas: typedHalalas(values.unitCost) ?? 0,
       })
     },
   })

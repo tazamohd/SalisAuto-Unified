@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 /** `useWholeCollection` reads every page, not page 1 (finance F1-01). The
@@ -10,20 +10,27 @@ import { describe, expect, it, vi } from 'vitest'
  *  page, with `totalPages` in the envelope. */
 
 const list = vi.hoisted(() => vi.fn())
+const update = vi.hoisted(() => vi.fn())
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
   return {
     ...actual,
-    repository: { ...actual.repository, chartOfAccounts: { ...actual.repository.chartOfAccounts, list } },
+    repository: { ...actual.repository, chartOfAccounts: { ...actual.repository.chartOfAccounts, list, update } },
   }
 })
 
 import { RepositoryError } from '@/data/repository'
-import { MAX_PAGE_SIZE, useWholeCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useUpdate, useWholeCollection } from '@/data/useCollection'
 
 const wrapper = ({ children }: { children: ReactNode }) =>
   createElement(QueryClientProvider, { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }, children)
+
+/** One client for the whole test, so a mutation sees what the list cached. */
+function SteadyWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children)
+}
 
 describe('useWholeCollection', () => {
   it('asks for the largest page and then every page after it, in order', async () => {
@@ -57,5 +64,24 @@ describe('useWholeCollection', () => {
     })
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(list).toHaveBeenCalledTimes(1)
+  })
+  /* Without the version the server takes the write as unconditional, and one
+   * person's change silently replaces another's. */
+  it('lets an update claim the version of a row only the whole list holds', async () => {
+    list.mockReset()
+    list.mockResolvedValue({
+      rows: [{ _id: 'A-1', code: '1000', _version: 4 }],
+      page: { page: 1, pageSize: MAX_PAGE_SIZE, total: 1, totalPages: 1 },
+    })
+    update.mockResolvedValue({ _id: 'A-1', code: '1000', _version: 5 })
+    const { result } = renderHook(
+      () => ({ rows: useWholeCollection('chartOfAccounts'), update: useUpdate('chartOfAccounts') }),
+      { wrapper: SteadyWrapper() },
+    )
+    await waitFor(() => expect(result.current.rows.isSuccess).toBe(true))
+    await act(async () => {
+      await result.current.update.mutateAsync({ id: 'A-1', patch: { active: false } as never })
+    })
+    expect(update).toHaveBeenCalledWith('A-1', { active: false }, { version: 4 })
   })
 })

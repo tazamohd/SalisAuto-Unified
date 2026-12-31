@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1505,
-    "cases": 14385,
+    "suites": 1506,
+    "cases": 14402,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
       "E2E": 1014,
-      "FINANCIAL_INTEGRITY": 1031,
+      "FINANCIAL_INTEGRITY": 1044,
       "SECURITY": 366,
-      "UNIT_OR_API": 10605,
+      "UNIT_OR_API": 10609,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -12089,16 +12089,18 @@
         "is absent for a role that does not hold staff records",
         "narrows to what is expiring soon",
         "records a certificate, leaving the expiry to the type",
+        "offers every employee, not only the first page of them",
         "will not revoke without a reason",
         "gives a read-only role nothing to change",
         "lays the records out as cards on a phone",
         "offers no seat in a full session, and cannot mark a future one held",
         "records attendance once a session was held",
         "books a colleague who is not already on the session",
+        "offers every employee, not only the first page of them",
         "counts the seats taken in other branches, and says how many are not shown",
         "says when nothing is scheduled"
       ],
-      "caseCount": 18,
+      "caseCount": 20,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -20739,9 +20741,10 @@
         "leaves a withdrawal out of both the head count and the denominator",
         "reports the refusal when an enrolment is marked complete on the demo build",
         "reports the refusal when an employee is enrolled through the screen on the demo build",
+        "offers every employee for enrolment, not only the first page of them",
         "hides every write control from a role with no hr grant"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -20769,6 +20772,38 @@
       "caseCount": 7,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TYPED-MONEY-FORMS-TEST-TSX",
+      "file": "app/tests/component/typed-money-forms.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "customer and fleet forms",
+        "parts and purchasing forms",
+        "insurance forms"
+      ],
+      "cases": [
+        "a lead’s deal value",
+        "a lead saved untouched keeps the value it was shown with",
+        "a renewed fleet contract’s value, which may still be left empty",
+        "a fleet revision’s contract value",
+        "a fleet revision’s price band",
+        "a new part’s sell price",
+        "the unit cost of a stock receipt",
+        "a purchase order line’s unit cost",
+        "a requisition line’s estimated price",
+        "an estimate line, whose blank price is refused too",
+        "the amount the insurer approves",
+        "a new repair case’s deductible, which may still be left empty",
+        "a repair authorization, a supplement and a partly approved supplement"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-UNAPPLIED-CARD-PAYMENTS-TEST-TSX",
@@ -31365,9 +31400,10 @@
       ],
       "cases": [
         "asks for the largest page and then every page after it, in order",
-        "asks once for a collection the role may not read, whatever the client retries"
+        "asks once for a collection the role may not read, whatever the client retries",
+        "lets an update claim the version of a row only the whole list holds"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },

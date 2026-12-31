@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
@@ -429,7 +430,7 @@ function DecisionPanel({
   const mayDecide = can('insurance', 'a', role)
   const mayPay = can('insurance', 'e', role)
 
-  const approvedHalalas = Math.round(parseSar(approvedInput) * 100)
+  const approvedHalalas = typedHalalas(approvedInput) ?? 0
   const approvedValid = approvedHalalas > 0 && approvedHalalas <= claim.amountClaimedHalalas
 
   async function run(kind: 'approve' | 'reject' | 'pay') {

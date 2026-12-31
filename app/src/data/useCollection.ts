@@ -580,8 +580,11 @@ function findCached<K extends CollectionKey>(
 ): RowOf<K> | undefined {
   const single = client.getQueryData<RowOf<K>>(queryKeys.entity(key, id))
   if (single) return single
-  for (const [, data] of client.getQueriesData<Paged<RowOf<K>>>({ queryKey: queryKeys.all(key) })) {
-    const found = data?.rows?.find((row) => identify(row) === id)
+  /* A page caches its envelope; `useWholeCollection` caches the bare rows. */
+  type Cached = Paged<RowOf<K>> | readonly RowOf<K>[]
+  for (const [, data] of client.getQueriesData<Cached>({ queryKey: queryKeys.all(key) })) {
+    const rows = Array.isArray(data) ? data : (data as Paged<RowOf<K>> | undefined)?.rows
+    const found = rows?.find((row: RowOf<K>) => identify(row) === id)
     if (found) return found
   }
   return undefined

@@ -254,6 +254,13 @@ describe('the claim lifecycle', () => {
     )
   })
 
+  it.each(['abc', '12abc', '1234,50'])('refuses the approved amount "%s"', (typed) => {
+    renderDetail()
+    fireEvent.change(screen.getByLabelText('Approved amount (SAR)'), { target: { value: typed } })
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
+    expect(screen.getByText('Enter an amount between 0 and the claimed figure.')).toBeInTheDocument()
+  })
+
   it('refuses an approved amount above the claim without calling the server', () => {
     renderDetail()
     fireEvent.change(screen.getByLabelText('Approved amount (SAR)'), {

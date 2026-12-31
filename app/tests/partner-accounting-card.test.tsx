@@ -83,6 +83,21 @@ describe('PartnerAccountingCard', () => {
     expect(patch).toEqual({ crNumber: '1010123456' })
   })
 
+  it.each(['abc', '12abc', '1234,50'])('refuses the credit limit "%s"', async (typed) => {
+    const user = userEvent.setup()
+    vi.spyOn(repository.partners, 'get').mockResolvedValue(partner())
+    vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)
+    vi.spyOn(repository.paymentTerms, 'list').mockResolvedValue(empty)
+    const update = vi.spyOn(repository.partners, 'update').mockResolvedValue(partner())
+    renderWithProviders(<PartnerAccountingCard partnerId="partner-1" side="customer" />, { role: 'owner' })
+    const limit = await screen.findByLabelText(/Credit Limit/)
+    await user.clear(limit)
+    await user.type(limit, typed)
+    await user.click(screen.getByRole('button', { name: 'Save Accounting Details' }))
+    expect((await screen.findAllByText('Enter an amount such as 450 or 450.00, or leave it empty.')).length).toBeGreaterThan(0)
+    expect(update).not.toHaveBeenCalled()
+  })
+
   it('is read-only for a role that cannot edit the customer, and bilingual', async () => {
     vi.spyOn(repository.partners, 'get').mockResolvedValue(partner())
     vi.spyOn(repository.chartOfAccounts, 'list').mockResolvedValue(empty)

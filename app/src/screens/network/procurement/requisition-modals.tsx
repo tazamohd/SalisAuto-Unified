@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Money, parseSar } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import {
   Field,
   Form,
@@ -100,9 +101,9 @@ export function RequisitionFormModal({
 
   const estTotalHalalas = lines.reduce((sum, line) => {
     const qty = Number(line.qty)
-    const price = parseSar(line.price)
-    if (!Number.isFinite(qty) || !Number.isFinite(price)) return sum
-    return sum + Math.max(0, Math.round(price * 100)) * Math.max(0, qty)
+    const price = typedHalalas(line.price)
+    if (!Number.isFinite(qty) || price === null) return sum
+    return sum + price * Math.max(0, qty)
   }, 0)
 
   const form = useZodForm({
@@ -133,14 +134,15 @@ export function RequisitionFormModal({
         if (!/^\d+$/.test(line.qty.trim()) || Number(line.qty) < 1) {
           throw new ServerValidationError({}, 'Every line needs a whole quantity of at least one.')
         }
-        if (!(parseSar(line.price) > 0)) {
+        const estUnitPriceHalalas = typedHalalas(line.price)
+        if (estUnitPriceHalalas === null || estUnitPriceHalalas <= 0) {
           throw new ServerValidationError({}, 'Every line needs an estimated unit price above zero.')
         }
         parsed.push({
           partSku: line.partSku,
           description: line.description.trim(),
           qty: Number(line.qty),
-          estUnitPriceHalalas: Math.round(parseSar(line.price) * 100),
+          estUnitPriceHalalas,
         })
       }
       if (!parsed.length) {
@@ -274,6 +276,7 @@ export function RequisitionFormModal({
                   <span className="text-[11px] text-muted">{t('Est. Unit SAR')}</span>
                   <Input
                     value={line.price}
+                    invalid={line.price.trim() !== '' && typedHalalas(line.price) === null}
                     onChange={(event) => setLine(index, { price: event.target.value, priceFromPart: false })}
                     inputMode="decimal"
                     dir="ltr"

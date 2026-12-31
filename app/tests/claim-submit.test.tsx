@@ -205,6 +205,16 @@ describe('filing a claim', () => {
     )
   })
 
+  it.each(['abc', '12abc', '1234,50'])('refuses the amount "%s" and says why', (typed) => {
+    renderScreen(ClaimSubmit, { role: 'accountant', route: '/claims/new' })
+    fireEvent.change(screen.getByLabelText('Policy'), { target: { value: '01POLICY' } })
+    fireEvent.change(screen.getByLabelText('Amount claimed (SAR)'), { target: { value: typed } })
+    fireEvent.change(screen.getByLabelText('Incident date'), { target: { value: '2026-08-10' } })
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Windscreen crack' } })
+    expect(screen.getByRole('button', { name: 'File claim' })).toBeDisabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter an amount such as 6500.00.')
+  })
+
   it('links a recorded incident and carries its NS7 case fields into the submit', async () => {
     rows.insuranceIncidents = [
       {

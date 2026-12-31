@@ -8,7 +8,8 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { SummaryRow, formatSar, parseSar } from '@/components/ui/Money'
+import { SummaryRow, formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
@@ -199,6 +200,8 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
     draft.holderPhone,
   ]
   const complete = required.every((v) => v.trim().length > 0)
+  const deductibleHalalas = typedHalalas(draft.deductibleSar)
+  const deductibleUnreadable = draft.deductibleSar.trim() !== '' && deductibleHalalas === null
 
   async function create() {
     setBusy(true)
@@ -219,7 +222,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
         holderName: draft.holderName.trim(),
         holderIdLast4: draft.holderIdLast4.trim(),
         holderPhone: draft.holderPhone.trim(),
-        deductibleHalalas: draft.deductibleSar ? Math.round(parseSar(draft.deductibleSar) * 100) : undefined,
+        deductibleHalalas: deductibleHalalas ?? undefined,
       })
       void client.invalidateQueries({ queryKey: queryKeys.all('repairCases') })
       toast.show({ title: t('Repair case opened'), description: row.caseNumber })
@@ -236,7 +239,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
     }
   }
 
-  const field = (label: string, key: keyof typeof EMPTY_DRAFT, props?: { placeholder?: string; dir?: 'ltr' }) => (
+  const field = (label: string, key: keyof typeof EMPTY_DRAFT, props?: { placeholder?: string; dir?: 'ltr'; error?: string }) => (
     <label className="flex min-w-0 flex-col gap-1">
       <span className="text-xs font-semibold uppercase tracking-[.04em] text-muted">{t(label)}</span>
       <Input
@@ -244,8 +247,15 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
         onChange={(e) => set(key)(e.target.value)}
         placeholder={props?.placeholder}
         dir={props?.dir}
+        invalid={Boolean(props?.error)}
         aria-label={t(label)}
+        aria-describedby={props?.error ? `repair-case-${key}-error` : undefined}
       />
+      {props?.error ? (
+        <span id={`repair-case-${key}-error`} role="alert" className="text-xs text-orange-ink">
+          {t(props.error)}
+        </span>
+      ) : null}
     </label>
   )
 
@@ -279,13 +289,16 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
           {field('Policyholder', 'holderName')}
           {field('Last 4 digits of ID / Iqama', 'holderIdLast4', { dir: 'ltr' })}
           {field('Policyholder phone', 'holderPhone', { dir: 'ltr' })}
-          {field('Deductible (SAR)', 'deductibleSar', { dir: 'ltr' })}
+          {field('Deductible (SAR)', 'deductibleSar', {
+            dir: 'ltr',
+            error: deductibleUnreadable ? 'Enter an amount such as 450 or 450.00, or leave it empty.' : undefined,
+          })}
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onClose} disabled={busy}>
             {t('Cancel')}
           </Button>
-          <Button onClick={() => void create()} disabled={busy || !complete}>
+          <Button onClick={() => void create()} disabled={busy || !complete || deductibleUnreadable}>
             {t('Open repair case')}
           </Button>
         </div>

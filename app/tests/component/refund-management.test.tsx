@@ -133,6 +133,17 @@ describe('RefundManagement — live build', () => {
     expect(key).toMatch(/^refund-.{8,}/)
   })
 
+  it.each(['abc', '12abc', '1234,50'])('will not pay a refund of "%s"', async (typed) => {
+    live.isLive = true
+    /* A balance large enough that 1234,50 read as 123,450 would have passed. */
+    live.api = { list: vi.fn(async () => page([note({ refundBalanceHalalas: 20_000_000 })])), refund: vi.fn() }
+    renderWithProviders(<RefundManagement />, { role: 'accountant' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Refund CN-2031-0001' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(/Amount/), { target: { value: typed } })
+    expect(within(dialog).getByRole('button', { name: 'Pay refund' })).toBeDisabled()
+  })
+
   it('disables a refund above the ceiling the server reported, and says so', async () => {
     live.isLive = true
     live.api = {

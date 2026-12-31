@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -429,6 +430,10 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
   const damage = ws.photos.filter((p) => p.phase === 'damage')
   const canSubmit = damage.length >= 4 && ws.lines.length > 0 && ws.estimateSubtotalHalalas > 0 && Boolean(row.consentShareAt)
 
+  /* A described line whose price cannot be read stops the save: it would
+   * otherwise go to the insurer priced at zero. */
+  const unpriced = lines.some((l) => l.description.trim() && typedHalalas(l.unitSar) === null)
+
   function toInputs(): RepairCaseLineInput[] {
     return lines
       .filter((l) => l.description.trim())
@@ -436,7 +441,7 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
         description: l.description.trim(),
         kind: l.kind,
         quantity: Number(l.qty) || 0,
-        unitHalalas: Math.round(parseSar(l.unitSar) * 100),
+        unitHalalas: typedHalalas(l.unitSar) ?? 0,
       }))
       .filter((l) => l.quantity > 0)
   }
@@ -492,7 +497,7 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
                 ))}
               </Select>
               <Input value={line.qty} onChange={(e) => setLine(i, { qty: e.target.value })} dir="ltr" inputMode="decimal" aria-label={t('Quantity')} disabled={!may} />
-              <Input value={line.unitSar} onChange={(e) => setLine(i, { unitSar: e.target.value })} dir="ltr" inputMode="decimal" aria-label={t('Unit price (SAR)')} disabled={!may} />
+              <Input value={line.unitSar} invalid={Boolean(line.description.trim()) && typedHalalas(line.unitSar) === null} onChange={(e) => setLine(i, { unitSar: e.target.value })} dir="ltr" inputMode="decimal" aria-label={t('Unit price (SAR)')} disabled={!may} />
               <button
                 type="button"
                 onClick={() => setLines((all) => all.filter((_, j) => j !== i))}
@@ -505,12 +510,17 @@ function EvidenceCard({ ws, onChanged }: { ws: RepairCaseWorkspace; onChanged: (
             </div>
           ))}
         </div>
+        {unpriced ? (
+          <p role="alert" className="m-0 mt-1.5 text-xs text-orange-ink">
+            {t('Unit price (SAR)')}: {t('Enter an amount such as 6500.00.')}
+          </p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p className="m-0 text-[12px] text-muted">
             {t('Saved subtotal')} <Money sar={ws.estimateSubtotalHalalas / 100} bare className="font-semibold" /> ·{' '}
             {t('VAT 15%')} <Money sar={ws.estimateVatHalalas / 100} bare className="font-semibold" />
           </p>
-          <Button size="sm" variant="outline" disabled={busy || !may || toInputs().length === 0} onClick={() => void run(() => api().replaceLines(row._id!, toInputs()), 'Estimate saved')}>
+          <Button size="sm" variant="outline" disabled={busy || !may || unpriced || toInputs().length === 0} onClick={() => void run(() => api().replaceLines(row._id!, toInputs()), 'Estimate saved')}>
             {t('Save estimate lines')}
           </Button>
         </div>

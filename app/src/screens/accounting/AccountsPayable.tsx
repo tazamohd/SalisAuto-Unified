@@ -11,7 +11,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
-import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
+import { typedHalalas } from '@/screens/finance/money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { Search } from '@/components/ui/Search'
@@ -492,9 +493,20 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 const SELECT_CLASS =
   'h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60'
 
+/** `NaN`, never zero, for text that is not an amount: every caller refuses it. */
 function toHalalas(value: string): number {
-  const parsed = parseSar(value)
-  return Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN
+  return typedHalalas(value) ?? Number.NaN
+}
+
+const unreadable = (value: string) => value.trim() !== '' && typedHalalas(value) === null
+
+function AmountError({ id }: { id: string }) {
+  const { t } = usePreferences()
+  return (
+    <p id={id} role="alert" className="text-[11px] text-salis-orange-ink">
+      {t('Enter an amount such as 6500.00.')}
+    </p>
+  )
 }
 
 function NewBillDialog({ onClose }: { onClose: () => void }) {
@@ -644,7 +656,8 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field id="bill-net" label={t('Net (SAR)')}>
-          <Input id="bill-net" inputSize="md" inputMode="decimal" dir="ltr" value={net} placeholder="0.00" disabled={busy} onChange={(e) => setNet(e.target.value)} />
+          <Input id="bill-net" inputSize="md" inputMode="decimal" dir="ltr" value={net} invalid={unreadable(net)} aria-describedby={unreadable(net) ? 'bill-net-error' : undefined} placeholder="0.00" disabled={busy} onChange={(e) => setNet(e.target.value)} />
+          {unreadable(net) ? <AmountError id="bill-net-error" /> : null}
         </Field>
         <Field id="bill-vat" label={t('VAT (SAR)')}>
           <Input
@@ -653,6 +666,8 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
             inputMode="decimal"
             dir="ltr"
             value={vatTyped ? vat : halalasToInput(vatDefault.halalas)}
+            invalid={vatTyped && unreadable(vat)}
+            aria-describedby={vatTyped && unreadable(vat) ? 'bill-vat-error' : undefined}
             placeholder="0.00"
             disabled={busy}
             onChange={(e) => {
@@ -660,6 +675,7 @@ function NewBillDialog({ onClose }: { onClose: () => void }) {
               setVat(e.target.value)
             }}
           />
+          {vatTyped && unreadable(vat) ? <AmountError id="bill-vat-error" /> : null}
           {!vatTyped && vatDefault.basis === 'purchase order' ? (
             <span className="text-[11px] text-muted">{t('Carried from the purchase order’s VAT. Confirm it against the supplier’s tax invoice.')}</span>
           ) : null}
@@ -797,8 +813,9 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
   const [busy, setBusy] = useState(false)
 
   const amountHalalas = toHalalas(amount)
-  const amountProblem =
-    !Number.isInteger(amountHalalas) || amountHalalas <= 0
+  const amountProblem = unreadable(amount)
+    ? 'Enter an amount such as 6500.00.'
+    : !Number.isInteger(amountHalalas) || amountHalalas <= 0
       ? 'A payment must be greater than zero.'
       : amountHalalas > bill.balanceHalalas
         ? 'A payment cannot exceed the outstanding balance.'

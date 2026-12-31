@@ -10,7 +10,7 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -183,7 +183,7 @@ function Records() {
 function RecordModal({ onClose }: { onClose: () => void }) {
   const { t, rtl } = usePreferences()
   const types = useCertificateTypes()
-  const employees = useCollection('employees')
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const record = useRecordCertificate()
   const report = useReport()
   const [employeeId, setEmployeeId] = useState('')
@@ -353,7 +353,7 @@ function Types() {
 
 function TypeModal({ type, onClose }: { type: CertificateTypeRow | null; onClose: () => void }) {
   const { t, rtl } = usePreferences()
-  const courses = useCollection('trainingCourses')
+  const courses = useWholeCollection('trainingCourses')
   const save = useSaveCertificateType()
   const report = useReport()
   const [name, setName] = useState(type?.name ?? '')

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TrainingLMS } from '@/screens/hr/TrainingLMS'
@@ -194,6 +194,23 @@ describe('TrainingLMS (fixture build)', () => {
       expect(within(await rowFor('Electrical Systems Overview')).getByText('0')).toBeInTheDocument()
     } finally {
       removeFixtureRows(repository.employees, (r) => r._id === employeeId)
+    }
+  })
+
+  it('offers every employee for enrolment, not only the first page of them', async () => {
+    const ids = Array.from({ length: 30 }, (_, i) => addEmployee(`Colleague ${String(i + 1).padStart(2, '0')}`, `LMS-${i + 1}`))
+    /* The fixture store hands back every row; the server gives 25 unless asked
+     * for more, which is what this list has to page past. */
+    const list = repository.employees.list.bind(repository.employees)
+    const paged = vi.spyOn(repository.employees, 'list').mockImplementation((query) => list({ ...query, pageSize: query?.pageSize ?? 25 }))
+    try {
+      renderWithProviders(<TrainingLMS />, { role: 'hr' })
+      for (const n of ['01', '15', '30']) {
+        expect(await screen.findByRole('option', { name: new RegExp(`Colleague ${n}`) })).toBeInTheDocument()
+      }
+    } finally {
+      paged.mockRestore()
+      removeFixtureRows(repository.employees, (row) => row._id !== undefined && ids.includes(row._id))
     }
   })
 

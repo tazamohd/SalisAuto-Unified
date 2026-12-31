@@ -2624,7 +2624,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. A part cannot be added without one: an unpriced part's stock never reaches the accounts.": "القيمة التي تقيّد بها الدفاتر الوحدة. تُقيَّم حركات المخزون بهذه التكلفة وتصل إلى دليل الحسابات بهذا المبلغ. لا يمكن إضافة قطعة دون تكلفة: مخزون القطعة غير المسعّرة لا يصل إلى الحسابات.",
   "Enter the cost price.": "أدخل سعر التكلفة.",
   "What one unit is worth. The movement is valued at this, and reaches the chart of accounts at this amount. Left empty, the part's recorded cost is used.": "قيمة الوحدة الواحدة. تُقيَّم الحركة بهذا المبلغ وتصل إلى دليل الحسابات بهذا المبلغ. إذا تُرك فارغًا، تُستخدم تكلفة القطعة المسجّلة.",
-  "Enter a cost of zero or more.": "أدخل تكلفة لا تقل عن صفر.",
   "Enter the cost as a number of zero or more, such as 25.50.": "أدخل التكلفة رقمًا لا يقل عن صفر، مثل 25.50.",
   "Set Part Cost": "تحديد تكلفة القطعة",
   "Set cost": "تحديد التكلفة",

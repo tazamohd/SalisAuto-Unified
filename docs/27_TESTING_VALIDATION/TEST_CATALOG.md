@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-31
 
-1505 spec files containing 14385 test cases.
+1506 spec files containing 14402 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,9 +22,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 1091 | 10605 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 1091 | 10609 | Handler behaviour, repository seam, presentation |
 | E2E | 175 | 1014 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 96 | 1031 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 97 | 1044 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 73 | 804 | The shared rule functions both sides depend on |
 | INVENTORY_INTEGRITY | 37 | 516 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 23 | 366 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 515 | 6517 |
-| app | 739 | 6268 |
+| app | 740 | 6285 |
 | browser | 194 | 1146 |
 
 ## Suites
@@ -361,7 +361,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/campaigns-board-consent.test.tsx` | UNIT_OR_API | 11 | owner, technician |
 | `app/tests/component/card-payment-return.test.tsx` | FINANCIAL_INTEGRITY | 3 | customer |
 | `app/tests/component/card-payment-setup.test.tsx` | FINANCIAL_INTEGRITY | 9 | — |
-| `app/tests/component/certifications.test.tsx` | UNIT_OR_API | 18 | technician, advisor, hr, accountant |
+| `app/tests/component/certifications.test.tsx` | UNIT_OR_API | 20 | technician, advisor, hr, accountant |
 | `app/tests/component/chart-of-accounts-tree.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/chat.test.tsx` | UNIT_OR_API | 7 | callcenter, owner |
@@ -645,8 +645,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Tooltip.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/towing-assistance.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/component/towing-services.test.tsx` | UNIT_OR_API | 4 | advisor |
-| `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 6 | hr, technician |
+| `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 7 | hr, technician |
 | `app/tests/component/TriStateControl.test.tsx` | UNIT_OR_API | 7 | — |
+| `app/tests/component/typed-money-forms.test.tsx` | FINANCIAL_INTEGRITY | 13 | owner, accountant |
 | `app/tests/component/unapplied-card-payments.test.tsx` | FINANCIAL_INTEGRITY | 4 | accountant, advisor |
 | `app/tests/component/ux-states-live.test.tsx` | UNIT_OR_API | 4 | owner, accountant |
 | `app/tests/component/ux-states.test.tsx` | UNIT_OR_API | 29 | owner, manager, technician, customer, accountant, advisor, parts, procurement |
@@ -950,7 +951,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/supplier-bill-vat.test.ts` | UNIT_OR_API | 16 | — |
 | `app/tests/unit/technician-punch-evidence.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/translation-coverage.test.ts` | UNIT_OR_API | 4 | — |
-| `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 2 | — |
+| `app/tests/unit/use-whole-collection.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/vehicle-catalog.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vehicle-fields.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/vin.test.ts` | UNIT_OR_API | 9 | — |
