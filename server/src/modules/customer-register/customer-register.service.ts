@@ -37,16 +37,17 @@ type Listed = { row: Record<string, unknown>; facts: CustomerRegisterFacts }
 
 export async function listPage(
   tx: Tx,
+  principal: Principal,
   input: CustomerRegisterQuery,
   sight: Sight,
 ): Promise<{ rows: Listed[]; page: ListResult['page'] }> {
-  const found = await repo.listCustomers(tx, input, { contact: sight.contact, plates: sight.vehicles })
+  const found = await repo.listCustomers(tx, principal, input, { contact: sight.contact, plates: sight.vehicles })
   const ids = found.rows.map((row) => String(row.id))
 
   const cars = new Map(
-    (sight.vehicles ? await repo.vehiclesOf(tx, ids) : []).map((row) => [row.customerId, row]),
+    (sight.vehicles ? await repo.vehiclesOf(tx, principal, ids) : []).map((row) => [row.customerId, row]),
   )
-  const due = sight.vehicles ? await repo.dueAmong(tx, ids) : null
+  const due = sight.vehicles ? await repo.dueAmong(tx, principal, ids) : null
   const visits = new Map((sight.visits ? await repo.visitsOf(tx, ids) : []).map((row) => [row.customerId, row]))
   const balances = new Map(
     (sight.invoices ? await repo.balancesOf(tx, ids) : []).map((row) => [row.customerId, Number(row.balance)]),
@@ -82,7 +83,7 @@ export async function listPage(
 
 export async function figures(tx: Tx, principal: Principal, sight: Sight): Promise<CustomerRegisterFigures> {
   const timeZone = await orgTimeZoneForCaller(tx, principal)
-  const counts = await repo.figures(tx, { timeZone, activeDays: ACTIVE_CUSTOMER_DAYS })
+  const counts = await repo.figures(tx, principal, { timeZone, activeDays: ACTIVE_CUSTOMER_DAYS })
   return {
     customers: counts.customers,
     individuals: counts.individuals,
@@ -108,16 +109,17 @@ export interface ProfileSight extends Sight {
  *  which the route knows; and the customer it is about, for the read's audit. */
 export async function profile(
   tx: Tx,
+  principal: Principal,
   id: string,
   sight: ProfileSight,
 ): Promise<{ customer: { id: string; orgId: string }; profile: Omit<CustomerProfile, 'messaging'> }> {
-  const customer = await repo.findCustomer(tx, id)
+  const customer = await repo.findCustomer(tx, principal, id)
   if (!customer) throw notFound('Customer')
 
   const tiers = sight.loyalty ? await readTiers(tx) : []
   const [points] = tiers.length > 0 ? await repo.lifetimePointsOf(tx, [id]) : []
   const [balance] = sight.invoices ? await repo.balancesOf(tx, [id]) : []
-  const cars = sight.vehicles ? await repo.profileVehiclesOf(tx, id) : null
+  const cars = sight.vehicles ? await repo.profileVehiclesOf(tx, principal, id) : null
   const declined = sight.declined ? await repo.declinedOf(tx, id) : null
   const choices = sight.contactChoices ? await repo.contactChoicesOf(tx, id) : undefined
   const decisions = new Map((await repo.marketingDecisionsOf(tx, id)).map((row) => [row.channel, row]))

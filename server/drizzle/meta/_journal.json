@@ -1606,8 +1606,15 @@
     {
       "idx": 229,
       "version": "7",
-      "when": 1795711006160,
-      "tag": "0229_fleet_agreed_terms",
+      "when": 1795711046160,
+      "tag": "0229_erased_login_cannot_sign_in",
+      "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1795711146160,
+      "tag": "0230_fleet_agreed_terms",
       "breakpoints": true
     }
   ]

@@ -15,9 +15,10 @@ import { notFound } from '../../http/errors'
 import { findCustomer } from '../customer-register/customer-register.repository'
 import * as repo from './customer-notes.repository'
 
-/** The customer, or not found: theirs to read is decided by RLS. */
-async function customerOf(tx: Tx, id: string): Promise<{ id: string; orgId: string }> {
-  const customer = await findCustomer(tx, id)
+/** The customer, or not found: theirs to read is decided by RLS, and for a
+ *  technician by the jobs assigned to them. */
+async function customerOf(tx: Tx, principal: Principal, id: string): Promise<{ id: string; orgId: string }> {
+  const customer = await findCustomer(tx, principal, id)
   if (!customer) throw notFound('Customer')
   return customer
 }
@@ -31,9 +32,10 @@ async function notesOf(tx: Tx, customerId: string): Promise<CustomerNotes> {
 /** The customer's notes, and the customer they are about for the read's audit. */
 export async function readNotesOnCustomer(
   tx: Tx,
+  principal: Principal,
   id: string,
 ): Promise<{ customer: { id: string; orgId: string }; notes: CustomerNotes }> {
-  const customer = await customerOf(tx, id)
+  const customer = await customerOf(tx, principal, id)
   return { customer, notes: await notesOf(tx, customer.id) }
 }
 
@@ -45,7 +47,7 @@ export async function addNoteToCustomer(
   body: string,
   meta: Partial<RequestMeta> = {},
 ): Promise<CustomerNotes> {
-  const customer = await customerOf(tx, customerId)
+  const customer = await customerOf(tx, principal, customerId)
   const id = ulid()
   await repo.insertNote(tx, {
     id,

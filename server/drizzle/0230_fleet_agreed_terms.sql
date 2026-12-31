@@ -1,4 +1,4 @@
--- 0229 — what was agreed with a fleet (BOARD-057, workshop-flow `FleetAccount`).
+-- 0230 — what was agreed with a fleet (BOARD-057, workshop-flow `FleetAccount`).
 --
 -- The board's contract box shows the labour rate, the parts discount, the days
 -- to pay and the credit limit agreed with the fleet. None had a column. They

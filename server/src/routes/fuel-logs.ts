@@ -120,6 +120,6 @@ export function registerFuelLogRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
     const query = request.query as { vehicleId?: string }
 
-    return withTenant(deps.db, principal, (tx) => fuel.reconciliation(tx, query.vehicleId))
+    return withTenant(deps.db, principal, (tx) => fuel.reconciliation(tx, principal, query.vehicleId))
   })
 }

@@ -23486,30 +23486,6 @@
           "type": "bigint",
           "primaryKey": false,
           "notNull": false
-        },
-        "labour_rate_halalas": {
-          "name": "labour_rate_halalas",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parts_discount_bps": {
-          "name": "parts_discount_bps",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_days": {
-          "name": "payment_days",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "credit_limit_halalas": {
-          "name": "credit_limit_halalas",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -62583,6 +62559,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "643a4543-9225-44d6-9a4d-d76a925771ef",
+  "id": "656be040-0d26-466f-8871-c994e02a8995",
   "prevId": "112cf86d-79c9-4121-a4c2-ac98203cc860"
 }

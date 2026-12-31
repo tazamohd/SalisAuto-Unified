@@ -38,7 +38,7 @@ export const fleets = pgTable(
     /* Fleet portal terms (`drizzle/0162`). Integer halalas, null = not set. */
     monthlyBudgetHalalas: money('monthly_budget_halalas'),
     autoApprovalLimitHalalas: money('auto_approval_limit_halalas'),
-    /* What was agreed with the fleet (`drizzle/0229`): a record staff read,
+    /* What was agreed with the fleet (`drizzle/0230`): a record staff read,
      * null = not agreed. Nothing computes from them. */
     labourRateHalalas: money('labour_rate_halalas'),
     partsDiscountBps: integer('parts_discount_bps'),

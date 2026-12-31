@@ -519,7 +519,7 @@ Evidence (2026-12-30, A015, closed 2026-12-30):
 **Port and verify FleetAccount**
 
 - Priority / suggested owner: P2 / Unassigned
-- Status: Awaiting acceptance
+- Status: Closed — ported and accepted (product owner, 2026-12-31)
 - Workstream / phase: Design port / 5
 - Dependencies: SET-001; SET-002; SET-004; REM-T00; SET-006; SET-007; SET-010; FIX-014; BOARD-076; BOARD-077; FIX-005; REM-T04; REM-T05; REM-T13; REM-T14
 - Source: DESIGN; OLD-TASKS BOARD-057
@@ -528,21 +528,21 @@ Candidate: `FleetContract`. Identity: `FleetContract` at `/fleet-contract?id=`, 
 
 Acceptance: Apply the shared board acceptance checklist below. Confirm identity before implementation; inspect existing work and implement only remaining gaps. Close all applicable required follow-ups or link approved deviations.
 
-- [ ] Evidence and closure disposition recorded.
+- [x] Evidence and closure disposition recorded.
 
 Evidence (2026-12-31, A015):
 
-- **Disposition:** built and tested; waits for the product owner to accept the differences from the design listed below.
+- **Disposition:** built and tested. The product owner accepted the differences from the design listed below on 2026-12-31.
 - **What was missing and now works.** Staff choose which customers belong to the fleet and which of them manage it, set the amount approved without asking and the monthly budget, and record the agreed terms. This closes the gap BOARD-056 left: a fleet's portal no longer has to be switched on through the API.
 - **True figures.** The page counted vehicles and jobs from two stored numbers that nothing kept up to date, and listed only the fleet cars that fell in the first page of all vehicles. The server now counts them, says where each car stands, and puts those that need something first.
-- **Agreed terms (migration 0229, number approved by the product owner).** Labour rate, parts discount, days to pay and credit limit, with how much of the limit is used. They are a record for staff: no estimate or invoice changes from them, and no job is refused.
+- **Agreed terms (migration 0230, number approved by the product owner).** Labour rate, parts discount, days to pay and credit limit, with how much of the limit is used. They are a record for staff: no estimate or invoice changes from them, and no job is refused.
 - **Statement.** One button puts the amount owed in the app of each manager who can sign in, in their language, at most once an hour. The other opens WhatsApp with the message ready for staff to send. The notice opens the fleet portal.
 - **Taking a customer off a fleet** ends their fleet portal access. Moving a customer to another fleet no longer carries the manager role along.
 - **Who sees what.** A branch's staff see and change their own branch's customers and see its vehicles, and the page says so. The balance and the budget cover every branch, because the fleet has one of each. Each part follows the role's own permission and says when it is hidden.
 - **Tests.** `server/tests/fleet-account.test.ts` (17) on a real database, `app/tests/component/fleet-account-live.test.tsx` (12), `app/e2e/quadrants/FleetAccount.spec.ts`, and `app/e2e/live/fleet-account.spec.ts` on a real server (add, manager, limit, terms, statement, remove) with accessibility checks.
 - **No new dependency.** No government or outside service is called; the WhatsApp link opens the app on the staff member's own device.
 
-**Differences from the design, to accept.**
+**Differences from the design, accepted.**
 
 - «Auto-approve up to» compares the total including VAT, as the fleet portal does; the board says excluding VAT. It also offers "Ask every time" and an amount of your own, and has a Save button.
 - «This month» is the approved work of the month against the budget, the same figure the fleet's manager sees.

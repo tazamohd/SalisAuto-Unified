@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-31
 
 ## Purpose and scope
 
@@ -67,17 +67,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customer-register` | customers:v | explicit | — | 7 |
-| GET | `/api/v1/customer-register/:id` | customers:v | explicit | — | 1 |
-| GET | `/api/v1/customer-register/:id/notes` | customers:v | explicit | — | 1 |
-| POST | `/api/v1/customer-register/:id/notes` | customers:e | explicit | — | 1 |
-| GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customer-register` | customers:v | explicit | — | 8 |
+| GET | `/api/v1/customer-register/:id` | customers:v | explicit | — | 2 |
+| GET | `/api/v1/customer-register/:id/notes` | customers:v | explicit | — | 2 |
+| POST | `/api/v1/customer-register/:id/notes` | customers:e | explicit | — | 2 |
+| GET | `/api/v1/customer-register/figures` | customers:v | explicit | — | 2 |
 | GET | `/api/v1/customers` | customers:? | generated | — | 54 |
 | POST | `/api/v1/customers` | customers:? | generated | — | 71 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 15 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 20 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 17 |
-| GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 1 |
+| GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 2 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
 | POST | `/api/v1/customers/bulk-update` | customers:? | generated | — | 3 |
@@ -104,8 +104,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 4 |
-| GET | `/api/v1/partners` | customers:? | generated | — | 3 |
-| POST | `/api/v1/partners` | customers:? | generated | — | 3 |
+| GET | `/api/v1/partners` | customers:? | generated | — | 4 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 4 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 6 |
 | PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 12 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | 2 |

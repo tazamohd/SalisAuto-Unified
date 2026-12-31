@@ -25,6 +25,8 @@ import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
 import { auditLog, organizations, users } from '../src/db/schema'
+import { withTenant } from '../src/db/tenant'
+import { portalLoginEraser } from '../src/retention/erasers'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 import { fill } from './route-client'
@@ -361,6 +363,38 @@ describe('customer portal access', () => {
     expect(signedIn.status, signedIn.text).toBe(200)
     const claims = decodeJwt(signedIn.body.accessToken) as Record<string, unknown>
     expect(claims).toMatchObject({ role: 'customer', org_id: SEED.orgId, customer_id: customerId, scope: 'self' })
+  })
+
+  it('may be granted again once the retention engine has ended the old login', async () => {
+    const email = `ended-${Date.now()}@example.com`
+    const desk = await staffToken('frontdesk')
+    const customerId = await customerWithEmail(email, desk)
+    const grant = () => call('POST', '/api/v1/customers/:id/portal-access', { id: customerId }, {}, desk)
+    const accept = () => call('POST', '/api/v1/auth/invite/:token/accept', { token: codes.codeFor(email) as string }, { password: PASSWORD })
+    const signIn = () => call('POST', '/api/v1/auth/login', {}, { email, password: PASSWORD })
+    const first = await grant()
+    expect(first.status, first.text).toBe(201)
+    expect((await accept()).status).toBe(200)
+    expect((await grant()).status, 'a live login is not doubled').toBe(409)
+    const held = (await signIn()).body.accessToken as string
+    const profile = () => call('GET', '/api/v1/portal/customer/profile', {}, undefined, held)
+    expect((await profile()).status).toBe(200)
+
+    const org = { userId: 'retention', role: 'manager', orgId: SEED.orgId, branchId: null, scope: 'org', sessionId: null, customerId: null, supplierId: null } as const
+    await withTenant(handle.db, org as never, async (tx) => {
+      const plan = await portalLoginEraser.plan(tx, { subjectIds: [customerId] })
+      await portalLoginEraser.apply(tx, plan, 'anonymise', { kind: 'erasure_request', requestId: '01JEINVITEERASE00000000001' })
+    })
+    expect((await signIn()).status).toBe(401)
+    const refused = await profile()
+    expect(refused.status, 'a token the old login still holds').not.toBe(200)
+
+    const second = await grant()
+    expect(second.status, second.text).toBe(201)
+    expect((await profile()).status, 'and it stays refused once the login is replaced').toBe(refused.status)
+    expect(second.body.user.id).not.toBe(first.body.user.id)
+    expect((await accept()).status).toBe(200)
+    expect((await signIn()).status).toBe(200)
   })
 })
 

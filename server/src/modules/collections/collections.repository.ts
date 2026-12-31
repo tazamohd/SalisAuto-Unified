@@ -12,7 +12,7 @@ import { and, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { ListQuery } from '@salis/contract'
-import { customers, diagCopies, diagFindings, diagLabour, diagParts, diagStages, estimates, jobCards, vehicles } from '../../db/schema'
+import { customers, diagCopies, diagFindings, diagLabour, diagParts, diagStages, estimates, fuelLogs, jobCards, partners, vehicleParties, vehicles } from '../../db/schema'
 import type { Principal, Tx } from '../../db/tenant'
 import { findOne, listRows, type ListOptions, type ListResult } from '../../query'
 import type { CollectionDef } from '../../registry'
@@ -70,6 +70,15 @@ export function ownScopeNarrow(tx: Tx, def: CollectionDef, principal: Principal)
       return [inArray(customers.id, assignedCustomerIds)]
     case 'vehicles':
       return [inArray(vehicles.id, assignedVehicleIds)]
+    /* A partner mirrors its customer, and a vehicle's parties name its owners
+     * past and present: the same people under another heading. */
+    case 'partners':
+      return [inArray(partners.customerId, assignedCustomerIds)]
+    case 'vehicleParties':
+      return [inArray(vehicleParties.vehicleId, assignedVehicleIds)]
+    /* A fill names its car and who was driving it. */
+    case 'fuelLogs':
+      return [inArray(fuelLogs.vehicleId, assignedVehicleIds)]
     case 'estimates':
       return [inArray(estimates.jobCardId, assignedJobIds)]
     /* The five diagnostic collections are a job card's record (0174), so an

@@ -7,8 +7,9 @@
  */
 import { findOne } from '../../query'
 import type { CollectionDef } from '../../registry'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
 import { activitiesOf, sodCounterpart, sodRuleFor, type AuditFact } from '../../security/sod'
+import { ownScopeNarrow } from '../collections/collections.repository'
 import * as repo from './history.repository'
 import type { AuditTrailRow } from './history.repository'
 
@@ -25,13 +26,16 @@ export interface TrailSodConflict {
 /** The record's ULID and its audit trail, oldest first. */
 export async function readRecordTrail(
   tx: Tx,
+  principal: Principal,
   def: CollectionDef,
   ref: string,
 ): Promise<{ entityId: string; rows: AuditTrailRow[] }> {
   /* Resolve the record under RLS first: another org's id or code is a 404
    * here (findOne throws notFound), before a single audit row is read. The
-   * resolved ULID is what the audit log keys `entityId` on. */
-  const row = await findOne(tx, def, ref)
+   * resolved ULID is what the audit log keys `entityId` on. A technician is
+   * held to their own jobs here as on the record itself: the trail names the
+   * same customer the record would. */
+  const row = await findOne(tx, def, ref, { extra: ownScopeNarrow(tx, def, principal) })
   const entityId = String(row.id)
   const rows = await repo.listAuditTrail(tx, def.entity, entityId)
   return { entityId, rows }

@@ -21,6 +21,11 @@
  *      estimate under the same narrowing (an unassigned estimate is a 404,
  *      not a pricing) and nulls each line's unit price.
  *
+ *  The staff pages with a query of their own (the customer and vehicle lists,
+ *  a customer's profile and notes, vehicle health, reminders, maintenance) and
+ *  the collections that repeat a customer (partners, vehicle parties) are held
+ *  to the same boundary at the end.
+ *
  *  A manager of the same branch reads the same routes and sees both sides of
  *  every contrast — the narrowing is the technician's, not the tables'. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -213,5 +218,134 @@ describe('a technician reads only their assigned jobs (P0-2)', () => {
     expect(mine.statusCode).toBe(200)
     const theirs = await call('GET', `/jobs/${other.jobId}`, await asSaeed())
     expect(theirs.statusCode).toBe(404)
+  })
+})
+
+describe('the staff pages with their own query keep to the same jobs', () => {
+  const MINE = 'T-Scope Saeed Customer'
+  const THEIRS = 'T-Scope Other Customer'
+  const NOTE = 'T-Scope prefers a call before ten.'
+  const plates = { mine: '', theirs: '' }
+
+  beforeAll(async () => {
+    await asPlatform(async (tx) => {
+      for (const [who, party] of [[saeed, MINE], [other, THEIRS]] as const) {
+        await tx.update(vehicles).set({ customerId: who.customerId }).where(eq(vehicles.id, who.vehicleId))
+        await tx.execute(sql`
+          insert into customer_notes (id, org_id, customer_id, author_id, body)
+          values (${ulid()}, ${SEED.orgId}, ${who.customerId}, ${SEED.techUserId}, ${NOTE})`)
+        await tx.execute(sql`
+          insert into service_reminders (id, org_id, branch_id, vehicle_id, service_type, due_km, created_from, status)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, 'Oil change', 900000, 'manual', 'pending')`)
+        await tx.execute(sql`
+          insert into vehicle_parties (id, org_id, branch_id, vehicle_id, party_type, party_id, party_name, role, active)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, 'customer', ${who.customerId}, ${party}, 'legal_owner', false)`)
+        await tx.execute(sql`
+          insert into fuel_logs (id, org_id, branch_id, vehicle_id, vehicle_label, driver_name, station, filled_at, litres, price_halalas_per_litre, total_halalas, odometer_km)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, 'Fuelled car', ${party}, 'Station', now(), 40, 218, 8720, 50000)`)
+        await tx.execute(sql`
+          insert into vehicle_documents (id, org_id, branch_id, vehicle_id, kind, expiry_date)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, 'registration', '2027-01-31')`)
+        await tx.execute(sql`
+          insert into vehicle_driver_documents (id, org_id, branch_id, subject, subject_id, document_type, reference_number)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'vehicle', ${who.vehicleId}, 'registration', ${party})`)
+        await tx.execute(sql`
+          insert into expiry_alerts (id, org_id, branch_id, subject_id, subject_kind, kind, subject_label, document_id, expiry_date, threshold_days, days_left_at_fire, severity)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, 'vehicle', 'registration', ${party}, ${ulid()}, '2027-01-31', 30, 30, 'info')`)
+        await tx.execute(sql`
+          insert into vehicle_history_shares (id, org_id, branch_id, vehicle_id, token_hash, expires_at)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${who.vehicleId}, ${`scope-${who.vehicleId}`}, now() + interval '7 days')`)
+        const [car] = await tx.select({ plate: vehicles.plate }).from(vehicles).where(eq(vehicles.id, who.vehicleId))
+        plates[who === saeed ? 'mine' : 'theirs'] = car!.plate
+      }
+    })
+  })
+
+  it.each([
+    ['/customer-register?pageSize=100', 'name'],
+    ['/customer-register?q=T-Scope', 'name'],
+    ['/partners?pageSize=200&q=T-Scope', 'name'],
+    ['/vehicle-parties?pageSize=200', 'name'],
+    ['/fuel-logs?pageSize=200', 'name'],
+    ['/vehicle-driver-documents', 'name'],
+    ['/document-expiries', 'name'],
+    ['/vehicle-register?pageSize=100', 'plate'],
+    ['/vehicle-health', 'plate'],
+    ['/service-reminders', 'plate'],
+  ] as const)('GET %s holds theirs and not a colleague’s', async (path, by) => {
+    const [mine, theirs] = by === 'name' ? [MINE, THEIRS] : [plates.mine, plates.theirs]
+    const answer = await call('GET', path, await asSaeed())
+    expect(answer.statusCode, answer.body).toBe(200)
+    expect(answer.body).toContain(mine)
+    expect(answer.body).not.toContain(theirs)
+
+    const desk = await call('GET', path, await asManager())
+    expect(desk.body, 'the manager reads both').toContain(mine)
+    expect(desk.body, 'the manager reads both').toContain(theirs)
+  })
+
+  it('counts only what the list shows', async () => {
+    for (const [list, figures, key] of [
+      ['/customer-register', '/customer-register/figures', 'customers'],
+      ['/vehicle-register', '/vehicle-register/figures', 'vehicles'],
+    ] as const) {
+      const { page } = (await call('GET', list, await asSaeed())).json() as { page: { total: number } }
+      const counted = (await call('GET', figures, await asSaeed())).json() as Record<string, number>
+      expect(counted[key]).toBe(page.total)
+      const desk = (await call('GET', figures, await asManager())).json() as Record<string, number>
+      expect(desk[key]).toBeGreaterThan(counted[key]!)
+    }
+    const fills = async (bearer: string) =>
+      ((await call('GET', '/fuel-logs/reconciliation', bearer)).json() as { fills: number }).fills
+    expect(await fills(await asSaeed())).toBe(1)
+    expect(await fills(await asManager())).toBeGreaterThan(1)
+    const { summary } = (await call('GET', '/service-reminders', await asSaeed())).json() as { summary: { total: number } }
+    const desk = (await call('GET', '/service-reminders', await asManager())).json() as { summary: { total: number } }
+    expect(desk.summary.total).toBeGreaterThan(summary.total)
+  })
+
+  it('answers 404 for a colleague’s customer, their notes and their vehicle', async () => {
+    const paths = (who: typeof saeed) => [
+      `/customer-register/${who.customerId}`,
+      `/customer-register/${who.customerId}/notes`,
+      `/vehicles/${who.vehicleId}/maintenance`,
+      `/customers/${who.customerId}/history`,
+      `/vehicles/${who.vehicleId}/history`,
+    ]
+    for (const path of paths(saeed)) expect((await call('GET', path, await asSaeed())).statusCode, path).toBe(200)
+    for (const path of paths(other as typeof saeed)) {
+      expect((await call('GET', path, await asSaeed())).statusCode, path).toBe(404)
+      expect((await call('GET', path, await asManager())).statusCode, path).toBe(200)
+    }
+  })
+
+  it('shows no papers and no shared links of a colleague’s vehicle', async () => {
+    for (const path of [(id: string) => `/vehicle-documents?vehicleId=${id}`, (id: string) => `/vehicles/${id}/history-shares`]) {
+      const count = async (id: string, bearer: string) => {
+        const answer = await call('GET', path(id), bearer)
+        expect(answer.statusCode, answer.body).toBe(200)
+        const body = answer.json() as unknown[] | { rows: unknown[] }
+        return (Array.isArray(body) ? body : body.rows).length
+      }
+      expect(await count(saeed.vehicleId, await asSaeed())).toBe(1)
+      expect(await count(other.vehicleId, await asSaeed())).toBe(0)
+      expect(await count(other.vehicleId, await asManager())).toBe(1)
+    }
+  })
+
+  it('leaves out an assigned customer’s other car', async () => {
+    const [spare] = await asPlatform((tx) =>
+      tx.execute(sql`
+        insert into vehicles (id, org_id, branch_id, plate, make_model, customer_id)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'TSX 9041', 'Spare car', ${saeed.customerId})
+        returning id`),
+    )
+    const profile = `/customer-register/${saeed.customerId}`
+    expect((await call('GET', profile, await asSaeed())).body).not.toContain(String(spare!.id))
+    expect((await call('GET', profile, await asManager())).body).toContain(String(spare!.id))
+    const found = async (bearer: string) =>
+      ((await call('GET', '/customer-register?q=TSX%209041', bearer)).json() as { rows: unknown[] }).rows.length
+    expect(await found(await asSaeed())).toBe(0)
+    expect(await found(await asManager())).toBe(1)
   })
 })

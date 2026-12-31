@@ -13,7 +13,7 @@ import {
   type VehicleHealthBand,
   type VehicleHealthSignals,
 } from '@salis/contract'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
 import * as repo from './vehicle-health.repository'
 
 /** How many rows one read returns; the band counts cover every vehicle. */
@@ -22,8 +22,8 @@ export const VEHICLE_HEALTH_ROW_LIMIT = 200
 const SEVERITY_BY_RANK = ['ok', 'monitor', 'attention', 'urgent', 'unsafe'] as const
 
 /** GET /vehicle-health: every vehicle in scope assessed, in one transaction. */
-export async function assessFleetHealth(tx: Tx) {
-  const aggregates = await repo.vehicleAggregates(tx)
+export async function assessFleetHealth(tx: Tx, principal: Principal) {
+  const aggregates = await repo.vehicleAggregates(tx, principal)
 
   const now = Date.now()
   const assessed = aggregates.map((row) => {

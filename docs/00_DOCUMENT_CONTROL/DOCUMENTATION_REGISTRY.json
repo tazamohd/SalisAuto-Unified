@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1454,8 +1454,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 67195,
-      "lines": 908,
+      "bytes": 67257,
+      "lines": 909,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1927,8 +1927,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 131357,
-      "lines": 1550,
+      "bytes": 131440,
+      "lines": 1551,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -5315,8 +5315,8 @@
     {
       "path": "gov-access/pdpl-retention.md",
       "section": "gov-access",
-      "bytes": 15790,
-      "lines": 276,
+      "bytes": 16444,
+      "lines": 285,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9858,7 +9858,7 @@
     {
       "path": "tasks/08-customers-vehicles-and-crm.md",
       "section": "tasks",
-      "bytes": 81596,
+      "bytes": 81635,
       "lines": 892,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

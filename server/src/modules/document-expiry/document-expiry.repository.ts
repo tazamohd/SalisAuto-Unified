@@ -5,16 +5,17 @@
  *  level security already limits it to what the caller may see) and returns
  *  rows, or `undefined` when nothing matched.
  */
-import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne, or, sql } from 'drizzle-orm'
 import { customers, documentExpirySettings, expiryAlerts, organizations, vehicleDocuments, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { onAssignedVehicles } from '../collections/own-scope.repository'
 
 export type VehicleDocumentDbRow = typeof vehicleDocuments.$inferSelect
 
 /* ─────────────────────────────────────────────────── vehicle documents */
 
 /** The live documents filed against one vehicle, soonest expiry first. */
-export function listVehicleDocuments(tx: Tx, vehicleId: string) {
+export function listVehicleDocuments(tx: Tx, principal: Principal, vehicleId: string) {
   return tx
     .select({
       id: vehicleDocuments.id,
@@ -36,6 +37,7 @@ export function listVehicleDocuments(tx: Tx, vehicleId: string) {
       and(
         eq(vehicleDocuments.vehicleId, vehicleId),
         isNull(vehicleDocuments.deletedAt),
+        onAssignedVehicles(tx, principal, vehicleDocuments.vehicleId),
       ),
     )
     .orderBy(asc(vehicleDocuments.expiryDate))
@@ -161,7 +163,8 @@ const stillHeld = sql`(${expiryAlerts.subjectKind} <> 'certificate' or exists (
 ))`
 
 /** The live, unacknowledged alerts, soonest expiry first, at most `limit`. */
-export function listOpenAlerts(tx: Tx, limit: number, may: AlertVisibility) {
+export function listOpenAlerts(tx: Tx, principal: Principal, limit: number, may: AlertVisibility) {
+  const mine = onAssignedVehicles(tx, principal, expiryAlerts.subjectId)
   return tx
     .select({
       id: expiryAlerts.id,
@@ -181,7 +184,7 @@ export function listOpenAlerts(tx: Tx, limit: number, may: AlertVisibility) {
       acknowledgedAt: expiryAlerts.acknowledgedAt,
     })
     .from(expiryAlerts)
-    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt), visibleKinds(may), stillHeld))
+    .where(and(isNull(expiryAlerts.deletedAt), isNull(expiryAlerts.acknowledgedAt), visibleKinds(may), stillHeld, mine && or(ne(expiryAlerts.subjectKind, 'vehicle'), mine)))
     .orderBy(asc(expiryAlerts.expiryDate))
     .limit(limit)
 }

@@ -8,7 +8,8 @@
 import { and, desc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm'
 import { PARTS_CATALOG_PROVIDER_KEY, type PartsCatalogLookupKind, type PartsCatalogSearchType, type PartsCatalogSource } from '@salis/contract'
 import { integrations, partCatalogReferences, parts, partsCatalogLookups, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { assignedVehicles } from '../collections/own-scope.repository'
 
 export type LookupRow = typeof partsCatalogLookups.$inferSelect
 export type ReferenceRow = typeof partCatalogReferences.$inferSelect
@@ -35,8 +36,8 @@ export async function findCenterIntegration(tx: Tx, orgId: string) {
 /* ──────────────────────────────────────────────────────────── vehicles */
 
 /** `vehicles`' own columns, as recorded. Scoped to the organization
- *  explicitly as well as by RLS. */
-export async function findVehicle(tx: Tx, orgId: string, vehicleId: string) {
+ *  explicitly as well as by RLS, and for a technician to their own jobs. */
+export async function findVehicle(tx: Tx, principal: Principal, vehicleId: string) {
   const [row] = await tx
     .select({
       id: vehicles.id,
@@ -49,7 +50,7 @@ export async function findVehicle(tx: Tx, orgId: string, vehicleId: string) {
       vin: vehicles.vin,
     })
     .from(vehicles)
-    .where(and(eq(vehicles.id, vehicleId), eq(vehicles.orgId, orgId), isNull(vehicles.deletedAt)))
+    .where(and(eq(vehicles.id, vehicleId), eq(vehicles.orgId, principal.orgId), isNull(vehicles.deletedAt), assignedVehicles(tx, principal)))
     .limit(1)
   return row
 }

@@ -669,10 +669,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       tx
         .select({ expiresAt: users.expiresAt })
         .from(users)
-        .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+        .where(eq(users.id, principal.userId))
         .limit(1),
     )
-    /* No row is not this check's business: a token whose user is gone is
+    /* A deleted account's end date still counts: a customer login the retention
+     * engine ended is deleted when a new one is granted, and a token it was
+     * holding must not start working again.
+     *
+     * No row is not this check's business: a token whose user is gone is
      * handled where it always was — `/auth/me` answers "not signed in" and a
      * tenant read returns nothing — and inventing a refusal here would change
      * the behaviour of an unrelated case. */

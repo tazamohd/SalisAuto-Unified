@@ -36,7 +36,7 @@ import { runExpirySweepTick } from '../src/jobs/document-expiry'
 import { createNotifier } from '../src/notifications/events'
 import { createMockPushTransport } from '../src/notifications/push'
 import { SEED, startHarness, type Harness } from './harness'
-import { asPlatform, requester } from './workshop-ops-b-helpers'
+import { asPlatform, requester, technicianAssignedTo } from './workshop-ops-b-helpers'
 
 let harness: Harness
 let http: ReturnType<typeof requester>
@@ -494,7 +494,9 @@ describe('GET /document-expiries', () => {
     }
 
     for (const role of ['technician', 'qc', 'accountant', 'callcenter'] as const) {
-      const response = await http.get('/document-expiries', await harness.token(role))
+      /* A technician is told about the cars of their own jobs. */
+      const bearer = role === 'technician' ? await technicianAssignedTo(harness, { vehicleId }) : await harness.token(role)
+      const response = await http.get('/document-expiries', bearer)
       expect(response.statusCode, response.body).toBe(200)
       const rows = (response.json() as AlertList).rows
       expect(rows.map((r) => r.subjectLabel), role).toContain(plate)

@@ -8,7 +8,8 @@
  */
 import { and, eq, isNull, or } from 'drizzle-orm'
 import { maintenanceTemplates, vehicleMaintenanceSchedules, vehicles } from '../../db/schema'
-import type { Tx } from '../../db/tenant'
+import type { Principal, Tx } from '../../db/tenant'
+import { assignedVehicles } from '../collections/own-scope.repository'
 
 export type VehicleRow = typeof vehicles.$inferSelect
 export type TemplateRow = typeof maintenanceTemplates.$inferSelect
@@ -83,11 +84,12 @@ export function listApplicableTemplates(tx: Tx, vehicleType: string | null) {
 
 /* ──────────────────────────────────────────────────────────── vehicles */
 
-export async function findLiveVehicle(tx: Tx, id: string): Promise<VehicleRow | undefined> {
+/** `reader` keeps a technician to the vehicles of their own jobs. */
+export async function findLiveVehicle(tx: Tx, id: string, reader?: Principal): Promise<VehicleRow | undefined> {
   const [row] = await tx
     .select()
     .from(vehicles)
-    .where(and(eq(vehicles.id, id), isNull(vehicles.deletedAt)))
+    .where(and(eq(vehicles.id, id), isNull(vehicles.deletedAt), reader ? assignedVehicles(tx, reader) : undefined))
     .limit(1)
   return row
 }
