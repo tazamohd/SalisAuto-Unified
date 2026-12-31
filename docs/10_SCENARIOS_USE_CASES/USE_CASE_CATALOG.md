@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-442 behavioural use cases.
+445 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -216,7 +216,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ESTIMATES-ID-SIGN-WITH-PIN | POST /estimates/:id/sign-with-pin | — | public / auth | — | — | — | yes | `server/src/routes/estimate-signing.ts` |
 | UC-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP | POST /estimates/:id/verify-approval-otp | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-otp.ts` |
 | UC-POST-ESTIMATES-ID-VIDEOS | POST /estimates/:id/videos | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-videos.ts` |
+| UC-POST-FLEETS-ID-CUSTOMERS | POST /fleets/:id/customers | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleet-account.ts` |
+| UC-DELETE-FLEETS-ID-CUSTOMERS-CUSTOMERID | DELETE /fleets/:id/customers/:customerId | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/routes/fleet-account.ts` |
 | UC-POST-FLEETS-ID-RENEW | POST /fleets/:id/renew | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
+| UC-POST-FLEETS-ID-STATEMENT | POST /fleets/:id/statement | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleet-account.ts` |
 | UC-POST-FLEETS-ID-VERSIONS | POST /fleets/:id/versions | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
 | UC-POST-FLEETS-ID-VERSIONS-VERSIONID-DECIDE | POST /fleets/:id/versions/:versionId/decide | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | yes | `server/src/routes/fleets.ts` |
 | UC-POST-FUEL-LOGS | POST /fuel-logs | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/fuel-logs.ts` |

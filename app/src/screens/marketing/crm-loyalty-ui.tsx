@@ -168,7 +168,7 @@ export function CustomerPicker({
         inputSize="sm"
         className="sm:max-w-[220px]"
       />
-      <Select value={value} onChange={(event) => onChange(event.target.value)} aria-label={t(label)} className="min-w-0 flex-1">
+      <Select value={value} onChange={(event) => onChange(event.target.value)} aria-label={t(label)} className="min-w-0 sm:flex-1">
         <option value="">{isLoading ? t('Loading…') : t(label)}</option>
         {options
           .filter((row) => row._id)

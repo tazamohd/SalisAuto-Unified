@@ -1214,4 +1214,6 @@ port, adapter, credential, `gov_integrations` row or endpoint was added.
 
 **Fleet portal (BOARD-056), checked, 2026-12-30** — none found, none added. The portal shows the unpaid invoices and takes no payment. Paying from it would reuse **G-16** through `PaymentGateway`, and first needs one payment that settles several invoices, which our own ledger does not have.
 
+**Fleet account (BOARD-057), checked, 2026-12-31** — none found, none added. The agreed terms, the members and the statement are the workshop's own rows. The WhatsApp button is a link the staff member's device opens; no provider is called. The fleet's VAT number is not stored; checking one with an authority would reuse **G-06**.
+
 **Operator account creation (create-account.ts), checked, 2026-12-30** — no authority or provider added; no row in the table above changed. The script creates an organization and owner, or a staff login, directly against the database using our own auth service functions. No government or payment endpoint is called. G-01 untouched. Searched the code and docs for similar needs: none found.

@@ -37,7 +37,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | FR-WORKSHOP-001 | The system provides workshop operations through 51 screens and 323 API endpoints, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules. | CAP-WORKSHOP | 323 | 51 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 39 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 39 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-CUSTOMERS-001 | The system provides customer management through 5 screens and 44 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 44 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 19 screens and 139 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 139 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 13 screens and 75 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 75 | 13 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 17 screens and 40 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 40 | 17 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -145,7 +145,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-USER-ACCESS-GRANTS | `user_access_grants` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` holds 11 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-RBAC-MATRIX | `rbac_matrix` holds 12 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-FLEETS | `fleets` holds 23 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-FLEETS | `fleets` holds 27 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-FLEET-SLA-TARGETS | `fleet_sla_targets` holds 13 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

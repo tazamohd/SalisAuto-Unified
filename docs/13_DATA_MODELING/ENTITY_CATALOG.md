@@ -51,7 +51,7 @@
 | ENT-USER-ACCESS-GRANTS | `user_access_grants` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ADMIN-IP-ALLOWLIST | `admin_ip_allowlist` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RBAC-MATRIX | `rbac_matrix` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEETS | `fleets` | 23 | yes | yes | yes | yes | yes | yes | 3 | 8 |
+| ENT-FLEETS | `fleets` | 27 | yes | yes | yes | yes | yes | yes | 5 | 8 |
 | ENT-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |

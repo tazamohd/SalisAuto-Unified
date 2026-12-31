@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1711,
+    "endpoints": 1716,
     "generated": 773,
-    "explicit": 938,
+    "explicit": 943,
     "unauthenticated": 38,
-    "withPermissionGuard": 1590,
+    "withPermissionGuard": 1595,
     "withOtherNamedGuard": 26,
     "idempotent": 22,
-    "withTests": 1707
+    "withTests": 1712
   },
   "collections": [
     {
@@ -22926,6 +22926,7 @@
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
+        "TS-APP-E2E-LIVE-FLEET-ACCOUNT-SPEC-TS",
         "TS-APP-E2E-LIVE-REVIEWS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-INBOX-MOBILE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-NOTIFICATIONS-TEST-TSX",
@@ -22966,6 +22967,7 @@
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
         "TS-APP-E2E-LIVE-CUSTOMER-TRACKS-JOB-SPEC-TS",
+        "TS-APP-E2E-LIVE-FLEET-ACCOUNT-SPEC-TS",
         "TS-APP-E2E-LIVE-REVIEWS-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-INBOX-MOBILE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-NOTIFICATIONS-TEST-TSX",
@@ -24353,6 +24355,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-ACTIVITY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-ISOLATION-TEST-TS",
         "TS-SERVER-TESTS-METRICS-TEST-TS",
         "TS-SERVER-TESTS-PARTNERS-TEST-TS",
@@ -32353,6 +32356,136 @@
       ]
     },
     {
+      "id": "API-GET-FLEETS-ID-ACCOUNT",
+      "method": "GET",
+      "path": "/api/v1/fleets/:id/account",
+      "source": "server/src/routes/fleet-account.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "v"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "fleet-account.FLEET_ACCOUNT_VEHICLES",
+        "fleet-account.FleetAccount",
+        "fleet-account.FleetAccountMember",
+        "fleet-account.FleetAccountStatement",
+        "fleet-account.FleetAccountVehicle",
+        "fleet-account.FleetTerms",
+        "fleet-portal.FleetVehicleState"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEETS-ID-CUSTOMERS",
+      "method": "POST",
+      "path": "/api/v1/fleets/:id/customers",
+      "source": "server/src/routes/fleet-account.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e",
+          "via": "change"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-account.FLEET_ACCOUNT_VEHICLES",
+        "fleet-account.FleetAccount",
+        "fleet-account.FleetAccountMember",
+        "fleet-account.FleetAccountStatement",
+        "fleet-account.FleetAccountVehicle",
+        "fleet-account.FleetTerms",
+        "fleet-account.fleetMemberAdd",
+        "fleet-portal.FleetVehicleState"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-FLEETS-ID-CUSTOMERS-CUSTOMERID",
+      "method": "DELETE",
+      "path": "/api/v1/fleets/:id/customers/:customerId",
+      "source": "server/src/routes/fleet-account.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e",
+          "via": "change"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "fleet-account.FLEET_ACCOUNT_VEHICLES",
+        "fleet-account.FleetAccount",
+        "fleet-account.FleetAccountMember",
+        "fleet-account.FleetAccountStatement",
+        "fleet-account.FleetAccountVehicle",
+        "fleet-account.FleetTerms",
+        "fleet-portal.FleetVehicleState"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-APP-E2E-LIVE-FLEET-ACCOUNT-SPEC-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-FLEETS-ID-HISTORY",
       "method": "GET",
       "path": "/api/v1/fleets/:id/history",
@@ -32383,6 +32516,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
@@ -32416,6 +32550,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS"
       ]
     },
@@ -32449,6 +32584,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
       ]
     },
@@ -32482,6 +32618,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
       ]
     },
@@ -32517,6 +32654,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-PORTAL-TEST-TS"
       ]
     },
@@ -32558,8 +32696,91 @@
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-FLEETS-ID-STATEMENT",
+      "method": "POST",
+      "path": "/api/v1/fleets/:id/statement",
+      "source": "server/src/routes/fleet-account.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-account.FleetAccountStatement",
+        "fleet-account.FleetStatementSent",
+        "fleet-account.fleetStatementMessage"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-FLEETS-ID-TERMS",
+      "method": "PUT",
+      "path": "/api/v1/fleets/:id/terms",
+      "source": "server/src/routes/fleet-account.ts",
+      "kind": "EXPLICIT",
+      "domain": "customers",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "customers",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "customers",
+          "action": "e",
+          "via": "change"
+        },
+        {
+          "kind": "staff-only"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "fleet-account.FLEET_ACCOUNT_VEHICLES",
+        "fleet-account.FleetAccount",
+        "fleet-account.FleetAccountMember",
+        "fleet-account.FleetAccountStatement",
+        "fleet-account.FleetAccountVehicle",
+        "fleet-account.FleetTerms",
+        "fleet-account.fleetTerms",
+        "fleet-portal.FleetVehicleState"
+      ],
+      "capability": "CAP-CUSTOMERS",
+      "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS"
       ]
     },
     {
@@ -32593,6 +32814,7 @@
       ],
       "capability": "CAP-CUSTOMERS",
       "tests": [
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS"
       ]
     },
@@ -32630,6 +32852,7 @@
       "capability": "CAP-CUSTOMERS",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
+        "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS"
       ]
     },
@@ -51862,7 +52085,6 @@
         "fleet-portal.FleetPortalOverview",
         "fleet-portal.FleetPortalQuestion",
         "fleet-portal.FleetPortalStatement",
-        "fleet-portal.FleetPortalWorkshopVehicle",
         "fleet-portal.fleetBudgetOf",
         "fleet-portal.fleetVehicleStateOf",
         "fleet.FleetRow"

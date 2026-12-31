@@ -98,7 +98,7 @@
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/export` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 6 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 7 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

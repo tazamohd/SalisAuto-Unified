@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1502,
-    "cases": 14352,
+    "suites": 1505,
+    "cases": 14385,
     "byKind": {
       "INVENTORY_INTEGRITY": 516,
       "ACCESSIBILITY": 22,
-      "E2E": 1013,
+      "E2E": 1014,
       "FINANCIAL_INTEGRITY": 1031,
       "SECURITY": 366,
-      "UNIT_OR_API": 10573,
+      "UNIT_OR_API": 10605,
       "DATA_FIDELITY": 27,
       "CONTRACT": 804
     }
@@ -2257,6 +2257,35 @@
           "method": null,
           "path": "/service-bay-dashboard",
           "norm": "service-bay-dashboard"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-FLEET-ACCOUNT-SPEC-TS",
+      "file": "app/e2e/live/fleet-account.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "staff run a fleet’s account and its manager gets the statement"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/fleets/${fleet._id}/customers/${ahmed._id}",
+          "norm": "fleets/*/customers/*"
         }
       ],
       "touchesRoles": []
@@ -13124,18 +13153,24 @@
         "empty inbox",
         "shows the server\\'s counts, not a count of the rows on screen, and marks one read",
         "a notice about a page of the app opens that page, read or not",
+        "opens the fleet portal from a statement sent to the fleet’s manager",
         "marks all read",
         "error state",
         "says how many are new",
         "has no dot when nothing is new",
         "never asks for a staff member’s inbox"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
           "path": "/customer-app/orders",
           "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/fleet-portal",
+          "norm": "fleet-portal"
         },
         {
           "method": null,
@@ -14848,6 +14883,47 @@
         "technician",
         "manager",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FLEET-ACCOUNT-LIVE-TEST-TSX",
+      "file": "app/tests/component/fleet-account-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the fleet account on a server"
+      ],
+      "cases": [
+        "shows the server’s counts, not the counts stored on the fleet row",
+        "lists eight vehicles first and all of them on request",
+        "sends the statement in the app, and prepares it for WhatsApp in the manager’s language",
+        "will not send it again within the hour, or to nobody",
+        "says why it cannot be sent when no manager can sign in",
+        "saves a chosen limit with the budget, and refuses a figure it cannot read",
+        "sends the limit alone when the budget was not touched",
+        "makes a manager without dropping the ones the server holds",
+        "asks before taking a customer off, and adds the one picked",
+        "shows the agreed terms and saves an emptied one as not agreed",
+        "gives a role that may only look nothing to press",
+        "names what a role may not read instead of showing a zero",
+        "draws the same panels on a phone"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-contract",
+          "norm": "fleet-contract"
+        },
+        {
+          "method": null,
+          "path": "/fleet-plan",
+          "norm": "fleet-plan"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
       ]
     },
     {
@@ -49286,6 +49362,94 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FLEET-ACCOUNT-TEST-TS",
+      "file": "server/tests/fleet-account.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /fleets/:id/account",
+        "the agreed terms",
+        "who belongs to the fleet",
+        "sending the statement"
+      ],
+      "cases": [
+        "puts the cars that need something first and says where each stands",
+        "counts what is owed and spent over the whole fleet, a draft left out",
+        "shows a branch its own customers and cars, says so, and keeps the fleet’s one balance",
+        "says who can sign in and in which language",
+        "withholds from a technician what the role may not read",
+        "refuses a customer, and answers another tenant’s fleet with 404",
+        "are saved, audited, and measure the credit used",
+        "refuse a part-halala, a discount over 100% and a term over a year",
+        "need the customers edit grant",
+        "adds a customer once, and never one of another fleet or tenant",
+        "takes one off and ends their fleet portal access",
+        "does not let a manager take the role to another fleet through the customer record",
+        "keeps the managers of another branch when a branch saves its own",
+        "reaches each manager who can sign in, in their language, once an hour",
+        "is refused when nothing is owed, and to a role that cannot read invoices or edit customers",
+        "is refused when no manager can sign in",
+        "writes the statement in Arabic with what is late"
+      ],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/fleets/${fleet}/account",
+          "norm": "fleets/*/account"
+        },
+        {
+          "method": null,
+          "path": "/fleets/${id.neighbour}/${path}",
+          "norm": "fleets/*/*"
+        },
+        {
+          "method": "PUT",
+          "path": "/fleets/${id.fleet}/terms",
+          "norm": "fleets/*/terms"
+        },
+        {
+          "method": "POST",
+          "path": "/fleets/${id.fleet}/customers",
+          "norm": "fleets/*/customers"
+        },
+        {
+          "method": "PUT",
+          "path": "/fleets/${id.fleet}/portal-settings",
+          "norm": "fleets/*/portal-settings"
+        },
+        {
+          "method": "DELETE",
+          "path": "/fleets/${id.fleet}/customers/${id.loner}",
+          "norm": "fleets/*/customers/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${id.rival}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/fleets/${id.fleet}/statement",
+          "norm": "fleets/*/statement"
+        },
+        {
+          "method": null,
+          "path": "/fleet-portal",
+          "norm": "fleet-portal"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "parts",
+        "owner",
+        "advisor",
+        "technician",
+        "accountant",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
       "file": "server/tests/fleet-contract-eligibility.test.ts",
       "kind": "CONTRACT",
@@ -49578,6 +49742,7 @@
         "counts a shop-approved estimate this month as spent, and not a draft or a sent one",
         "does not count an estimate approved in an earlier month",
         "goes negative, not clamped, when staff cut the budget below what is committed",
+        "leaves alone what a change does not send, so two people do not undo each other",
         "refuses a fractional or negative amount in the settings",
         "refuses a manager who is not a customer of that fleet",
         "answers a fleet in another tenant with 404 on the staff routes",
@@ -49591,7 +49756,7 @@
         "holds one final decision per estimate even when two requests race",
         "shows staff what the fleet decided"
       ],
-      "caseCount": 27,
+      "caseCount": 28,
       "touches": [
         {
           "method": "GET",
@@ -49610,6 +49775,11 @@
         },
         {
           "method": "PUT",
+          "path": "/fleets/${ids.fleetA}/portal-settings",
+          "norm": "fleets/*/portal-settings"
+        },
+        {
+          "method": null,
           "path": "/fleets/${ids.fleetA}/portal-settings",
           "norm": "fleets/*/portal-settings"
         },

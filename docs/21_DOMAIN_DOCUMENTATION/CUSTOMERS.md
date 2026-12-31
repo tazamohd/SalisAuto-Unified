@@ -12,11 +12,11 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-30
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-31
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 39 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 44 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -39,7 +39,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fleets` | 23 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
+| `fleets` | 27 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas`, `labour_rate_halalas`, `credit_limit_halalas` |
 | `customers` | 22 | yes | yes | yes | yes | `total_spent_halalas` |
 | `partners` | 45 | yes | yes | yes | yes | `credit_limit_halalas` |
 
@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customers` | customers:? | generated | — | 71 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 15 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 20 |
-| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
+| PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 17 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | 2 |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | 4 |
 | POST | `/api/v1/customers/bulk-delete` | customers:? | generated | — | 3 |
@@ -87,14 +87,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id` | customers:? | generated | — | 4 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
-| GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
-| GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
-| GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | explicit | — | 1 |
-| GET | `/api/v1/fleets/:id/portal-settings` | customers:v | explicit | — | 1 |
-| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 1 |
-| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
-| GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
-| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 1 |
+| POST | `/api/v1/fleets/:id/customers` | customers:e | explicit | — | 1 |
+| DELETE | `/api/v1/fleets/:id/customers/:customerId` | customers:e | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | explicit | — | 2 |
+| GET | `/api/v1/fleets/:id/portal-settings` | customers:v | explicit | — | 2 |
+| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 2 |
+| POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 5 |
+| POST | `/api/v1/fleets/:id/statement` | customers:e | explicit | — | 1 |
+| PUT | `/api/v1/fleets/:id/terms` | customers:e | explicit | — | 1 |
+| GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 2 |
+| POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 3 |
 | POST | `/api/v1/fleets/:id/versions/:versionId/decide` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/bulk-delete` | customers:? | generated | — | 2 |
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |

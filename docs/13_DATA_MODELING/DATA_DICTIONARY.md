@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema/` · **Sources as of:** 2026-12-30
 
-Every column of every table, 5698 in total.
+Every column of every table, 5702 in total.
 
 ## `organizations`
 
@@ -720,6 +720,10 @@ One organization's override of a shipped `PERMS` cell. It applies to every branc
 | `contact_email` | varchar(254) | nullable | — | — | — |
 | `monthly_budget_halalas` | bigint | nullable | — | — | money — integer halalas |
 | `auto_approval_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `labour_rate_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `parts_discount_bps` | integer | nullable | — | — | — |
+| `payment_days` | integer | nullable | — | — | — |
+| `credit_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
