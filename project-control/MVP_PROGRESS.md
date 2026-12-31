@@ -11,8 +11,8 @@ Base at start: `main` @ `3e1ae523` (PR #531). Main holds migration 0182.
 
 ## Lanes
 
-Status of main, staging, #559 and the migration numbers as checked on 2026-12-30; other rows as of 26 Dec. Main is at `85cfa729e`
-(#703) and holds migrations up to 0227. Staging runs main at `8825c11c2` (#698) since 30 Dec, 15:56 UTC, with the same migrations. "Green" means every check that ran on that head passed (optional sweeps skipped).
+Status of main, staging, #559 and the migration numbers as checked on 2026-12-31; other rows as of 26 Dec. Main is at `dd54fb9f4`
+(#702) and holds migrations up to 0228. Staging runs the same commit since 31 Dec, 02:10 UTC, with the same migrations. "Green" means every check that ran on that head passed (optional sweeps skipped).
 
 **Lanes 1 and 2 are merged, and so are #510 and #591 of lane 3, #509, #516, #517, #557, #582 and #588 of lane 4, #566 and #560 of lane 5a,
 lane 5b (#555, #556), #511 and #540 of lane 6, and #558 of lane 7.** Lane 3 (#559) is the only lane pull request still open.
@@ -110,8 +110,10 @@ on are listed; 24 others from other sessions, up to #661, are not:
 | #409 | the public website under `/2030`: rebuilt pages and a contact form that sends to the real intake (other session, merged 30 Dec) |
 | #701 | this file, with the second staging deploy of 30 Dec |
 | #698 | a script an operator runs on the server to create an account (other session, merged 30 Dec) |
-| #700 | the job card page shows its Activity panel on phones too (other session, merged 30 Dec). **Not on staging** |
+| #700 | the job card page shows its Activity panel on phones too (other session, merged 30 Dec) |
 | #703 | this file, with the third staging deploy of 30 Dec |
+| #704 | this file, with the fourth staging deploy of 30 Dec |
+| #702 | the fleet manager's portal finished: BOARD-056, and two outdated screen checks fixed and run in CI. No staff screen sets a fleet's manager, budget or limit yet (BOARD-057). Brought migration 0228 (other session, merged 30 Dec) |
 
 #635 is not in this table because it was merged into the branch of #559 on 28 Dec, not into main. It reaches main only with #559.
 
@@ -268,8 +270,8 @@ Decided by the owner on 26 Dec 2026, for the launch on 22 Feb 2027:
 
 `check-migrations` compares each file's number with its journal position, so a branch can only
 be green in CI when its migration sits directly after main's last one. Main holds 0221 (#650), 0222 (#653), 0223 (#687),
-0224 (#688), 0225 (#647), 0226 (#689) and 0227 (#692), so the next free number is **0228**. Three open pull requests carry a
-number that is taken: #559 (0218), #666 (0218 and 0219) and #605. #666 holds the same customer-count migration that #650
+0224 (#688), 0225 (#647), 0226 (#689), 0227 (#692) and 0228 (#702), so the next free number is **0229**. Four open pull requests carry a
+number that is taken: #559 (0218), #666 (0218 and 0219), #705 (0228) and #605. #666 holds the same customer-count migration that #650
 brought to main. Each must merge main in and take the next free number. #559 waits for the part costs, so expect it to move again.
 #605 still carries 0192, a number main has already used.
 
@@ -297,7 +299,7 @@ No run of these steps on staging or production has been recorded yet.
 5. Merged on 28 Dec: #664, #667, #654, #670, #669, #671, #645, #675, #673, #676, #674, #672, #649, #678,
    #677, #680, #679, #682, #681, #651. On 29 and 30 Dec: #650, #684, #685, #662, #653, #687, #688, #647, #686, #689, #683,
    #690, #691, #639, #642, #692, #693, #694, #695, #696, #697,
-   #699, #409, #701, #698, #700, #703.
+   #699, #409, #701, #698, #700, #703, #704, #702.
 6. Before deploying main to a database with real data, count the issued invoices that have no issue date. Since #615 they
    no longer appear in today's, this month's or any other dated revenue. Its description holds a read-only query for
    this and asked for the result to be reviewed before merging; no result is recorded there. The count was not made before the
@@ -409,8 +411,9 @@ After each merge every other open lane merges main in and re-runs its checks.
 | 30 Dec, 07:06 | `6ae70d77b` (#697), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52700072167)). It brought #695, #696 and #697. The database was backed up, there was no new migration, and the same checks passed |
 | 30 Dec, 14:34 | `a1c884d00` (#409), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52771223999)). It brought #699 and #409. The database was backed up, there was no new migration, and the same checks passed. The new public website opens on staging in English and Arabic |
 | 30 Dec, 15:53 | `8825c11c2` (#698), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52785424674)). It brought #701 (this file) and #698, the operator script, which has not been run there. The database was backed up, there was no new migration, and the same checks passed |
+| 31 Dec, 02:06 | `dd54fb9f4` (#702), at the owner's request | succeeded ([run](https://github.com/tazamohd/SalisAuto-Unified/actions/runs/52883728060)). It brought #700, #702, #703 and #704. The database was backed up, migration 0228 was applied (229 recorded), and the same checks passed |
 
-Main has since gained #700 (the Activity panel on phones) and #703 (this file). They are not on staging. No test by hand of the four 30 Dec deploys is recorded yet.
+Nothing on main is waiting for a deploy. No test by hand of the four deploys of 30 Dec or the one of 31 Dec is recorded yet.
 
 Each deploy rebuilds the web app at `staging.salisauto.app` as well as the server at `api.salisauto.app`. `salisauto.app` and
 `app.salisauto.app` are separate: on 30 Dec they still served a build of 18 Dec, and a staging deploy does not change them.
@@ -425,6 +428,9 @@ The automatic deploy after a green CI on main is skipped every time. It runs onl
 - a phone sign-in with a number that is on accounts at two workshops (#693);
 - the customer app's new home page (#695), in English and Arabic;
 - the New customer page (#699), and one message sent through the public website's contact form (#409);
+- the Activity panel on the job card page, on a phone (#700);
+- the fleet manager's portal (#702), in English and Arabic: a manager's question on an estimate, the workshop's answer, and the
+  manager's approval. It needs a fleet that already has a manager;
 - the checklist from #696 (`docs/29_OPERATIONS_DEVOPS/STAGING_ACCEPTANCE_CHECKLIST_P0_P2.md`);
 - a card payment and a refund with a Moyasar test account;
 - the live specs of lane 8.
