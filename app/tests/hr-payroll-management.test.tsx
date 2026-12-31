@@ -34,7 +34,15 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return {
     ...actual,
+    /* One page, as the server sends it: 25 rows. */
     useCollection: (key: string) => ({
+      data: (rows[key] ?? []).slice(0, 25),
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
+    useWholeCollection: (key: string) => ({
       data: rows[key] ?? [],
       isLoading: false,
       isError: false,
@@ -123,6 +131,31 @@ describe('the runs list and lines', () => {
     expect(within(dialog).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
     // Net is a server figure the row carries — displayed, not computed here.
     expect(within(dialog).getByText('6,890.00')).toBeInTheDocument()
+  })
+})
+
+describe('a workshop with more than one page of staff', () => {
+  const staff = Array.from({ length: 30 }, (_, i) => {
+    const no = String(i + 1).padStart(2, '0')
+    return { _id: `01EMP00${no}`, employeeNumber: `EMP-00${no}`, name: `Employee ${no}` }
+  })
+
+  it('reaches every line of a run', () => {
+    rows.payrollLines = staff.map((e) => line({ _id: `L-${e._id}`, employeeId: e._id, employeeName: e.name }))
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).queryByText('Employee 30')).not.toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: /next/i }))
+    expect(within(dialog).getByText('Employee 30')).toBeInTheDocument()
+  })
+
+  it('offers every employee when a line is added', () => {
+    rows.employees = staff
+    renderScreen(PayrollManagement, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add line' }))
+    expect(screen.getByRole('option', { name: 'EMP-0030 — Employee 30' })).toBeInTheDocument()
   })
 })
 
@@ -224,6 +257,13 @@ describe('correcting a line of a draft run', () => {
       }),
     )
     expect(create).not.toHaveBeenCalled()
+  })
+
+  it('refuses a decimal comma rather than paying a hundred times over', () => {
+    openLine()
+    fireEvent.change(screen.getByLabelText('Gross pay (SAR)'), { target: { value: '1234,50' } })
+    expect(screen.getByText('Enter an amount such as 6500.00.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('refuses text that is not an amount instead of reading it as zero', () => {
